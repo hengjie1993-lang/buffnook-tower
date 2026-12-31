@@ -1,0 +1,811 @@
+/*!
+ * BuffNook Pop — game.css
+ * Game chrome: HUD, stage, pressure meter, controls, overlays.
+ * Everything is scoped under .bnp-app so it can be dropped into any page.
+ */
+
+/* ------------------------------------------------------------------ *
+ * Tokens
+ * ------------------------------------------------------------------ */
+.bnp-app {
+  --bnp-bg: #141a2e;
+  --bnp-panel: #ffffff;
+  --bnp-ink: #2b2033;
+  --bnp-muted: #6c6480;
+  --bnp-accent: #ff8a5b;
+  --bnp-accent-2: #ffc857;
+  --bnp-good: #59c98b;
+  --bnp-bad: #ff6b6b;
+  --bnp-line: rgba(43, 32, 51, 0.12);
+  --bnp-radius: 18px;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  overflow: hidden;
+  background: var(--bnp-bg);
+  color: #fff;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior: none;
+}
+
+/* ------------------------------------------------------------------ *
+ * HUD
+ * ------------------------------------------------------------------ */
+.bnp-hud {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: rgba(14, 18, 34, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.bnp-hud-left,
+.bnp-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.bnp-score {
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.bnp-combo {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.62);
+  white-space: nowrap;
+  transition: color 0.18s ease;
+}
+.bnp-combo.is-hot { color: var(--bnp-accent-2); }
+
+.bnp-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.1);
+  color: rgba(255, 255, 255, 0.7);
+  white-space: nowrap;
+}
+.bnp-chip.is-active {
+  background: linear-gradient(135deg, rgba(255, 138, 91, 0.9), rgba(255, 200, 87, 0.85));
+  color: #2b2033;
+}
+
+.bnp-timer {
+  font-size: 15px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.86);
+  white-space: nowrap;
+}
+.bnp-timer.is-low { color: var(--bnp-bad); animation: bnp-pulse 0.9s ease-in-out infinite; }
+
+@keyframes bnp-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+.bnp-icon-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+  font-size: 15px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+.bnp-icon-btn:hover { background: rgba(255, 255, 255, 0.16); }
+.bnp-icon-btn:active { transform: scale(0.94); }
+
+/* satisfaction meter */
+.bnp-satisfy {
+  position: relative;
+  width: 64px;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.bnp-satisfy-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff8a5b, #ffc857);
+  transition: width 0.25s ease;
+}
+
+/* ------------------------------------------------------------------ *
+ * Stage
+ * ------------------------------------------------------------------ */
+.bnp-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.bnp-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: pointer;
+}
+
+/* ------------------------------------------------------------------ *
+ * Pressure meter
+ * ------------------------------------------------------------------ */
+.bnp-pressure-wrap {
+  flex: 0 0 auto;
+  padding: 8px 16px 4px;
+  background: rgba(12, 16, 30, 0.86);
+}
+
+.bnp-pressure {
+  position: relative;
+  height: 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.bnp-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  transition: left 0.25s ease, width 0.25s ease;
+}
+.bnp-zone-early { left: 0; width: 50%; background: linear-gradient(90deg, rgba(120, 160, 255, 0.35), rgba(120, 160, 255, 0.12)); }
+.bnp-zone-perfect { left: 50%; width: 30%; background: linear-gradient(90deg, rgba(89, 201, 139, 0.55), rgba(255, 200, 87, 0.55)); }
+.bnp-zone-over { left: 80%; width: 20%; background: linear-gradient(90deg, rgba(255, 107, 107, 0.5), rgba(255, 107, 107, 0.75)); }
+
+.bnp-needle {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 4px;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.85);
+  transform: translateX(-50%);
+  transition: left 0.05s linear;
+}
+
+.bnp-pressure-label {
+  margin-top: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.55);
+  text-align: center;
+  min-height: 15px;
+}
+
+.bnp-pressure[data-zone="perfect"] .bnp-pressure-label { color: #9ef0bb; }
+.bnp-pressure[data-zone="over"] .bnp-pressure-label { color: #ff9a9a; }
+
+/* ------------------------------------------------------------------ *
+ * Controls
+ * ------------------------------------------------------------------ */
+.bnp-controls {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px calc(10px + env(safe-area-inset-bottom));
+  background: rgba(12, 16, 30, 0.9);
+}
+
+.bnp-btn {
+  appearance: none;
+  border: 0;
+  border-radius: 14px;
+  padding: 13px 18px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.15s ease;
+}
+.bnp-btn:active { transform: translateY(1px) scale(0.99); }
+
+.bnp-btn-hold {
+  flex: 1 1 auto;
+  background: linear-gradient(135deg, var(--bnp-accent), var(--bnp-accent-2));
+  color: #33202a;
+  letter-spacing: 0.04em;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  box-shadow: 0 6px 18px rgba(255, 138, 91, 0.3);
+}
+.bnp-btn-hold:disabled { opacity: 0.45; cursor: default; box-shadow: none; }
+
+.bnp-btn-primary {
+  background: linear-gradient(135deg, var(--bnp-accent), var(--bnp-accent-2));
+  color: #33202a;
+}
+.bnp-btn-ghost {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.bnp-link-btn {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 4px 6px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--bnp-muted);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.bnp-link-btn:hover { color: var(--bnp-ink); }
+
+/* ------------------------------------------------------------------ *
+ * Overlay + panels
+ * ------------------------------------------------------------------ */
+.bnp-overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(10, 12, 24, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 20;
+  overflow-y: auto;
+}
+.bnp-overlay.is-open { display: flex; }
+
+.bnp-panel {
+  width: 100%;
+  max-width: 560px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 22px;
+  border-radius: 22px;
+  background: var(--bnp-panel);
+  color: var(--bnp-ink);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  animation: bnp-pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.bnp-panel-small { max-width: 420px; }
+
+@keyframes bnp-pop {
+  from { opacity: 0; transform: translateY(14px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.bnp-panel-title {
+  margin: 0 0 6px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.bnp-panel-sub {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--bnp-muted);
+}
+
+/* mode cards */
+.bnp-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.bnp-mode-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px;
+  text-align: left;
+  border: 1.5px solid var(--bnp-line);
+  border-radius: 16px;
+  background: #fff;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+.bnp-mode-card:hover {
+  border-color: var(--bnp-accent);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(255, 138, 91, 0.18);
+}
+.bnp-mode-emoji { font-size: 24px; }
+.bnp-mode-name { font-size: 17px; font-weight: 800; }
+.bnp-mode-desc { font-size: 12.5px; line-height: 1.45; color: var(--bnp-muted); }
+
+.bnp-daily-note {
+  margin: 14px 0 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 138, 91, 0.1);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--bnp-ink);
+}
+.bnp-daily-reset { display: block; margin-top: 3px; color: var(--bnp-muted); font-size: 11.5px; }
+
+.bnp-menu-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 12.5px;
+  color: var(--bnp-muted);
+}
+.bnp-menu-stats strong { color: var(--bnp-ink); font-size: 14px; }
+
+.bnp-ach-list { margin: 14px 0 0; font-size: 13px; color: var(--bnp-muted); }
+.bnp-ach-list summary { cursor: pointer; font-weight: 700; }
+.bnp-ach-list ul { margin: 8px 0 0; padding-left: 18px; }
+.bnp-ach-list li { margin: 3px 0; }
+.bnp-ach-list .is-got { color: var(--bnp-ink); }
+
+/* buff cards */
+.bnp-buff-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+}
+
+.bnp-buff-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px;
+  text-align: left;
+  border: 1.5px solid var(--bnp-line);
+  border-radius: 16px;
+  background: #fff;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+}
+.bnp-buff-card:hover {
+  border-color: var(--bnp-accent-2);
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(255, 200, 87, 0.25);
+}
+.bnp-buff-icon { font-size: 26px; }
+.bnp-buff-name { font-size: 16px; font-weight: 800; }
+.bnp-buff-desc { font-size: 12.5px; line-height: 1.45; color: var(--bnp-ink); }
+.bnp-buff-trade { font-size: 11.5px; line-height: 1.4; color: var(--bnp-muted); font-style: italic; }
+
+/* results — the settlement show */
+.bnp-badge {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.bnp-badge-official { background: rgba(89, 201, 139, 0.18); color: #1f7a4d; }
+.bnp-badge-practice { background: rgba(120, 120, 160, 0.16); color: #55506e; }
+
+/* --- settlement show --- */
+.bnp-panel-results {
+  position: relative;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background:
+    radial-gradient(58% 30% at 50% 34%, rgba(255, 200, 87, 0.22), rgba(255, 255, 255, 0) 72%),
+    var(--bnp-panel);
+}
+
+/* top row: onomatopoeia + badges */
+.bnp-res-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+
+.bnp-res-sfx {
+  flex: 0 0 auto;
+  padding: 7px 16px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #ff5f6d, #ff8a5b 55%, #ffc857);
+  color: #fff;
+  font-size: 19px;
+  font-weight: 900;
+  text-shadow: 0 2px 6px rgba(120, 30, 20, 0.4);
+  box-shadow: 0 8px 20px rgba(255, 95, 109, 0.38);
+  animation: bnp-res-sfx 0.5s cubic-bezier(0.2, 1.1, 0.35, 1.35) both;
+}
+
+@keyframes bnp-res-sfx {
+  0%   { opacity: 0; transform: scale(0.5) rotate(-8deg); }
+  60%  { opacity: 1; transform: scale(1.12) rotate(2deg); }
+  100% { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+.bnp-res-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.bnp-res-badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+.bnp-res-badge-record {
+  background: linear-gradient(135deg, #ff5f6d, #ffc857);
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(140, 30, 20, 0.45);
+}
+.bnp-res-badge-spotless { background: rgba(89, 201, 139, 0.2); color: #1f7a4d; }
+.bnp-res-badge-combo { background: rgba(122, 108, 255, 0.16); color: #4b3fb0; }
+.bnp-res-badge-perfect { background: rgba(255, 200, 87, 0.3); color: #8a5a06; }
+
+/* the title */
+.bnp-res-title {
+  margin: 0 0 2px;
+  font-size: 26px;
+  animation: bnp-res-rise 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+
+@keyframes bnp-res-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* the one giant number */
+.bnp-res-score {
+  margin: 2px 0 14px;
+  text-align: center;
+}
+
+.bnp-final-score {
+  font-size: 72px;
+  font-weight: 900;
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  font-variant-numeric: tabular-nums;
+  color: transparent;
+  background: linear-gradient(180deg, #ff8a5b 0%, #ff5f6d 55%, #d8394b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 10px rgba(216, 57, 75, 0.26));
+  animation: bnp-res-thump 0.6s cubic-bezier(0.2, 1.2, 0.35, 1.3) both;
+}
+
+@keyframes bnp-res-thump {
+  0%   { opacity: 0; transform: scale(0.6); }
+  55%  { opacity: 1; transform: scale(1.1); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.bnp-res-score-label {
+  margin-top: 2px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--bnp-muted);
+}
+
+/* progress towards your own record */
+.bnp-res-progress { margin-bottom: 12px; }
+
+.bnp-res-bar {
+  height: 16px;
+  border-radius: 999px;
+  background: rgba(43, 32, 51, 0.08);
+  overflow: hidden;
+  box-shadow: inset 0 1px 3px rgba(43, 32, 51, 0.12);
+}
+
+.bnp-res-bar-fill {
+  display: block;
+  height: 100%;
+  width: 0;
+  border-radius: 999px;
+  background-image:
+    repeating-linear-gradient(115deg, rgba(255, 255, 255, 0.45) 0 10px, rgba(255, 255, 255, 0) 10px 20px),
+    linear-gradient(90deg, #ff8a5b, #ffc857 60%, #ffe08a);
+  background-size: 40px 100%, 100% 100%;
+  transition: width 0.9s cubic-bezier(0.2, 0.9, 0.3, 1);
+  animation: bnp-res-stripe 0.9s linear infinite;
+  box-shadow: 0 0 12px rgba(255, 200, 87, 0.55);
+}
+
+@keyframes bnp-res-stripe {
+  from { background-position: 0 0, 0 0; }
+  to { background-position: 40px 0, 0 0; }
+}
+
+.bnp-res-bar-tip {
+  margin-top: 7px;
+  font-size: 14px;
+  font-weight: 900;
+  color: #d8394b;
+}
+
+.bnp-res-hook {
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bnp-muted);
+}
+
+.bnp-res-facts {
+  margin-bottom: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--bnp-muted);
+  text-align: center;
+}
+
+/* the one big call to action: "play again" gets the whole row */
+.bnp-res-cta {
+  flex: 1 1 100%;
+  padding: 15px 20px;
+  font-size: 17px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  box-shadow: 0 12px 26px rgba(255, 138, 91, 0.42);
+  animation: bnp-res-cta 0.5s cubic-bezier(0.2, 1.1, 0.35, 1.3) 0.15s both;
+}
+
+@keyframes bnp-res-cta {
+  from { opacity: 0; transform: translateY(8px) scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.bnp-panel-actions-sub { margin-top: 8px; }
+
+.bnp-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin: 16px 0;
+}
+.bnp-stat {
+  padding: 10px 6px;
+  border-radius: 12px;
+  background: rgba(43, 32, 51, 0.05);
+  text-align: center;
+}
+.bnp-stat-val { display: block; font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.bnp-stat-key { display: block; margin-top: 2px; font-size: 10.5px; color: var(--bnp-muted); }
+
+.bnp-panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+.bnp-panel-actions .bnp-btn { flex: 1 1 140px; }
+
+/* ghost buttons sit on the light panel, so they need a dark-friendly variant */
+.bnp-panel .bnp-btn-ghost {
+  background: rgba(43, 32, 51, 0.06);
+  color: var(--bnp-ink);
+  border-color: rgba(43, 32, 51, 0.16);
+}
+.bnp-panel .bnp-btn-ghost:hover { background: rgba(43, 32, 51, 0.11); }
+
+.bnp-share-fallback {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 10px;
+}
+
+.bnp-note {
+  margin: 12px 0 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--bnp-muted);
+}
+
+/* settings rows */
+.bnp-setting-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--bnp-line);
+  font-size: 14px;
+  font-weight: 600;
+}
+.bnp-setting-row span { flex: 0 0 130px; }
+.bnp-setting-row input[type="range"] { flex: 1 1 auto; accent-color: var(--bnp-accent); }
+.bnp-setting-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--bnp-accent); }
+.bnp-setting-row em {
+  font-style: normal;
+  font-size: 12px;
+  color: var(--bnp-muted);
+  min-width: 40px;
+  text-align: right;
+}
+
+/* toast */
+.bnp-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  transform: translate(-50%, 20px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: rgba(18, 22, 40, 0.95);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  z-index: 30;
+  max-width: 88%;
+  text-align: center;
+}
+.bnp-toast.is-on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ------------------------------------------------------------------ *
+ * Responsive
+ * ------------------------------------------------------------------ */
+@media (max-width: 520px) {
+  .bnp-panel { padding: 18px; border-radius: 18px; }
+  .bnp-score { font-size: 19px; }
+  .bnp-final-score { font-size: 56px; }
+  .bnp-res-title { font-size: 22px; }
+  .bnp-res-sfx { font-size: 17px; padding: 6px 13px; }
+  .bnp-stat-grid { grid-template-columns: repeat(2, 1fr); }
+  .bnp-hud { padding: 8px 10px; gap: 8px; }
+  .bnp-satisfy { width: 46px; }
+}
+
+@media (max-height: 560px) {
+  .bnp-pressure-wrap { padding: 5px 14px 2px; }
+  .bnp-controls { padding: 6px 14px calc(6px + env(safe-area-inset-bottom)); }
+  .bnp-btn { padding: 10px 14px; font-size: 14px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bnp-panel { animation: none; }
+  .bnp-timer.is-low { animation: none; }
+  .bnp-res-sfx,
+  .bnp-res-title,
+  .bnp-final-score { animation: none; }
+  .bnp-res-bar-fill { animation: none; transition: none; }
+}
+
+/* "柔和画面" / 减少动效：结算画面以静态呈现 */
+.bnp-panel-results.is-still .bnp-res-sfx,
+.bnp-panel-results.is-still .bnp-res-title,
+.bnp-panel-results.is-still .bnp-final-score,
+.bnp-panel-results.is-still .bnp-res-cta { animation: none; }
+.bnp-panel-results.is-still .bnp-res-bar-fill { animation: none; transition: none; }
+
+/* 引擎嵌入适配：弹窗覆盖整个 iframe 而不是只盖游戏画面区，
+   让模式菜单/设置/结算的内容在 16:9 容器里完整可见、不出现内部滚动条。 */
+.bnp-overlay { position: fixed; inset: 0; }
+.bnp-panel { padding: 14px; }
+.bnp-panel-title { font-size: 20px; margin-bottom: 3px; }
+.bnp-panel-sub { margin-bottom: 8px; }
+.bnp-mode-grid { gap: 8px; }
+.bnp-mode-card { padding: 9px 10px; }
+.bnp-daily-note { margin: 7px 0 5px; padding: 7px 10px; font-size: 12px; }
+.bnp-ach-list, .bnp-panel-actions { margin-top: 7px; }
+
+/* 手机窄屏：三张模式卡改横排，字号守住 12px 底线，靠压缩间距避免竖排撑爆容器 */
+@media (max-width: 640px) {
+  .bnp-mode-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+  .bnp-mode-card { padding: 5px 6px; gap: 1px; }
+  .bnp-mode-card .bnp-mode-desc { font-size: 12px; line-height: 1.2; }
+  .bnp-mode-card strong, .bnp-mode-card b { font-size: 12px; }
+  .bnp-panel-title { font-size: 20px; margin-bottom: 1px; }
+  .bnp-panel-sub { margin-bottom: 3px; font-size: 12px; line-height: 1.3; }
+  .bnp-daily-note { font-size: 12px; padding: 4px 6px; margin: 3px 0 2px; line-height: 1.25; }
+  .bnp-ach-list, .bnp-panel-actions { margin-top: 3px; }
+  .bnp-panel { padding: 8px; }
+  .bnp-menu-stats { font-size: 12px; }
+}
+
+/* ==================================================================
+   引擎嵌入适配 v2：结算页在矮 16:9 播放器 iframe 内完整可用
+   - 结算面板恢复纵向滚动（v1 的 overflow:hidden 会把底部按钮裁掉）；
+   - 徽章行全局给右上角留白，任何宽度都不与退出按钮叠字；
+   - 矮屏再压缩字阶/间距，让内容尽量一屏放下，滚动只作兜底。
+   ================================================================== */
+.bnp-panel-results .bnp-res-head { padding-right: 92px; }
+.bnp-panel-results .bnp-res-badges { min-width: 0; }
+.gf-exit {
+  background: #fff !important;
+  color: #2b2033 !important;
+  border: 1px solid rgba(43, 32, 51, 0.18) !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+  font-weight: 800;
+  white-space: nowrap;
+}
+@media (max-height: 620px) {
+  .bnp-overlay { padding: 8px; }
+  .bnp-panel { padding: 8px; }
+  .bnp-panel-results .bnp-res-head { margin-bottom: 2px; }
+  .bnp-res-sfx { font-size: 14px; padding: 3px 9px; }
+  .bnp-res-title { font-size: 18px; }
+  .bnp-res-score { margin: 0 0 3px; }
+  .bnp-final-score { font-size: 38px; }
+  .bnp-res-score-label { font-size: 10px; margin-top: 0; }
+  .bnp-res-progress { margin-bottom: 3px; }
+  .bnp-res-bar { height: 10px; }
+  .bnp-res-bar-tip { font-size: 12px; margin-top: 2px; }
+  .bnp-res-hook { font-size: 11px; margin-top: 0; }
+  .bnp-res-facts { font-size: 11px; margin-bottom: 2px; }
+  .bnp-badge { margin-bottom: 3px; }
+  .bnp-stat-grid { margin: 4px 0; gap: 4px; }
+  .bnp-stat { padding: 4px 3px; }
+  .bnp-stat-val { font-size: 15px; }
+  .bnp-stat-key { font-size: 10px; }
+  .bnp-res-cta { padding: 8px 16px; font-size: 13px; }
+  .bnp-panel-actions { margin-top: 3px; gap: 4px; }
+  .bnp-panel-actions-sub { margin-top: 2px; }
+  .bnp-panel-actions .bnp-btn { flex: 1 1 110px; padding: 7px 10px; font-size: 13px; }
+  .bnp-share-fallback { margin-top: 2px; }
+  .bnp-link-btn { font-size: 12px; padding: 2px 4px; }
+}
+
+/* 窄且矮（手机 9:16 播放器）：统计回四列、徽章收紧，避免竖排撑爆容器 */
+@media (max-width: 640px) and (max-height: 620px) {
+  .bnp-stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
+  .bnp-stat { padding: 4px 1px; }
+  .bnp-stat-val { font-size: 14px; }
+  .bnp-stat-key { font-size: 10px; white-space: nowrap; }
+  .bnp-panel-results .bnp-res-head { padding-right: 84px; }
+  .bnp-res-badges { gap: 4px; }
+  .bnp-res-badge { font-size: 11px; padding: 2px 7px; }
+}

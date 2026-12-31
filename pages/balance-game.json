@@ -1,0 +1,49 @@
+{
+  "id": "p_1e1f016b2t3o1m",
+  "site_id": "s_062c213t13486i",
+  "kind": "page",
+  "path": "/balance-game",
+  "title": "Balance Game — Play a Physics Balancing Game Free",
+  "description": "Play a free balance game in your browser. Stack blocks on a tilting seesaw, use heavy and light buffs to hold the beam level, and bank your score. No download.",
+  "template": "home.html",
+  "content": {
+    "hero_sub": "Keep the seesaw level while your tower grows — a physics balance game you can play free in your browser.",
+    "body_html": "<section class=\"sec sec-head\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">Balance game</span><h2>A balance game where every block moves the ground beneath it.</h2></div>\n      <div class=\"sec-body\"><div class=\"prose\">\n    <p>A balance game is about keeping something steady while the odds stack against you. Here the thing you are balancing is a tower, and the surface under it is a tilted seesaw. Drop a block on one side and that side sinks; drop the next one badly and the whole beam tips. Your job is to read the sway, work with the physics and keep the stack upright long enough to lock your score. The playable game above runs in your browser — no download, no account.</p>\n    <p>The seesaw makes this more than a simple stacking exercise. A block that lands cleanly still transfers weight through the beam, so a tower that looks fine at the top can be doomed by an uneven base. Balance is something you manage on every single drop, not something you set once at the start.</p>\n  </div>\n      </div>\n    </section>\n\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">Center of gravity</span><h2>Heavy lead and helium float are your balance tools.</h2></div>\n      <div class=\"sec-body\"><div class=\"prose\">\n    <p>Two of the five buffs exist specifically to control the tilt of the beam. <strong>Lead</strong> is three times denser than a normal block: drop it onto the high side and its weight slams the beam back toward level. <strong>Helium</strong> does the opposite — at a fifth of normal weight and under constant upward pull, it lifts whichever side it lands on. Used together they let you correct a seesaw that is drifting out of level.</p>\n    <p>The other three buffs are balance hazards. <strong>Glue</strong> locks a block to the one below it, which is helpful on an awkward overhang. <strong>Ice</strong> has almost no friction and slides across the beam, dragging the tower with it. <strong>Expand</strong> grows about 35% roughly 0.8 seconds after landing — if there is not enough room, it pushes the stack over. The preview card shows the next buff before you drop, so you can plan the correction instead of improvising it.</p>\n  </div>\n      </div>\n    </section>\n\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">When the tower must fall</span><h2>Some towers are already lost — learn to read the signs.</h2></div>\n      <div class=\"sec-body\"><div class=\"prose\">\n    <p>A tower is in trouble when the beam is tilted and the top-heavy side keeps growing. Adding more blocks to a leaning stack rarely fixes it; the weight just moves the center of gravity further out. In a balance game the smart move is often to stop adding and bank what you have. A clean bank keeps 100% of your height, a collapse during the 1.5-second lock keeps 50%, and a fall before you bank keeps 40%. Most towers start to wobble somewhere around 280–340 cm — treat that as the moment to lock rather than to push.</p>\n    <p>The daily challenge gives everyone the same twelve blocks at 00:00 UTC, so it is a fair test of balance rather than luck. Your first finished run is your official score; later runs are practice. Sandbox mode removes the scoring pressure if you want to experiment with how far a beam can tilt before it gives way.</p>\n  </div>\n      </div>\n    </section>\n\n\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">Practice and daily runs</span><h2>Learn the tilt in sandbox, prove it in the daily challenge.</h2></div>\n      <div class=\"sec-body\"><div class=\"prose\">\n    <p>The daily challenge uses the UTC date as its seed, so every player sees the same twelve blocks in the same order each day. That makes it a genuine test of how well you read a seesaw rather than how lucky your block sequence was. Your first completed run of the day becomes your official score and is never overwritten; anything you play afterwards is a separate practice score. Sandbox mode drops the twelve-block limit entirely and does not touch your official result, which makes it the right place to experiment with a risky lead-on-the-high-side correction or to see exactly how far an ice block will slide before you commit to a real run.</p>\n  </div>\n      </div>\n    </section>\n\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">Keep going</span><h2>Related guides</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">For the full control mapping and scoring rules, see the <a href=\"/games/buffnook-tower\">stacking game guide</a>. If you prefer thinking in blocks rather than beam tilt, try the <a href=\"/block-stacking-game\">block stacking game</a> page. Or return to the <a href=\"/\">home page</a> for a fresh run.</p>\n      </div>\n    </section>",
+    "faq": [
+      {
+        "q": "What is a balance game?",
+        "a": "It is a game about keeping something steady against gravity. Here you stack blocks on a tilting seesaw and bank your height before the tower falls."
+      },
+      {
+        "q": "How do lead and helium affect the balance?",
+        "a": "Lead is three times denser and presses the beam down on the high side; helium is much lighter and pulls upward, lifting the side it lands on."
+      },
+      {
+        "q": "Which blocks are risky for balance?",
+        "a": "Ice slides because it has almost no friction, and expand grows after landing and can push the stack over. Glue is the safest because it welds blocks together."
+      },
+      {
+        "q": "When should I bank my score?",
+        "a": "When the beam starts to lean and the tower wobbles — often around 280–340 cm. A clean bank keeps 100% of your height; a fall before banking keeps 40%."
+      },
+      {
+        "q": "Can I play on my phone?",
+        "a": "Yes. The game fits your screen and the buttons stay under the canvas, so you can rotate, drop and bank one-handed."
+      }
+    ],
+    "langs": {
+      "en": "/balance-game",
+      "zh": "/zh/balance-game",
+      "xdefault": "/balance-game"
+    }
+  },
+  "body": "",
+  "game_id": "g_0x2l296l150i1b",
+  "status": "ready",
+  "published_at": 1795137299777,
+  "created_at": 1795137105961,
+  "updated_at": 1795188315749,
+  "noindex": false,
+  "tool": "",
+  "content_updated_at": 0
+}

@@ -1,0 +1,412 @@
+{
+  "site": {
+    "id": "s_062c213t13486i",
+    "domain": "buffnook.com",
+    "name": "BuffNook Tower",
+    "type": "game",
+    "locale": "en",
+    "status": "live",
+    "settings": {
+      "data": {
+        "hero_sub": "Stack blocks on a tilting seesaw, tame five buffs, and bank your score before the beam tips."
+      },
+      "home_game": "g_0x2l296l150i1b",
+      "comments": "open",
+      "owner_name": "BuffNook",
+      "icon": {
+        "svg": "/_a/icon.830029d39b.svg",
+        "png512": "/_a/icon-512.6504495225.png",
+        "png192": "/_a/icon-192.2a6ba83350.png",
+        "apple": "/_a/icon-180.ee92b8470f.png",
+        "ico": "/_a/icon-48.5f28a7f4b2.png"
+      },
+      "share_image": {
+        "url": "/_a/share.0a5083411f.png",
+        "width": 1200,
+        "height": 630
+      },
+      "pvuv_site": "BuGq3EMF",
+      "pvuv_ingest_token": "<redacted>",
+      "ads_txt": "# GameMonetize.com\n# 生效声明：GameMonetize 授权的 AdSense 发布商（申请分发权阶段平台提供）\ngoogle.com, pub-5519830896693885, DIRECT, f08c47fec0942fa0\ngoogle.com, pub-4764333688337558, DIRECT, f08c47fec0942fa0\n#\n# 以下为平台模板中未启用的声明（原文被 HTML 注释包裹，已转为 ads.txt 的 # 注释）。\n# 审核通过后，按 GameMonetize 通知取消对应行开头的「# 」即可启用。\n# google.com, pub-4573231550355221, RESELLER, f08c47fec0942fa0\n# pubmatic.com, 160907, DIRECT, 5d62403b186f2ace\n# indexexchange.com, 194273, DIRECT, 50b1c356f2c5c8fc\n# media.net, 8CU5DERG1, DIRECT\n# rhythmone.com, 895733750, DIRECT, a670c89d4a324e47\n# video.unrulymedia.com, 895733750, direct\n# sovrn.com, 357833, DIRECT, fafdf38b16bf6b2b\n# lijit.com, 357833, DIRECT, fafdf38b16bf6b2b\n# lijit.com, 357833-eb, DIRECT, fafdf38b16bf6b2b\n# advertising.com, 28246, RESELLER\n# rubiconproject.com, 11006, RESELLER, 0bfd66d529a55807\n# google.com, pub-3769010358500643, RESELLER, f08c47fec0942fa0\n# freewheel.tv, 20393, RESELLER\n# freewheel.tv, 24377, RESELLER\n# onetag.com, 75ab9ccdd190228, DIRECT\n# yahoo.com, 58905, RESELLER, e1a5b5b6e3255540\n# aol.com, 58905, RESELLER, e1a5b5b6e3255540\n# appnexus.com, 13099, RESELLER\n# smartadserver.com, 4111, RESELLER\n# google.com, pub-8309773808661346, RESELLER, f08c47fec0942fa0\n# google.com, pub-6733417337840393, DIRECT, f08c47fec0942fa0\n# pubmatic.com, 157335, DIRECT, 5d62403b186f2ace\n# rubiconproject.com, 19654, DIRECT, 0bfd66d529a55807\n# smartadserver.com, 3277, RESELLER\n# contextweb.com, 560288, RESELLER, 89ff185a4c4e857c\n# pubmatic.com, 156439, RESELLER, 5d62403b186f2ace\n# pubmatic.com, 154037, RESELLER, 5d62403b186f2ace\n# rubiconproject.com, 16114, RESELLER, 0bfd66d529a55807\n# openx.com, 537149888, RESELLER, 6a698e2ec38604c6\n# appnexus.com, 3703, RESELLER, f5ab79cb980f11d1\n# districtm.io, 101760, RESELLER, 3fd707be9c4527c3\n# loopme.com, 5679, RESELLER, 6c8d5f95897a5a3b\n# ad.plus, 352349, DIRECT #Video #Display\n# xad.com, 958, RESELLER, 81cbf0a75a5e0e9a\n# adwmg.com, 100299, DIRECT\n# rhythmone.com, 2564526802, RESELLER, a670c89d4a324e47\n# smaato.com, 1100044045, RESELLER, 07bcf65f187117b4\n# pubnative.net, 1006576, RESELLER, d641df8625486a7b\n# adyoulike.com, b4bf4fdd9b0b915f746f6747ff432bde, RESELLER\n# axonix.com, 57264, RESELLER\n# admanmedia.com, 43, RESELLER\n# openx.com, 540310752, DIRECT, 6a698e2ec38604c6\n# rhythmone.com, 4195999290, DIRECT, a670c89d4a324e47\n# rubiconproject.com, 19652, DIRECT, 0bfd66d529a55807\n# appnexus.com, 8950, RESELLER\n# pubmatic.com, 156307, RESELLER, 5d62403b186f2ace\n# pubmatic.com, 156736, DIRECT, 5d62403b186f2ace\n# criteo.com, 155036, DIRECT\n# criteo.com, 174835, DIRECT\n# criteo.com, B-059025, DIRECT, 9fac4a4a87c2a44f\n# google.com, pub-1026343505820086, DIRECT, f08c47fec0942fa0\n# google.com, pub-7002491002409919, DIRECT, f08c47fec0942fa0\n# google.com, pub-9834921707786629, DIRECT, f08c47fec0942fa0\n# google.com, pub-6261920351485424, DIRECT, f08c47fec0942fa0\n# google.com, pub-3218843770801011, DIRECT, f08c47fec0942fa0\n# google.com, pub-6987270876834820, DIRECT, f08c47fec0942fa0\n# google.com, pub-9378724246417115, DIRECT, f08c47fec0942fa0\n# google.com, pub-7002491002409919, RESELLER, f08c47fec0942fa0\n# google.com, pub-7002491002409919, DIRECT, f08c47fec0942fa0\n# adingo.jp, 26007, RESELLER\n",
+      "stealth_key": "<redacted>",
+      "stealth_since": 1798680522568
+    },
+    "brief": "目标关键词：buffnook tower / physics stacking game / balance game。\n搜索的人想要：打开浏览器就能玩的物理平衡堆塔游戏，无需注册下载。\n设计方向：暗色暖棕底（#1B1714）+ 琥珀金 / 青柠 / 天蓝点缀，等宽字体与无衬线混排，街机 × 极简质感；游戏在首屏，配点赞、分享、全屏与评论；正文按「是什么 / 怎么玩 / 增益图鉴 / 技巧 / FAQ」展开，FAQ 以 content.faq 提供以便自动生成结构化数据。\n双语：英文为主，中文版放在 /zh/ 路径下，保留原有中文文案。",
+    "published_version": 77,
+    "live_version": 77,
+    "created_at": 1794821228727,
+    "updated_at": 1798695490181,
+    "deleted_at": 0
+  },
+  "domain": {
+    "ready": true,
+    "note": "buffnook.com 已绑到这个引擎，访客能打开。"
+  },
+  "open_issues": {
+    "count": 1,
+    "must_fix": 0,
+    "hint": "还有没处理的待办，用 issue_list 读出来"
+  },
+  "memory": {
+    "site": [],
+    "general": [],
+    "hint": "还没有记忆。站长说过的要求、定下来的事、做到哪一步，用 memory_save 记，不要写进主题和页面"
+  },
+  "crawler_hints": {
+    "confirmed": false,
+    "text": "Crawler Hints：未确认（可选；Cloudflare 的 API 文档里没有这个开关，引擎查不到；想开就按上线清单 crawler_hints 那一项去 Cloudflare 打开）"
+  },
+  "theme": [
+    {
+      "path": "embed-buffnook-pop.html",
+      "bytes": 5457,
+      "updated_at": 1795167074721
+    },
+    {
+      "path": "embed-buffnook-tower.html",
+      "bytes": 134335,
+      "updated_at": 1795159356326
+    },
+    {
+      "path": "home.html",
+      "bytes": 10797,
+      "updated_at": 1798695048416
+    },
+    {
+      "path": "layout.html",
+      "bytes": 16316,
+      "updated_at": 1798695057138
+    },
+    {
+      "path": "page.html",
+      "bytes": 100,
+      "updated_at": 1795057468770
+    },
+    {
+      "path": "partials/pop-art-1.html",
+      "bytes": 12227,
+      "updated_at": 1795165689839
+    },
+    {
+      "path": "partials/pop-art-2.html",
+      "bytes": 12200,
+      "updated_at": 1795165715084
+    },
+    {
+      "path": "partials/pop-audio.html",
+      "bytes": 15576,
+      "updated_at": 1795165548461
+    },
+    {
+      "path": "partials/pop-css.html",
+      "bytes": 22143,
+      "updated_at": 1795167310027
+    },
+    {
+      "path": "partials/pop-game-1.html",
+      "bytes": 12351,
+      "updated_at": 1795165741267
+    },
+    {
+      "path": "partials/pop-game-2.html",
+      "bytes": 12338,
+      "updated_at": 1795165764761
+    },
+    {
+      "path": "partials/pop-game-3.html",
+      "bytes": 12314,
+      "updated_at": 1795165794395
+    },
+    {
+      "path": "partials/pop-i18n.html",
+      "bytes": 16394,
+      "updated_at": 1795165599527
+    },
+    {
+      "path": "partials/pop-main.html",
+      "bytes": 3701,
+      "updated_at": 1795165418817
+    },
+    {
+      "path": "partials/pop-ui-1.html",
+      "bytes": 10557,
+      "updated_at": 1795165815765
+    },
+    {
+      "path": "partials/pop-ui-2.html",
+      "bytes": 10592,
+      "updated_at": 1795165838325
+    },
+    {
+      "path": "partials/pop-ui-3.html",
+      "bytes": 10525,
+      "updated_at": 1795165859470
+    },
+    {
+      "path": "partials/pop-util.html",
+      "bytes": 10124,
+      "updated_at": 1795165418085
+    },
+    {
+      "path": "partials/tower-planck0.html",
+      "bytes": 150000,
+      "updated_at": 1795057455070
+    },
+    {
+      "path": "partials/tower-planck1.html",
+      "bytes": 147211,
+      "updated_at": 1795057458382
+    },
+    {
+      "path": "style.css",
+      "bytes": 68598,
+      "updated_at": 1798695404697
+    }
+  ],
+  "ads_txt": {
+    "bytes": 3333,
+    "lines": 67,
+    "hint": "改用 ads_txt_put；内容去网站的 /ads.txt 看（发布后）"
+  },
+  "pages": [
+    {
+      "path": "/",
+      "kind": "home",
+      "title": "BuffNook Tower — Free Stacking Game, Play in Browser",
+      "status": "ready",
+      "template": "home.html"
+    },
+    {
+      "path": "/about",
+      "kind": "page",
+      "title": "About · BuffNook Tower",
+      "status": "ready",
+      "template": "page.html"
+    },
+    {
+      "path": "/balance-game",
+      "kind": "page",
+      "title": "Balance Game — Play a Physics Balancing Game Free",
+      "status": "ready",
+      "template": "home.html"
+    },
+    {
+      "path": "/block-stacking-game",
+      "kind": "page",
+      "title": "Block Stacking Game — Play Free in Your Browser",
+      "status": "ready",
+      "template": "home.html"
+    },
+    {
+      "path": "/buffnook-pop-wont-load",
+      "kind": "page",
+      "title": "BuffNook Pop Won’t Load – Fixes That Work",
+      "status": "ready",
+      "template": ""
+    },
+    {
+      "path": "/buffnook-tower-wont-load",
+      "kind": "page",
+      "title": "BuffNook Tower Won't Load? 5 Fixes That Work",
+      "status": "ready",
+      "template": ""
+    },
+    {
+      "path": "/contact",
+      "kind": "page",
+      "title": "Contact · BuffNook Tower",
+      "status": "ready",
+      "template": "page.html"
+    },
+    {
+      "path": "/disclaimer",
+      "kind": "legal",
+      "title": "Disclaimer · BuffNook Tower",
+      "status": "ready",
+      "template": "page.html"
+    },
+    {
+      "path": "/embed/buffnook-pop",
+      "kind": "page",
+      "title": "BuffNook Pop — Play",
+      "status": "ready",
+      "template": "embed-buffnook-pop.html"
+    },
+    {
+      "path": "/embed/buffnook-tower",
+      "kind": "page",
+      "title": "BuffNook Tower — Play",
+      "status": "ready",
+      "template": "embed-buffnook-tower.html"
+    },
+    {
+      "path": "/games",
+      "kind": "page",
+      "title": "BuffNook Games – Physics & Satisfying Browser Games",
+      "status": "ready",
+      "template": ""
+    },
+    {
+      "path": "/games-like-buffnook-tower",
+      "kind": "page",
+      "title": "Games Like BuffNook Tower: Physics Stacking Games",
+      "status": "ready",
+      "template": ""
+    },
+    {
+      "path": "/games/buffnook-tower",
+      "kind": "game",
+      "title": "How to Play BuffNook Tower — Controls, Buffs & Scoring",
+      "status": "ready",
+      "template": "home.html"
+    },
+    {
+      "path": "/pimple-popping-game",
+      "kind": "game",
+      "title": "Popping Game – Play Free in Your Browser | BuffNook",
+      "status": "ready",
+      "template": "home.html"
+    },
+    {
+      "path": "/pimple-popping-tips",
+      "kind": "page",
+      "title": "Pimple Popping Tips – Perfect Pops & High Scores",
+      "status": "ready",
+      "template": ""
+    },
+    {
+      "path": "/privacy",
+      "kind": "legal",
+      "title": "Privacy Policy BuffNook Tower",
+      "status": "ready",
+      "template": "page.html"
+    },
+    {
+      "path": "/terms",
+      "kind": "legal",
+      "title": "Terms BuffNook Tower",
+      "status": "ready",
+      "template": "page.html"
+    },
+    {
+      "path": "/tips",
+      "kind": "page",
+      "title": "Stacking Game Tips — Stack Higher Without Tipping",
+      "status": "ready",
+      "template": ""
+    },
+    {
+      "path": "/zh",
+      "kind": "game",
+      "title": "BuffNook 高塔 — 免费浏览器物理平衡与堆塔游戏",
+      "status": "ready",
+      "template": "home.html"
+    },
+    {
+      "path": "/zh/about",
+      "kind": "page",
+      "title": "关于 · BuffNook 高塔",
+      "status": "ready",
+      "template": "page.html"
+    },
+    {
+      "path": "/zh/balance-game",
+      "kind": "page",
+      "title": "平衡游戏 — 免费在线的物理平衡小游戏 | BuffNook",
+      "status": "ready",
+      "template": "home.html"
+    },
+    {
+      "path": "/zh/block-stacking-game",
+      "kind": "page",
+      "title": "叠方块游戏 — 免费在线玩，不用下载 | BuffNook",
+      "status": "ready",
+      "template": "home.html"
+    },
+    {
+      "path": "/zh/buffnook-pop-wont-load",
+      "kind": "page",
+      "title": "BuffNook Pop 打不开 - 真正管用的解决办法 | BuffNook",
+      "status": "ready",
+      "template": ""
+    },
+    {
+      "path": "/zh/buffnook-tower-wont-load",
+      "kind": "page",
+      "title": "BuffNook 高塔打不开？5 个修复办法",
+      "status": "ready",
+      "template": ""
+    },
+    {
+      "path": "/zh/contact",
+      "kind": "page",
+      "title": "联系 · BuffNook 高塔",
+      "status": "ready",
+      "template": "page.html"
+    },
+    {
+      "path": "/zh/disclaimer",
+      "kind": "legal",
+      "title": "免责声明 · BuffNook 高塔",
+      "status": "ready",
+      "template": "page.html"
+    },
+    {
+      "path": "/zh/games",
+      "kind": "page",
+      "title": "浏览器小游戏 - 物理与解压游戏 | BuffNook",
+      "status": "ready",
+      "template": ""
+    },
+    {
+      "path": "/zh/games-like-buffnook-tower",
+      "kind": "page",
+      "title": "和 BuffNook 高塔类似的游戏 — 物理堆塔与平衡游戏",
+      "status": "ready",
+      "template": ""
+    },
+    {
+      "path": "/zh/how-to-play",
+      "kind": "page",
+      "title": "BuffNook 高塔怎么玩 — 操作、增益与计分规则",
+      "status": "ready",
+      "template": ""
+    },
+    {
+      "path": "/zh/pimple-popping-game",
+      "kind": "game",
+      "title": "挤痘痘游戏 - 免费在线玩，无需下载 | BuffNook",
+      "status": "ready",
+      "template": "home.html"
+    },
+    {
+      "path": "/zh/pimple-popping-tips",
+      "kind": "page",
+      "title": "挤痘痘技巧 - 怎么挤得 Perfect、怎么拿高分 | BuffNook",
+      "status": "ready",
+      "template": ""
+    },
+    {
+      "path": "/zh/privacy",
+      "kind": "legal",
+      "title": "隐私政策 · BuffNook 高塔",
+      "status": "ready",
+      "template": "page.html"
+    },
+    {
+      "path": "/zh/terms",
+      "kind": "legal",
+      "title": "服务条款 · BuffNook 高塔",
+      "status": "ready",
+      "template": "page.html"
+    },
+    {
+      "path": "/zh/tips",
+      "kind": "page",
+      "title": "堆塔游戏技巧 — 叠得更高又不倒 | BuffNook 高塔",
+      "status": "ready",
+      "template": ""
+    }
+  ],
+  "draft_revision": 17
+}

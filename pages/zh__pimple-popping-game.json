@@ -1,0 +1,88 @@
+{
+  "id": "p_2y6b0n3m1o251o",
+  "site_id": "s_062c213t13486i",
+  "kind": "game",
+  "path": "/zh/pimple-popping-game",
+  "title": "挤痘痘游戏 - 免费在线玩，无需下载 | BuffNook",
+  "description": "在浏览器里免费挤痘痘、黑头。按住蓄压，在绿色区间松手就是 Perfect，再清掉残留、贴上修复贴。有每日挑战，无需下载、无需注册，手机电脑都能玩。",
+  "template": "home.html",
+  "content": {
+    "h1": "挤痘痘游戏 — 免费在浏览器里玩",
+    "hero_sub": "按住痘痘蓄压，在绿色区间松手就是 Perfect。挤完还要清掉残留、贴上修复贴，把这张脸收拾干净才算完。无需下载、无需注册，手机和电脑都能玩。",
+    "cover_alt": "BuffNook Pop 挤痘痘游戏画面 — 卡通脸上的痘痘与压力条",
+    "cover_meta": "3 类痘痘 · 3 个 Buff · 休闲 / 计时 / 每日挑战",
+    "body_html": "<section class=\"sec\">\n  <h2>准备好了就开始</h2>\n  <p>游戏就在这一页里加载，不用安装、不用注册，一秒就进。</p>\n<p>小提示：手机上可以直接按住痘痘，也可以按住画布下方的<strong>「按住」</strong>按钮。按住期间页面不会滚动。</p>\n</section>\n\n<section class=\"sec\">\n  <h2>BuffNook Pop 是什么？</h2>\n  <p>BuffNook Pop 是一款浏览器里的挤痘痘游戏，核心就一个想法：按压力是要讲节奏的。你不是点一下碰运气，而是按住它、盯着压力条往上走，然后在绿色区间里松手。踩准了，皮肤干干净净地掉下来——一次完整的爆开、一阵粒子、一小段慢镜头，还有每次都不太一样的声响。</p>\n<p>这里每一张脸都是卡通画风，而且是有意为之：没有血迹、没有伤口，也没有那种像医学照片一样的红肿。六个角色，肤色、表情、发型都不一样，三种柔和的背景，还有一套不管你玩二十分钟还是两分钟都看着舒服的配色。</p>\n<p>BuffNook Pop 和那些「点一下就爆」的仿作真正的差别在第三拍。多数同类游戏在痘痘消失的那一刻就结束了，脸上一片狼藉——这正是玩家在评论里抱怨最多的地方。BuffNook Pop 会把事情做完：你把残留擦干净，点一下修复贴，看着皮肤恢复原样。一局结束的标志是一张干净的脸，而不是一张到处是坑的脸。</p>\n</section>\n\n<section class=\"sec\">\n  <h2>怎么玩</h2>\n  <ol class=\"steps\">\n      <li><strong>按住</strong>一颗痘痘。按住期间压力持续上升，指尖底下的皮肤会慢慢鼓起、发红。</li>\n      <li><strong>看压力条。</strong>绿色区间就是最佳窗口。在里面松手就是 Perfect，连击也会跟着往上叠。</li>\n      <li><strong>在对的时机松手。</strong>太早不致命但分数很少；太晚会挨一记卡通的「哎哟」，连击直接断掉。</li>\n      <li><strong>收拾干净。</strong>拖动手指把残留擦掉，最后点一下修复贴，这一局才算结束。</li>\n    </ol>\n<h3>手机上怎么玩</h3>\n<p>直接按住痘痘蓄压，黑头要往外拖，松手就爆开。按住期间游戏区会锁住页面滚动，长按也不会把你带离这一局。如果你不想费劲瞄准，画布下方那个宽大的<strong>「按住」</strong>按钮可以直接给当前高亮的那颗蓄压。</p>\n<h3>电脑上怎么玩</h3>\n<p>鼠标的用法完全一样：按住痘痘蓄压，黑头往远离脸中心的方向拖，松手爆开。整个游戏就是一块画布，没有设置项要调，也没有额外的模式要学。</p>\n<h3>用键盘也能玩</h3>\n<p>方向键在脸上移动准星，空格键给准星下面那颗蓄压，按住空格和按住鼠标是一个效果。所有操作不靠指针也能完成；如果你不喜欢晃屏，设置里还有一个「减少动效」选项，可以去掉震屏和打击停顿。</p>\n</section>\n\n<section class=\"sec\">\n  <h2>三个 Buff</h2>\n  <p>每局开始前——以及之后每挤几颗——你都可以从三个 Buff 里挑一个。每个都有实实在在的代价，所以没有「永远选它」的答案。</p>\n<ul class=\"cards\">\n      <li>\n        <span class=\"card-icon\" aria-hidden=\"true\">🔥</span>\n        <span class=\"card-title\">热敷</span>\n        <p>最佳窗口两侧各加宽 14%。更好命中，但也更难分辨「太早」和「刚好」。</p>\n      </li>\n      <li>\n        <span class=\"card-icon\" aria-hidden=\"true\">🧊</span>\n        <span class=\"card-title\">冰敷</span>\n        <p>压力上升慢 35%，控制感更细腻。代价是每颗都更慢，在计时模式里很吃亏。</p>\n      </li>\n      <li>\n        <span class=\"card-icon\" aria-hidden=\"true\">🤲</span>\n        <span class=\"card-title\">稳手</span>\n        <p>过度按压不再断连击。代价是分数倍率永远上不到 x2。</p>\n      </li>\n    </ul>\n</section>\n\n<section class=\"sec\">\n  <h2>三种模式</h2>\n  <ul class=\"cards\">\n      <li>\n        <span class=\"card-icon\" aria-hidden=\"true\">🧴</span>\n        <span class=\"card-title\">休闲</span>\n        <p>没有计时，没有失败。清完一张脸、收拾干净，想玩多久都行。</p>\n      </li>\n      <li>\n        <span class=\"card-icon\" aria-hidden=\"true\">⏱️</span>\n        <span class=\"card-title\">计时</span>\n        <p>60 秒。每一次连击都会抬高倍率，每清完一张脸就换一张新的。</p>\n      </li>\n      <li>\n        <span class=\"card-icon\" aria-hidden=\"true\">🌍</span>\n        <span class=\"card-title\">每日挑战</span>\n        <p>全球同一张脸，按 UTC 日期生成。你当天第一次完成的成绩就是正式分并被锁定，之后都算练习局。</p>\n      </li>\n    </ul>\n<p>每日挑战在 00:00 UTC 刷新，所以全世界的玩家在同一天面对的是同一张脸。HUD 上有一个实时倒计时，告诉你距离下次刷新还有多久。正式分只存在你自己的设备上——我们没有服务器排行榜，也不需要账号。</p>\n</section>\n\n<section class=\"sec\">\n  <h2>真能用的技巧</h2>\n  <ul>\n      <li><strong>在上升途中松手，别等它掉下来。</strong>最佳窗口很短，大多数错过的 Perfect，都是慢了那么一点点。</li>\n      <li><strong>黑头要往远离脸中心的方向拖。</strong>向外拉比往旁边拉挤出得多得多，快速一抖也比慢慢拽干净。</li>\n      <li><strong>囊肿是三颗，不是一颗。</strong>每一次干净的松手剥掉一层，把最好的手感留给最后一层——那一下才是最响的。</li>\n      <li><strong>热敷最适合计时模式。</strong>时间就是命的时候，窗口宽一点比什么都值钱。</li>\n    </ul>\n<p>更长的攻略在专门的<a href=\"/zh/pimple-popping-tips\">挤痘痘技巧页面</a>，里面还有每种模式的 Buff 搭配。</p>\n</section>\n\n<section class=\"sec\">\n  <h2>打不开？</h2>\n  <p>如果游戏没出来、第一次点击没有声音，或者在旧手机上画布一片空白，<a href=\"/zh/buffnook-pop-wont-load\">BuffNook Pop 打不开</a>那个页面按顺序列出了真正管用的解决办法。</p>\n</section>\n\n<section class=\"sec\">\n  <h2>更多游戏</h2>\n  <ul class=\"game-links\">\n      <li>\n        <a href=\"/zh/how-to-play\">BuffNook Tower</a>\n        <p>把塔堆稳、追每天的种子。我们另一款物理解谜，同一个工作室出的。</p>\n      </li>\n      <li>\n        <a href=\"/zh/games\">BuffNook 全部游戏</a>\n        <p>小而好玩的物理与解压浏览器游戏，全部免费，全部官方。</p>\n      </li>\n    </ul>\n<p><strong>这是一款游戏。</strong>请不要真的去挤痘痘——那可能造成疤痕或感染。如果你有皮肤方面的困扰，请咨询专业医生。</p>\n<p>BuffNook Pop 是 BuffNook 独立开发的原创游戏，与任何医疗或护肤产品都没有关联，也不对任何护肤效果作出承诺。</p>\n</section>",
+    "faq": [
+      {
+        "q": "这个挤痘痘游戏免费吗？需要下载吗？",
+        "a": "免费，而且完全不用下载。BuffNook Pop 直接在浏览器里运行，不需要安装包、不需要应用商店、也不需要注册账号。手机上你可以把页面添加到主屏幕，但那是可选的。"
+      },
+      {
+        "q": "手机上能玩吗？",
+        "a": "能。游戏是按手机优先做的：按住一颗痘痘蓄压，黑头要往外拖，松手就爆开。按住期间游戏区会锁住页面滚动，不会让你长按着长按着就滑走了；主操作按钮就放在画布下方，正好在拇指的位置。"
+      },
+      {
+        "q": "怎么才能挤出 Perfect？",
+        "a": "盯着画面底部的压力条。绿色区间就是最佳窗口：指针在绿色里的时候松手，这一颗就是 Perfect。太早松手只会得到一个小小的低分爆开，可以重来；越过红色区间就是按过头，连击会断。"
+      },
+      {
+        "q": "白头、黑头和囊肿有什么区别？",
+        "a": "白头按下去直接松手就行。黑头要一边按住一边往外拖，而且甩得越快挤得越干净。囊肿是分层的：每一次 Perfect 松手剥掉一层，最后那一下才是真正的大爆开。"
+      },
+      {
+        "q": "三个 Buff 分别有什么用？",
+        "a": "热敷把最佳窗口两侧都加宽 14%，更容易命中，但也更难分辨「太早」和「刚好」。冰敷让压力上升慢 35%，控制感更强，代价是每颗都更慢。稳手会原谅过度按压，但分数倍率封顶在 x2。每局开始前选一个，之后每挤几颗又会有新选择。"
+      },
+      {
+        "q": "每日挑战什么时候刷新？",
+        "a": "每天 00:00 UTC 刷新，所以全世界的玩家在同一天拿到的是同一张脸。HUD 上的倒计时会实时显示距离下次刷新还有多久。"
+      },
+      {
+        "q": "正式分和练习分有什么区别？",
+        "a": "你当天第一次完成的成绩就是正式分，一经锁定就不会被覆盖。之后再玩都算练习局，只记录练习分最好成绩，不会动到正式分。"
+      },
+      {
+        "q": "会保存我的进度吗？",
+        "a": "会。你的设置、最高分、成就和当天的正式分都保存在浏览器的本地存储里，键名是 buffnook.pop.save。所有数据都不会上传，也不需要账号。清空浏览器数据就会重置。"
+      },
+      {
+        "q": "这是官方 App 吗？有安卓或 iOS 版本吗？",
+        "a": "BuffNook Pop 是 BuffNook 的官方浏览器游戏，在 buffnook.com 上玩。没有单独的安卓或 iOS 应用，我们也不会把游戏上架到第三方游戏门户，所以这个页面就是玩到完整版的唯一入口。"
+      },
+      {
+        "q": "适合小朋友玩吗？几岁合适？",
+        "a": "画面是卡通风格，没有血腥、没有伤口，也没有写实的皮肤损伤。这是一款面向所有人的休闲街机游戏，不过年纪小的孩子玩任何网上的游戏时，最好都有人在旁边。"
+      }
+    ],
+    "langs": {
+      "zh": "/zh/pimple-popping-game",
+      "en": "/pimple-popping-game",
+      "xdefault": "/pimple-popping-game"
+    },
+    "iframe_url": "https://buffnook.com/embed/buffnook-pop?embed=1&lang=zh",
+    "ui_play": "开始玩",
+    "ui_loading": "正在加载",
+    "ui_like": "赞",
+    "ui_share": "分享",
+    "ui_fullscreen": "全屏",
+    "ui_faq": "常见问题",
+    "ui_faq_title": "几点说明，不绕弯子。",
+    "ui_community": "玩家区",
+    "ui_community_title": "玩家的成绩和心得",
+    "ui_name_ph": "你的名字",
+    "ui_comment_ph": "你的最高分，或者一条心得…",
+    "ui_comment_label": "评论",
+    "ui_post": "发表评论",
+    "ui_owner": "站长",
+    "ui_reply": "回复"
+  },
+  "body": "",
+  "game_id": "g_641z6r044e2437",
+  "status": "ready",
+  "published_at": 1795157158451,
+  "created_at": 1795157071986,
+  "updated_at": 1795396286829,
+  "noindex": false,
+  "tool": "",
+  "content_updated_at": 0
+}

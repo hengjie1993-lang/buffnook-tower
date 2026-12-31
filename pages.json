@@ -1,0 +1,240 @@
+[
+  {
+    "path": "/",
+    "kind": "home",
+    "title": "BuffNook Tower — Free Stacking Game, Play in Browser",
+    "status": "ready",
+    "template": "home.html"
+  },
+  {
+    "path": "/about",
+    "kind": "page",
+    "title": "About · BuffNook Tower",
+    "status": "ready",
+    "template": "page.html"
+  },
+  {
+    "path": "/balance-game",
+    "kind": "page",
+    "title": "Balance Game — Play a Physics Balancing Game Free",
+    "status": "ready",
+    "template": "home.html"
+  },
+  {
+    "path": "/block-stacking-game",
+    "kind": "page",
+    "title": "Block Stacking Game — Play Free in Your Browser",
+    "status": "ready",
+    "template": "home.html"
+  },
+  {
+    "path": "/buffnook-pop-wont-load",
+    "kind": "page",
+    "title": "BuffNook Pop Won’t Load – Fixes That Work",
+    "status": "ready",
+    "template": ""
+  },
+  {
+    "path": "/buffnook-tower-wont-load",
+    "kind": "page",
+    "title": "BuffNook Tower Won't Load? 5 Fixes That Work",
+    "status": "ready",
+    "template": ""
+  },
+  {
+    "path": "/contact",
+    "kind": "page",
+    "title": "Contact · BuffNook Tower",
+    "status": "ready",
+    "template": "page.html"
+  },
+  {
+    "path": "/disclaimer",
+    "kind": "legal",
+    "title": "Disclaimer · BuffNook Tower",
+    "status": "ready",
+    "template": "page.html"
+  },
+  {
+    "path": "/embed/buffnook-pop",
+    "kind": "page",
+    "title": "BuffNook Pop — Play",
+    "status": "ready",
+    "template": "embed-buffnook-pop.html"
+  },
+  {
+    "path": "/embed/buffnook-tower",
+    "kind": "page",
+    "title": "BuffNook Tower — Play",
+    "status": "ready",
+    "template": "embed-buffnook-tower.html"
+  },
+  {
+    "path": "/games",
+    "kind": "page",
+    "title": "BuffNook Games – Physics & Satisfying Browser Games",
+    "status": "ready",
+    "template": ""
+  },
+  {
+    "path": "/games-like-buffnook-tower",
+    "kind": "page",
+    "title": "Games Like BuffNook Tower: Physics Stacking Games",
+    "status": "ready",
+    "template": ""
+  },
+  {
+    "path": "/games/buffnook-tower",
+    "kind": "game",
+    "title": "How to Play BuffNook Tower — Controls, Buffs & Scoring",
+    "status": "ready",
+    "template": "home.html"
+  },
+  {
+    "path": "/pimple-popping-game",
+    "kind": "game",
+    "title": "Popping Game – Play Free in Your Browser | BuffNook",
+    "status": "ready",
+    "template": "home.html"
+  },
+  {
+    "path": "/pimple-popping-tips",
+    "kind": "page",
+    "title": "Pimple Popping Tips – Perfect Pops & High Scores",
+    "status": "ready",
+    "template": ""
+  },
+  {
+    "path": "/privacy",
+    "kind": "legal",
+    "title": "Privacy Policy BuffNook Tower",
+    "status": "ready",
+    "template": "page.html"
+  },
+  {
+    "path": "/terms",
+    "kind": "legal",
+    "title": "Terms BuffNook Tower",
+    "status": "ready",
+    "template": "page.html"
+  },
+  {
+    "path": "/tips",
+    "kind": "page",
+    "title": "Stacking Game Tips — Stack Higher Without Tipping",
+    "status": "ready",
+    "template": ""
+  },
+  {
+    "path": "/zh",
+    "kind": "game",
+    "title": "BuffNook 高塔 — 免费浏览器物理平衡与堆塔游戏",
+    "status": "ready",
+    "template": "home.html"
+  },
+  {
+    "path": "/zh/about",
+    "kind": "page",
+    "title": "关于 · BuffNook 高塔",
+    "status": "ready",
+    "template": "page.html"
+  },
+  {
+    "path": "/zh/balance-game",
+    "kind": "page",
+    "title": "平衡游戏 — 免费在线的物理平衡小游戏 | BuffNook",
+    "status": "ready",
+    "template": "home.html"
+  },
+  {
+    "path": "/zh/block-stacking-game",
+    "kind": "page",
+    "title": "叠方块游戏 — 免费在线玩，不用下载 | BuffNook",
+    "status": "ready",
+    "template": "home.html"
+  },
+  {
+    "path": "/zh/buffnook-pop-wont-load",
+    "kind": "page",
+    "title": "BuffNook Pop 打不开 - 真正管用的解决办法 | BuffNook",
+    "status": "ready",
+    "template": ""
+  },
+  {
+    "path": "/zh/buffnook-tower-wont-load",
+    "kind": "page",
+    "title": "BuffNook 高塔打不开？5 个修复办法",
+    "status": "ready",
+    "template": ""
+  },
+  {
+    "path": "/zh/contact",
+    "kind": "page",
+    "title": "联系 · BuffNook 高塔",
+    "status": "ready",
+    "template": "page.html"
+  },
+  {
+    "path": "/zh/disclaimer",
+    "kind": "legal",
+    "title": "免责声明 · BuffNook 高塔",
+    "status": "ready",
+    "template": "page.html"
+  },
+  {
+    "path": "/zh/games",
+    "kind": "page",
+    "title": "浏览器小游戏 - 物理与解压游戏 | BuffNook",
+    "status": "ready",
+    "template": ""
+  },
+  {
+    "path": "/zh/games-like-buffnook-tower",
+    "kind": "page",
+    "title": "和 BuffNook 高塔类似的游戏 — 物理堆塔与平衡游戏",
+    "status": "ready",
+    "template": ""
+  },
+  {
+    "path": "/zh/how-to-play",
+    "kind": "page",
+    "title": "BuffNook 高塔怎么玩 — 操作、增益与计分规则",
+    "status": "ready",
+    "template": ""
+  },
+  {
+    "path": "/zh/pimple-popping-game",
+    "kind": "game",
+    "title": "挤痘痘游戏 - 免费在线玩，无需下载 | BuffNook",
+    "status": "ready",
+    "template": "home.html"
+  },
+  {
+    "path": "/zh/pimple-popping-tips",
+    "kind": "page",
+    "title": "挤痘痘技巧 - 怎么挤得 Perfect、怎么拿高分 | BuffNook",
+    "status": "ready",
+    "template": ""
+  },
+  {
+    "path": "/zh/privacy",
+    "kind": "legal",
+    "title": "隐私政策 · BuffNook 高塔",
+    "status": "ready",
+    "template": "page.html"
+  },
+  {
+    "path": "/zh/terms",
+    "kind": "legal",
+    "title": "服务条款 · BuffNook 高塔",
+    "status": "ready",
+    "template": "page.html"
+  },
+  {
+    "path": "/zh/tips",
+    "kind": "page",
+    "title": "堆塔游戏技巧 — 叠得更高又不倒 | BuffNook 高塔",
+    "status": "ready",
+    "template": ""
+  }
+]

@@ -1,0 +1,21 @@
+{
+  "id": "p_4a0r4200154i24",
+  "site_id": "s_062c213t13486i",
+  "kind": "page",
+  "path": "/embed/buffnook-tower",
+  "title": "BuffNook Tower — Play",
+  "description": "Game frame.",
+  "template": "embed-buffnook-tower.html",
+  "content": {
+    "bare": true
+  },
+  "body": "",
+  "game_id": "",
+  "status": "ready",
+  "published_at": 1795057881827,
+  "created_at": 1795056661639,
+  "updated_at": 1795069042004,
+  "noindex": true,
+  "tool": "",
+  "content_updated_at": 0
+}

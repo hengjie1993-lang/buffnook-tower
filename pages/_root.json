@@ -1,0 +1,79 @@
+{
+  "id": "p_2l1c3h196w4i1k",
+  "site_id": "s_062c213t13486i",
+  "kind": "home",
+  "path": "/",
+  "title": "BuffNook Tower — Free Stacking Game, Play in Browser",
+  "description": "Play a free stacking game in your browser: balance blocks on a seesaw, tame five physics buffs and bank your score. Daily challenge, no signup or download.",
+  "template": "home.html",
+  "content": {
+    "hero_sub": "A free stacking game you can play right in your browser — stack high, tame five wild buffs, and lock your score before the seesaw tips.",
+    "h1": "Stack High, Bank Smart — A Free Stacking Game",
+    "cover_url": "/_a/cover-buffnook-vector.bae2c4331c.svg",
+    "langs": {
+      "en": "/",
+      "zh": "/zh/",
+      "xdefault": "/"
+    },
+    "body_html": "<section class=\"sec sec-head\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\" data-i18n=\"what.eyebrow\">What is it</span><h2 data-i18n=\"what.title\">A stacking game about knowing when to stop.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\" data-i18n=\"what.body\">BuffNook Tower is a free stacking game you play in your browser. Twelve blocks land one by one on a tilted seesaw — some glue, some sink, some float, some slide. Bank your height at any point to keep 100% of it, but wait too long and the tower collapses to 40% of the height you reached. It is a test of physics balance and of knowing when to stop. No account, no download. Read the full <a href=\"/games/buffnook-tower\">stacking game guide</a> for controls, buffs and scoring, or see <a href=\"/tips\">stacking game tips</a> to stack higher.</p>\n      <div class=\"prose\" style=\"margin-top:18px;\">\n        <h3>Official browser game — no download, no app</h3>\n        <p>This is the official home of BuffNook Tower: <strong>buffnook.com</strong>. It is built by the independent BuffNook team. It is a physics stacking and balance game, <strong>not a tower-defense game</strong> — there are no enemies, waves or tower upgrades. You rotate and drop blocks onto a tilted seesaw, then bank your height before it tips. Play directly in Chrome, Edge or Safari. We never ask for an APK, EXE, extension or signup, and there is no separate iOS or Android app to install.</p>\n        <ul>\n          <li><strong>Platform:</strong> any modern browser, desktop or mobile — HTML5, no installer.</li>\n          <li><strong>Controls:</strong> keyboard, mouse or touch. On phones, open this page in Safari or Chrome and use the buttons under the canvas.</li>\n          <li><strong>Genre:</strong> physics stacking / balance — not tower defense.</li>\n          <li><strong>Cost:</strong> free to play, no account required, no premium tier.</li>\n        </ul>\n      </div>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\" data-i18n=\"how.eyebrow\">How to play</span><h2 data-i18n=\"how.title\">Land blocks, keep balance, decide when to bank.</h2></div>\n      <div class=\"sec-body\"><div class=\"prose\" style=\"margin-bottom:8px;\">\n        <h3 data-i18n=\"how.flow.title\">One run, step by step</h3>\n        <ol data-i18n=\"how.flow.body\">\n          <li>Open the game — your first completed drop of the day (UTC reset) fixes your official score for the day.</li>\n          <li>Rotate the falling block with Q / E, or drag on the canvas, then drop it with Space or a tap.</li>\n          <li>After three blocks, press L to bank. Keep the tower still for 1.5 seconds; a clean bank keeps 100% of your height.</li>\n          <li>If the tower falls during that 1.5-second confirmation, you keep 50%; if it falls before you bank, you keep 40%.</li>\n          <li>Later runs the same day are practice scores — they never replace your official result.</li>\n        </ol>\n      </div>\n      <p class=\"prose\">Keyboard, mouse and touch all work — full control mapping, all five buffs and the scoring rules are in the <a href=\"/games/buffnook-tower\">complete stacking game guide</a>.</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">About this stacking game</span><h2>A stacking game where every block changes the balance.</h2></div>\n      <div class=\"sec-body\"><div class=\"prose\">\n        <p>A stacking game is simple to describe and hard to master: you place one block on top of another and try not to let the tower fall. BuffNook Tower adds a tilted seesaw under your stack, so the base never sits still. Every block you drop shifts the beam, and the next block lands on a surface that is still moving. That is the whole appeal — you are not just building upward, you are constantly re-balancing what is already there.</p>\n        <p>Each run gives you twelve blocks. The first is plain; after that, every second block carries one of five physics buffs. Glue welds blocks together, lead makes one three times heavier, helium pulls upward, ice removes friction, and expand grows shortly after landing. The preview card shows the next buff before you drop, so you can plan two moves ahead instead of reacting.</p>\n        <p>Unlike an endless arcade stacking game, there is a decision to make here: when to stop. You can bank at any time after three blocks, keeping the full height if the tower stays still for 1.5 seconds. Push for one more block and a wobble can cost you 60% of your score. That risk-and-reward choice is what makes a single round worth replaying.</p>\n        <p>If you came here thinking in terms of <a href=\"/block-stacking-game\">block stacking</a> or <a href=\"/balance-game\">balance</a>, those pages look at this same game from each angle.</p>\n      </div>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">A new puzzle every day</span><h2>Why the daily challenge is different every morning.</h2></div>\n      <div class=\"sec-body\"><div class=\"prose\">\n        <p>The daily challenge uses the UTC date as its seed. At 00:00 UTC everyone in the world gets the same twelve blocks in the same order, so you are solving the exact same balance puzzle as every other player that day — no seed hunting, no luck of the draw. Your first completed run becomes your official score, locked and never overwritten. Every run after that is a practice score, saved separately so you can experiment without risking your result.</p>\n        <p>If you just want to mess around, switch to sandbox mode for unlimited blocks and no score pressure. It is the best place to learn what each buff does before you spend your official run on it.</p>\n      </div>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">Play on your phone</span><h2>One-handed stacking, no scrolling.</h2></div>\n      <div class=\"sec-body\"><div class=\"prose\">\n        <p>On a phone this stacking game fits the screen height automatically. The rotate, drop and bank buttons sit below the canvas and stay visible throughout a run, so you never have to scroll while a block is falling. Tap to rotate, tap to drop, tap to bank — every action works with one thumb in Safari on iPhone or Chrome on Android. There is nothing to install and nothing to sign up for.</p>\n      </div>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">Buff codex</span><h2>Five buffs, five different problems.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">Glue, lead, helium, ice and expand each change how a block behaves on the seesaw — and each needs its own landing spot. See the full <a href=\"/games/buffnook-tower\">buffs and scoring guide</a> for what every buff does and how to use it.</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">Tips that actually work</span><h2>Five habits that win more rounds.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">Wait for the seesaw to settle, treat each buff as its own question, and bank at your personal ceiling instead of chasing one more block. Read the full <a href=\"/tips\">stacking game tips</a> for all five habits, including when to walk away from a tower.</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">Troubleshooting</span><h2>If BuffNook Tower won't load.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">Most loading issues are cached data or a script blocker. <a href=\"/buffnook-tower-wont-load\">See the five fixes that work</a> — hard refresh, private window, and three more quick checks.</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">More games</span><h2>Looking for another browser game?</h2></div>\n      <div class=\"sec-body\"><div class=\"card-grid\">\n        <div class=\"card\">\n          <div class=\"card-num\">POP</div>\n          <h3><a href=\"/pimple-popping-game\">BuffNook Pop</a></h3>\n          <p>A satisfying pimple popping game. Hold to build pressure, release in the green window, then clean up. Chill, Timed and a daily challenge — free in your browser.</p>\n        </div>\n        <div class=\"card\">\n          <div class=\"card-num\">ALL</div>\n          <h3><a href=\"/games\">All BuffNook games</a></h3>\n          <p>Small physics and satisfying browser games, all free to play with no download and no signup.</p>\n        </div>\n      </div>\n      </div>\n    </section>\n",
+    "faq": [
+      {
+        "q": "When does the daily challenge reset?",
+        "a": "BuffNook Tower resets every day at 00:00 UTC. New seed, new sequence, everyone in the world sees the same 12 blocks that day."
+      },
+      {
+        "q": "Why is my score lower than the tower height?",
+        "a": "Height is measured on the seesaw in centimeters — a successful bank scores 100% of your height, a collapse during lock confirmation keeps 50%, and collapsing before you bank keeps 40%. Banking at 300 cm scores 300 cm; collapsing at 300 cm scores 120 cm."
+      },
+      {
+        "q": "What is the difference between official and practice?",
+        "a": "Your first completed run each day is your official score — locked, archived, never overwritten. Every run after that is a practice run, saved separately for your own benchmarking."
+      },
+      {
+        "q": "Is BuffNook Tower free to play?",
+        "a": "Yes. BuffNook Tower is 100% free to play in your browser — no account, no downloads, and no paywalls required. Progress saves only to your browser's localStorage under the key buffnook.tower.save. Clearing site data will reset it."
+      },
+      {
+        "q": "Can I play on my phone?",
+        "a": "Yes. On a phone the game fits the screen height automatically and the rotate, drop and lock buttons stay visible below the canvas — every action is reachable with one hand. Works on iOS Safari and Chrome on Android."
+      },
+      {
+        "q": "Do I need to download or install anything?",
+        "a": "No. BuffNook Tower runs entirely in your browser on desktop and phone. There is no app, installer, APK, EXE or extension, and no signup."
+      },
+      {
+        "q": "Where can I find the full controls guide?",
+        "a": "Open the full how-to-play guide linked in the 'What is it' section above (buffnook.com/games/buffnook-tower): it walks through keyboard, mouse and touch controls, all five buffs and the scoring rules step by step."
+      },
+      {
+        "q": "Is BuffNook Tower a tower defense game?",
+        "a": "No. It is a physics stacking and balance game. You rotate and drop blocks onto a tilted seesaw, then bank your height before the tower falls. There are no enemies, waves, towers or upgrades."
+      },
+      {
+        "q": "Where is the official BuffNook Tower page?",
+        "a": "This page is the official site: buffnook.com, built by the independent BuffNook team. Open it in a modern browser and press Play. We do not publish the game on CrazyGames, Poki or itch.io."
+      },
+      {
+        "q": "Is there an Android or iOS app?",
+        "a": "No app is needed. Open buffnook.com in Chrome on Android or Safari on iPhone and iPad. The canvas and touch buttons fit the screen and work one-handed."
+      },
+      {
+        "q": "Does BuffNook Tower have ads or in-app purchases?",
+        "a": "There are no purchases and no premium tier. The full game is free to play; any third-party advertising is non-blocking and never required to progress."
+      },
+      {
+        "q": "Why won't BuffNook Tower load?",
+        "a": "Hard-refresh the page, then try a private window. Make sure JavaScript is enabled and disable script blockers for this page. If it still fails, try another browser or device — there is no installer or app to repair."
+      }
+    ]
+  },
+  "body": "",
+  "game_id": "g_0x2l296l150i1b",
+  "status": "ready",
+  "published_at": 1795057881827,
+  "created_at": 1795056634641,
+  "updated_at": 1795188374151,
+  "noindex": false,
+  "tool": "",
+  "content_updated_at": 0
+}

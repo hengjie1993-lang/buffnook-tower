@@ -1,0 +1,378 @@
+  };
+
+  Game.prototype.onAftercareUp = function () {
+    if (!this.patch) this.cleanAt(this.pointer.x, this.pointer.y);
+  };
+
+  Game.prototype.cleanAt = function (x, y) {
+    var changed = false;
+    for (var i = this.residue.length - 1; i >= 0; i--) {
+      var m = this.residue[i];
+      var dx = x - m.x, dy = y - m.y;
+      if (dx * dx + dy * dy < 72 * 72) {
+        m.alpha -= 0.12;
+        changed = true;
+        if (m.alpha <= 0.05) this.residue.splice(i, 1);
+      }
+    }
+    if (changed) {
+      this.brush = { x: x, y: y };
+      var now = performance.now();
+      if (now - this.brushSoundT > 110) {
+        this.brushSoundT = now;
+        BNP.audio.playBrush();
+        BNP.vibrate(8);
+      }
+      if (this.residue.length === 0 && !this.patch) this.spawnPatch();
+    }
+  };
+
+  /* ------------------------------------------------------------------ *
+   * End of round
+   * ------------------------------------------------------------------ */
+  /* cleared: true = 这一局是把整张脸清空走完的（贴创可贴收尾），
+   * false = 计时到点结束的。结算页用这两种情况给不同的庆祝强度。 */
+  Game.prototype.finishRound = function (cleared) {
+    this.state = 'results';
+    this.emit('state', this.state);
+    BNP.audio.stopCharge();
+    BNP.audio.playComplete();
+
+    var total = this.counts.perfect + this.counts.good + this.counts.okay + this.counts.over;
+    var perfectRate = total ? Math.round((this.counts.perfect / total) * 100) : 0;
+
+    var st = BNP.save.stats;
+    /* 旧纪录必须在更新之前取，否则结算页算不出"还差多少分破纪录" */
+    var prevBest = st.bestScore || 0;
+
+    var result = {
+      mode: this.mode,
+      score: this.score,
+      perfect: this.counts.perfect,
+      good: this.counts.good,
+      okay: this.counts.okay,
+      over: this.counts.over,
+      perfectRate: perfectRate,
+      maxCombo: this.maxCombo,
+      satisfaction: Math.round(this.satisfaction),
+      timeLeft: this.timeLeft,
+      seed: this.seed,
+      dateKey: BNP.utcDateKey(),
+      daily: null,
+      prevBest: prevBest,
+      isRecord: this.score > prevBest,
+      rounds: (st.rounds || 0) + 1,
+      cleared: !!cleared
+    };
+
+    if (this.mode === 'daily') {
+      var key = result.dateKey;
+      var rec = BNP.save.daily[key] || (BNP.save.daily[key] = { officialDone: false, officialScore: 0, bestPractice: 0 });
+      if (!rec.officialDone) {
+        rec.officialDone = true;
+        rec.officialScore = this.score;
+        result.daily = 'official';
+        BNP.track('daily_official_complete', { score: this.score, seed: this.seed });
+      } else {
+        rec.bestPractice = Math.max(rec.bestPractice || 0, this.score);
+        result.daily = 'practice';
+        result.practiceBest = rec.bestPractice;
+      }
+      BNP.saveNow();
+    }
+
+    st.bestScore = Math.max(st.bestScore || 0, this.score);
+    st.bestCombo = Math.max(st.bestCombo || 0, this.maxCombo);
+    st.totalPops += this.counts.perfect + this.counts.good + this.counts.okay;
+    st.totalPerfect += this.counts.perfect;
+    st.rounds = result.rounds;
+    BNP.saveNow();
+
+    BNP.track('game_complete', {
+      mode: this.mode, score: this.score, perfectRate: perfectRate,
+      maxCombo: this.maxCombo, satisfaction: result.satisfaction
+    });
+
+    this.emit('results', result);
+  };
+
+  Game.prototype.nextFace = function () {
+    this.residue = [];
+    this.patch = null;
+    this.newFace(false);
+    this.state = 'playing';
+    this.emit('state', this.state);
+    BNP.audio.setMusicBright(this.mode === 'timed');
+  };
+
+  Game.prototype.replay = function () {
+    var mode = this.mode;
+    var seed = (mode === 'daily') ? BNP.utcSeed() : null;
+    this._bhPerfect = 0;
+    this._cystDone = 0;
+    if (mode === 'daily') {
+      this.seed = seed;
+      this.startMode('daily', seed);
+    } else {
+      this.startMode(mode);
+    }
+    BNP.track('replay', { mode: mode });
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Main loop
+   * ------------------------------------------------------------------ */
+  Game.prototype.loop = function (now) {
+    this._raf = requestAnimationFrame(this._boundLoop);
+    var dt = Math.min(0.05, (now - this.lastFrame) / 1000 || 0.016);
+    this.lastFrame = now;
+
+    if (this.hitStop > 0) {
+      this.hitStop -= dt;
+      this.timeScale = 0.02;
+    } else if (this.slowmo > 0) {
+      this.slowmo -= dt;
+      this.timeScale = 0.35;
+    } else {
+      this.timeScale = 1;
+    }
+
+    if (!this.paused) {
+      this.update(dt, now);
+      this.render(now);
+    }
+    if (this.ui && this.ui.update) this.ui.update(this);
+  };
+
+  Game.prototype.update = function (dt, now) {
+    var sdt = dt * this.timeScale;
+
+    if (this.state === 'playing') {
+      // timer runs in real time so hit-stop never extends the round
+      if (this.mode === 'timed') {
+        this.timeLeft -= dt;
+        if (this.timeLeft <= 0) {
+          this.timeLeft = 0;
+          this.finishRound(false);
+          return;
+        }
+      }
+
+      if (this.charging) {
+        var p = this.charging;
+        var eff = this.buffEffect();
+        var rate = TUNING.chargeRate[p.type] * eff.rate;
+        p.pressure += rate * sdt;
+        if (p.pressure >= 1) {
+          p.pressure = 1;
+          this.failOver(p);
+          this.charging = null;
+          this.resetPointer();
+          BNP.audio.stopCharge();
+        } else {
+          p.zone = p.pressure >= eff.perfect ? 'over'
+            : (p.pressure >= eff.early ? 'perfect' : 'early');
+          BNP.audio.updateCharge(p.pressure, p.type);
+          // haptic rhythm quickens as pressure rises
+          var interval = 260 - p.pressure * 200;
+          if (now - (this._lastBuzz || 0) > interval) {
+            this._lastBuzz = now;
+            BNP.vibrate(8);
+          }
+        }
+      }
+
+      // pop animations
+      var allDone = true;
+      for (var i = 0; i < this.pimples.length; i++) {
+        var pp = this.pimples[i];
+        if (pp.state === 'popping') {
+          pp.popT += sdt;
+          if (pp.popT > TUNING.popAnim) pp.state = 'gone';
+        }
+        if (pp.state !== 'gone') allDone = false;
+      }
+      if (allDone && this.state === 'playing') {
+        this.enterAftercare();
+      }
+    } else if (this.state === 'aftercare') {
+      if (this.patch && this.patch.applied) {
+        // waiting for the completion timer
+      }
+      for (var j = this.residue.length - 1; j >= 0; j--) {
+        this.residue[j].alpha = Math.max(0, this.residue[j].alpha);
+      }
+    }
+
+    this.particles.update();
+    this.texts.update();
+    if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 34);
+    if (this.flash > 0) this.flash = Math.max(0, this.flash - dt * 2.4);
+    if (this.ouch && now - this.ouch.t > 1200) this.ouch = null;
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Rendering
+   * ------------------------------------------------------------------ */
+  Game.prototype.render = function (now) {
+    var ctx = this.ctx;
+    var dpr = this.dpr;
+
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+    // background in screen space
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    art.drawBackground(ctx, this.bgIndex, now, this.cw, this.ch);
+
+    // world space
+    var sx = 0, sy = 0;
+    if (this.shake > 0) {
+      sx = (Math.random() - 0.5) * this.shake;
+      sy = (Math.random() - 0.5) * this.shake;
+    }
+    ctx.setTransform(dpr * this.scale, 0, 0, dpr * this.scale,
+      dpr * (this.offX + sx), dpr * (this.offY + sy));
+
+    var pal = art.faceSkinPalette(this.faceIndex, this.soft);
+    art.drawFace(ctx, this.faceIndex, now, { soft: this.soft });
+
+    // residue marks sit under the pimples
+    for (var i = 0; i < this.residue.length; i++) {
+      art.drawResidue(ctx, this.residue[i], now);
+    }
+
+    // target hint
+    if (this.state === 'playing' && !this.charging) {
+      var target = this.currentTarget();
+      if (target) {
+        ctx.save();
+        ctx.globalAlpha = 0.35 + Math.sin(now * 0.006) * 0.18;
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = 3;
+        art.ellipse(ctx, target.x, target.y, target.r * 2.0, target.r * 1.85, 0);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    for (var k = 0; k < this.pimples.length; k++) {
+      var p = this.pimples[k];
+      if (p.state === 'gone') continue;
+      if (p.state === 'popping') {
+        var t = Math.min(1, p.popT / TUNING.popAnim);
+        ctx.save();
+        ctx.globalAlpha = 1 - t;
+        var sc = 1 + t * 0.5;
+        ctx.translate(p.x, p.y);
+        ctx.scale(sc, sc);
+        ctx.translate(-p.x, -p.y);
+        art.drawPimple(ctx, { x: p.x, y: p.y, r: p.r, type: p.type, pressure: 0.4, zone: 'idle' }, now, this.soft, pal);
+        ctx.restore();
+      } else {
+        art.drawPimple(ctx, p, now, this.soft, pal);
+      }
+    }
+
+    if (this.patch) art.drawPatch(ctx, this.patch.x, this.patch.y, this.patch.r, now, this.patch.applied);
+    if (this.brush) art.drawBrush(ctx, this.brush.x, this.brush.y, 54, now);
+
+    this.particles.draw(ctx);
+    this.texts.draw(ctx);
+
+    if (this.ouch) art.drawOuch(ctx, this.ouch.x, this.ouch.y, this.ouch.t);
+
+    // keyboard reticle
+    if (this.cursor.visible) {
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+      ctx.lineWidth = 3;
+      art.ellipse(ctx, this.cursor.x, this.cursor.y, 26, 26, 0);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(this.cursor.x - 36, this.cursor.y); ctx.lineTo(this.cursor.x - 12, this.cursor.y);
+      ctx.moveTo(this.cursor.x + 12, this.cursor.y); ctx.lineTo(this.cursor.x + 36, this.cursor.y);
+      ctx.moveTo(this.cursor.x, this.cursor.y - 36); ctx.lineTo(this.cursor.x, this.cursor.y - 12);
+      ctx.moveTo(this.cursor.x, this.cursor.y + 12); ctx.lineTo(this.cursor.x, this.cursor.y + 36);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // over-pressure flash
+    if (this.flash > 0) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.fillStyle = 'rgba(255,140,120,' + (this.flash * 0.28).toFixed(3) + ')';
+      ctx.fillRect(0, 0, this.cw, this.ch);
+    }
+  };
+
+  Game.prototype.currentTarget = function () {
+    var best = null, bestD = Infinity;
+    for (var i = 0; i < this.pimples.length; i++) {
+      var p = this.pimples[i];
+      if (p.state !== 'idle') continue;
+      var dx = p.x - this.pointer.x, dy = p.y - this.pointer.y;
+      var d = dx * dx + dy * dy;
+      if (d < bestD) { bestD = d; best = p; }
+    }
+    return best;
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Keyboard support (accessibility)
+   * ------------------------------------------------------------------ */
+  Game.prototype.bindKeyboard = function () {
+    var self = this;
+    document.addEventListener('keydown', function (e) {
+      if (e.target && /input|textarea|select/i.test(e.target.tagName)) return;
+      var step = e.shiftKey ? 36 : 18;
+      var handled = true;
+      switch (e.key) {
+        case 'ArrowLeft': self.cursor.x -= step; break;
+        case 'ArrowRight': self.cursor.x += step; break;
+        case 'ArrowUp': self.cursor.y -= step; break;
+        case 'ArrowDown': self.cursor.y += step; break;
+        case ' ':
+        case 'Spacebar':
+          if (!self.charging && self.state === 'playing') {
+            var p = self.pimpleAt(self.cursor.x, self.cursor.y) || self.currentTarget();
+            if (p) { self.cursor.x = p.x; self.cursor.y = p.y; self.beginCharge(p); }
+          }
+          break;
+        default: handled = false;
+      }
+      if (handled) {
+        e.preventDefault();
+        self.cursor.visible = true;
+      }
+    });
+    document.addEventListener('keyup', function (e) {
+      if ((e.key === ' ' || e.key === 'Spacebar') && self.charging) {
+        e.preventDefault();
+        self.endCharge();
+      }
+    });
+  };
+
+  Game.prototype.pause = function () {
+    if (this.state === 'results' || this.state === 'idle') return;
+    this.paused = true;
+    BNP.audio.stopCharge();
+    this.emit('state', 'paused');
+  };
+
+  Game.prototype.resume = function () {
+    this.paused = false;
+    this.lastFrame = performance.now();
+    this.emit('state', this.state);
+  };
+
+  Game.prototype.destroy = function () {
+    if (this._raf) cancelAnimationFrame(this._raf);
+    BNP.audio.stopMusic();
+  };
+
+  BNP.Game = Game;
+  BNP.BUFFS = BUFFS;
+  BNP.TUNING = TUNING;
+})(window);

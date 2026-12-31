@@ -1,0 +1,10 @@
+{
+  "site": "s_062c213t13486i",
+  "domain": "buffnook.com",
+  "live_version": 77,
+  "exported_at": "2026-12-31 14:01:19 +08:00",
+  "theme_files": 21,
+  "pages": 34,
+  "source": "gefeisites 引擎后台（Cloudflare Workers + D1/KV/R2），经 MCP 只读导出",
+  "note": "这是线上站源文件的镜像备份，不参与部署；正式站仍以引擎后台为准。"
+}

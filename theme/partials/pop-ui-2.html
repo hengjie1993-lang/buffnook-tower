@@ -1,0 +1,220 @@
+      case 'menu':
+        if (g) { g.state = 'idle'; g.emit('state', 'idle'); }
+        this.showMenu();
+        break;
+      case 'nextface':
+        if (g) { g.nextFace(); this.hideOverlay(); }
+        break;
+      case 'settings':
+        this.showSettings();
+        break;
+      case 'close':
+        this.hideOverlay();
+        if (g && g.state === 'idle') this.showMenu();
+        break;
+      case 'pause':
+        if (g) { g.pause(); this.showPause(); }
+        break;
+      case 'resume':
+        if (g) { g.resume(); this.hideOverlay(); }
+        break;
+      case 'share':
+        this.share(ev && ev.currentTarget);
+        break;
+      case 'download-card':
+        this.downloadCard();
+        break;
+      case 'copy-link':
+        var self = this;
+        BNP.copyText(this.shareUrl).then(function () {
+          self.toast(T('toast.copied'));
+          BNP.track('share_click', { method: 'copy' });
+        }).catch(function () { self.toast(T('toast.copyfail', { url: self.shareUrl })); });
+        break;
+      case 'toggle':
+        var key = arg;
+        var val = !BNP.settings[key];
+        BNP.setSetting(key, val);
+        if (key === 'vibrate' && !val) BNP.vibrate(0);
+        this.refreshSettings();
+        break;
+      case 'slider':
+        var sk = ev.target.getAttribute('data-key');
+        BNP.setSetting(sk, parseFloat(ev.target.value) / 100);
+        var lbl = document.getElementById('bnp-vol-' + sk);
+        if (lbl) lbl.textContent = Math.round(parseFloat(ev.target.value)) + '%';
+        break;
+    }
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Screens
+   * ------------------------------------------------------------------ */
+  UI.prototype.showMenu = function () {
+    this._screen = { type: 'menu' };
+    var st = BNP.save.stats;
+    var dateKey = BNP.utcDateKey();
+    var daily = BNP.save.daily[dateKey];
+    var dailyText = daily && daily.officialDone
+      ? T('menu.daily.locked', { score: BNP.formatScore(daily.officialScore) })
+      : T('menu.daily.open');
+    var achievements = BNP.ACHIEVEMENTS.map(function (a) {
+      var got = !!BNP.save.achievements[a.id];
+      return '<li class="bnp-ach' + (got ? ' is-got' : '') + '">' +
+        (got ? '🏅' : '🔒') + ' ' + esc(T('ach.' + a.id + '.title', null, a.title)) + '</li>';
+    }).join('');
+
+    this.showOverlay(
+      '<div class="bnp-panel bnp-panel-menu">' +
+      '  <h2 class="bnp-panel-title">' + esc(T('menu.title')) + '</h2>' +
+      '  <p class="bnp-panel-sub">' + esc(T('menu.sub')) + '</p>' +
+      '  <div class="bnp-mode-grid">' +
+      '    <button class="bnp-mode-card" data-action="mode" data-arg="chill">' +
+      '      <span class="bnp-mode-emoji">🧴</span>' +
+      '      <span class="bnp-mode-name">' + esc(T('menu.mode.chill')) + '</span>' +
+      '      <span class="bnp-mode-desc">' + esc(T('menu.mode.chill.desc')) + '</span>' +
+      '    </button>' +
+      '    <button class="bnp-mode-card" data-action="mode" data-arg="timed">' +
+      '      <span class="bnp-mode-emoji">⏱️</span>' +
+      '      <span class="bnp-mode-name">' + esc(T('menu.mode.timed')) + '</span>' +
+      '      <span class="bnp-mode-desc">' + esc(T('menu.mode.timed.desc')) + '</span>' +
+      '    </button>' +
+      '    <button class="bnp-mode-card" data-action="mode" data-arg="daily">' +
+      '      <span class="bnp-mode-emoji">🌍</span>' +
+      '      <span class="bnp-mode-name">' + esc(T('menu.mode.daily')) + '</span>' +
+      '      <span class="bnp-mode-desc">' + esc(T('menu.mode.daily.desc')) + '</span>' +
+      '    </button>' +
+      '  </div>' +
+      '  <div class="bnp-daily-note">' + dailyText + ' <span class="bnp-daily-reset">' + esc(T('menu.daily.reset', { time: BNP.timeUntilNextUtc() })) + '</span></div>' +
+      '  <div class="bnp-menu-stats">' +
+      '    <span>' + esc(T('menu.stat.best')) + ' <strong>' + BNP.formatScore(st.bestScore || 0) + '</strong></span>' +
+      '    <span>' + esc(T('menu.stat.combo')) + ' <strong>' + (st.bestCombo || 0) + '</strong></span>' +
+      '    <span>' + esc(T('menu.stat.perfects')) + ' <strong>' + (st.totalPerfect || 0) + '</strong></span>' +
+      '  </div>' +
+      '  <details class="bnp-ach-list"><summary>' + esc(T('menu.achievements', { n: Object.keys(BNP.save.achievements).length })) + '</summary><ul>' + achievements + '</ul></details>' +
+      '  <div class="bnp-panel-actions">' +
+      '    <button class="bnp-btn bnp-btn-ghost" data-action="settings">' + esc(T('menu.settings')) + '</button>' +
+      '  </div>' +
+      '</div>'
+    );
+  };
+
+  UI.prototype.showBuffPicker = function (buffs) {
+    this._screen = { type: 'buff', buffs: buffs };
+    var cards = buffs.map(function (b) {
+      return '<button class="bnp-buff-card" data-action="buff" data-arg="' + b.id + '">' +
+        '<span class="bnp-buff-icon">' + b.icon + '</span>' +
+        '<span class="bnp-buff-name">' + esc(T('buff.' + b.id, null, b.name)) + '</span>' +
+        '<span class="bnp-buff-desc">' + esc(T('buff.' + b.id + '.desc', null, b.desc)) + '</span>' +
+        '<span class="bnp-buff-trade">' + esc(T('buff.' + b.id + '.trade', null, b.trade)) + '</span>' +
+        '</button>';
+    }).join('');
+    this.showOverlay(
+      '<div class="bnp-panel bnp-panel-buff">' +
+      '  <h2 class="bnp-panel-title">' + esc(T('buff.pick')) + '</h2>' +
+      '  <p class="bnp-panel-sub">' + esc(T('buff.sub')) + '</p>' +
+      '  <div class="bnp-buff-grid">' + cards + '</div>' +
+      '</div>'
+    );
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Results show — the settlement show.
+   *
+   * The trick is borrowed from viral promo screens: ONE giant number, a
+   * progress bar that shows how close you are to your own record, a
+   * title badge, and an onomatopoeia pop.
+   *
+   * Every number on this screen comes from the player's own save file.
+   * There is deliberately NO invented "you beat 98% of players" claim —
+   * the hook is your own record, which is true and checkable.
+   * ------------------------------------------------------------------ */
+
+  function resultTier(res) {
+    var s = res.satisfaction || 0;
+    var pr = res.perfectRate || 0;
+    if (res.cleared && s >= 88 && pr >= 60) return 'legend';
+    if (s >= 80) return 'ultra';
+    if (s >= 55) return 'very';
+    if (s >= 28) return 'some';
+    if (s >= 8) return 'low';
+    return 'none';
+  }
+
+  UI.prototype.showResults = function (res) {
+    this._screen = { type: 'results', res: res };
+
+    var tier = resultTier(res);
+    var title = T('results.title.' + tier);
+    var modeName = T('results.mode.' + res.mode);
+
+    /* --- badge row: what else this run earned (the title lives in the h2) --- */
+    var badges = [];
+    if (res.isRecord) badges.push('<span class="bnp-res-badge bnp-res-badge-record">' + esc(T('results.badge.record')) + '</span>');
+    if (res.cleared) badges.push('<span class="bnp-res-badge bnp-res-badge-spotless">' + esc(T('results.badge.spotless')) + '</span>');
+    if (res.maxCombo >= 8) badges.push('<span class="bnp-res-badge bnp-res-badge-combo">' + esc(T('results.badge.combo')) + '</span>');
+    if (res.perfect > 0 && res.perfectRate === 100) badges.push('<span class="bnp-res-badge bnp-res-badge-perfect">' + esc(T('results.badge.perfect')) + '</span>');
+
+    /* --- onomatopoeia: the pop you hear and the pop you see --- */
+    var sfx = res.cleared ? T('results.sfx.clear')
+      : (res.mode === 'timed' ? T('results.sfx.time') : T('results.sfx.pop'));
+
+    /* --- progress: how close this run got to your own best --- */
+    var prevBest = res.prevBest || 0;
+    var pct, barTip, hook;
+    if (res.isRecord) {
+      pct = 100;
+      barTip = T('results.record.new');
+      hook = T('results.record.hint');
+    } else if (prevBest > 0) {
+      pct = Math.max(5, Math.min(100, Math.round((res.score / prevBest) * 100)));
+      barTip = T('results.record.close', { n: BNP.formatScore(Math.max(1, prevBest - res.score)) });
+      hook = T('results.record.hint');
+    } else {
+      pct = 100;
+      barTip = T('results.record.first');
+      hook = '';
+    }
+
+    /* --- one line of facts, all of it real --- */
+    var popped = res.perfect + res.good + res.okay;
+    var facts = [T('results.facts', { n: popped, r: res.rounds || 1 })];
+    var streak = BNP.streakDays ? BNP.streakDays() : 0;
+    if (streak > 1) facts.push(T('results.streak', { n: streak }));
+    facts.push(modeName + ' · ' + T('results.seed') + ' ' + res.seed);
+
+    var dailyBadge = '';
+    if (res.mode === 'daily') {
+      dailyBadge = res.daily === 'official'
+        ? '<div class="bnp-badge bnp-badge-official">' + esc(T('results.official')) + '</div>'
+        : '<div class="bnp-badge bnp-badge-practice">' + esc(T('results.practice', {
+          score: BNP.formatScore((BNP.save.daily[res.dateKey] || {}).officialScore || 0)
+        })) + '</div>';
+    }
+    var nextBtn = (res.mode === 'timed' && res.timeLeft > 0)
+      ? '<button class="bnp-btn bnp-btn-primary" data-action="nextface">' + esc(T('results.nextface')) + '</button>' : '';
+
+    /* "柔和画面" / 减少动效 => 结算画面以静态呈现 */
+    var still = BNP.reducedMotion() || BNP.softVisuals();
+
+    this.showOverlay(
+      '<div class="bnp-panel bnp-panel-results' + (still ? ' is-still' : '') + '">' +
+      '  <div class="bnp-res-head">' +
+      '    <div class="bnp-res-sfx" aria-hidden="true">' + esc(sfx) + '</div>' +
+      '    <div class="bnp-res-badges">' + badges.join('') + '</div>' +
+      '  </div>' +
+      '  <h2 class="bnp-panel-title bnp-res-title">' + esc(title) + '</h2>' +
+      '  <div class="bnp-res-score">' +
+      '    <div class="bnp-final-score" id="bnp-res-num">' + BNP.formatScore(res.score) + '</div>' +
+      '    <div class="bnp-res-score-label">' + esc(T('results.score.label')) + '</div>' +
+      '  </div>' +
+      '  <div class="bnp-res-progress">' +
+      '    <div class="bnp-res-bar"><span class="bnp-res-bar-fill" id="bnp-res-bar"></span></div>' +
+      '    <div class="bnp-res-bar-tip">' + esc(barTip) + '</div>' +
+      (hook ? '<div class="bnp-res-hook">' + esc(hook) + '</div>' : '') +
+      '  </div>' +
+      '  <div class="bnp-res-facts">' + esc(facts.join(' · ')) + '</div>' +
+      dailyBadge +
+      '  <div class="bnp-stat-grid">' +
+      '    <div class="bnp-stat"><span class="bnp-stat-val">' + res.perfect + '</span><span class="bnp-stat-key">' + esc(T('results.stat.perfect')) + '</span></div>' +
+      '    <div class="bnp-stat"><span class="bnp-stat-val">' + res.perfectRate + '%</span><span class="bnp-stat-key">' + esc(T('results.stat.rate')) + '</span></div>' +

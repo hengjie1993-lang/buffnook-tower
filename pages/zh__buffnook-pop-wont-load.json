@@ -1,0 +1,27 @@
+{
+  "id": "p_1e0r136r4m6b6r",
+  "site_id": "s_062c213t13486i",
+  "kind": "page",
+  "path": "/zh/buffnook-pop-wont-load",
+  "title": "BuffNook Pop 打不开 - 真正管用的解决办法 | BuffNook",
+  "description": "BuffNook Pop 打不开、画布一片空白、点了没声音？这里按顺序列出真正管用的解决办法，从强制刷新到检查浏览器和网络。",
+  "template": "",
+  "content": {
+    "h1": "BuffNook Pop 打不开",
+    "body_html": "<header class=\"page-h1\"><h1>BuffNook Pop 打不开</h1></header>\n<section class=\"sec\">\n  <h2>1. 画布一片空白，或者点了没反应</h2>\n  <p>最常见的原因是：我们更新了游戏之后，浏览器还留着旧版页面的缓存。做一次强制刷新，把最新的文件拉下来：</p>\n<ul>\n      <li><strong>Windows 和 Linux：</strong>按 <code>Ctrl</code> + <code>Shift</code> + <code>R</code>（或者 <code>Ctrl</code> + <code>F5</code>）。</li>\n      <li><strong>Mac：</strong>按 <code>Command</code> + <code>Shift</code> + <code>R</code>。</li>\n      <li><strong>手机：</strong>把标签页完全关掉，重新打开页面再来一次。</li>\n    </ul>\n<p>如果页面还是空着的，用无痕（隐私）窗口打开一次。它会同时跳过扩展和缓存数据，是判断问题出在你这边还是我们这边最快的办法。</p>\n</section>\n\n<section class=\"sec\">\n  <h2>2. 游戏加载了，但按下去没动静</h2>\n  <p>手机上通常有两样东西挡在前面：</p>\n<ul>\n      <li><strong>开着缩放。</strong>双指缩放会改变游戏收到的手指坐标，于是按偏了地方。雙击页面可以重置缩放；也检查一下「阻止所有 Cookie」和字体缩放没有把视口改成非标准尺寸。</li>\n      <li><strong>浏览器拦了指针事件。</strong>有些隐私类扩展和比较激进的广告拦截器会拦截它不认识的页面上的脚本。把拦截器对 buffnook.com 暂停，然后刷新。</li>\n    </ul>\n<p>你也可以完全跳过瞄准：画布下方那个宽大的<strong>「按住」</strong>按钮会直接给当前高亮的那颗蓄压，用鼠标按它也一样有效。</p>\n</section>\n\n<section class=\"sec\">\n  <h2>3. 没有声音</h2>\n  <p>浏览器会在你与页面产生交互之前把音频拦掉，所以第一次点击静悄悄地开始是设计如此。在游戏里随便点一下，下一颗爆开时声音就出来了。如果还是没声：</p>\n<ul>\n      <li>检查<strong>设置</strong>里的音效滑块是不是在 0，同时确认设备没有静音。</li>\n      <li>iPhone 和 iPad 上，确认侧边的硬件静音开关没有打开，也没有正在运行的专注模式把 Safari 静音了。</li>\n      <li>有些公司网络和校园网会屏蔽网页音频。如果画面能动但就是没声音，多半是这个原因。</li>\n    </ul>\n</section>\n\n<section class=\"sec\">\n  <h2>4. 游戏卡顿</h2>\n  <p>BuffNook Pop 刻意做得很轻——没有引擎下载、没有贴图、没有视频文件——但太老的手机，或者开了很多扩展的浏览器，还是可能吃力。按顺序试这几条：</p>\n<ol class=\"steps\">\n      <li>关掉其它标签页，暂停其它视频。浏览器会限制后台标签页的性能。</li>\n      <li>在游戏设置里打开<strong>「减少动效」</strong>。它会去掉震屏、打击停顿和大幅粒子。</li>\n      <li>再把<strong>「柔和画面」</strong>也打开。渲染会简化，长时间玩更舒服。</li>\n      <li>对这个页面关掉广告拦截器；有些拦截器会往每个页面里注入脚本，实测会拖慢 canvas 渲染。</li>\n    </ol>\n</section>\n\n<section class=\"sec\">\n  <h2>5. 页面加载了，但排版乱掉或者被压扁</h2>\n  <p>这基本是样式表缓存了。按第 1 条强制刷新。如果浏览器窗口很窄，把手机横过来——游戏横竖屏都支持，但横屏能给脸更多空间，拉黑头的手势也顺手很多。</p>\n</section>\n\n<section class=\"sec\">\n  <h2>6. 每日挑战和朋友的不一样</h2>\n  <p>不应该不一样。每日那张脸是按 UTC 日期生成的，所以同一天里每个玩家看到的都是同一张脸、同一个背景、同一套痘痘的布局。如果你的不一样，多半是浏览器时间不准，或者你正卡在换日的那一瞬间。刷新发生在 00:00 UTC，顶栏的倒计时会显示还剩多久。</p>\n</section>\n\n<section class=\"sec\">\n  <h2>7. 还是不行？</h2>\n  <p>试试<a href=\"/zh/pimple-popping-game\">独立游戏页</a>，它不带站点的其它内容，只加载游戏本身。如果那个能玩、这个不能玩，那问题出在页面周边；如果两个都不行，请通过<a href=\"/zh/contact\">联系页面</a>告诉我们你用的设备和浏览器，我们去查。</p>\n<p><strong>提醒：</strong>这是一款游戏，不是建议。请不要真的去挤痘痘，那可能造成疤痕或感染。如果有真正的皮肤困扰，请咨询专业医生。</p>\n<p>不然就回到 <a href=\"/zh/pimple-popping-game\">BuffNook Pop</a> 再来一局。</p>\n</section>",
+    "langs": {
+      "zh": "/zh/buffnook-pop-wont-load",
+      "en": "/buffnook-pop-wont-load",
+      "xdefault": "/buffnook-pop-wont-load"
+    }
+  },
+  "body": "",
+  "game_id": "",
+  "status": "ready",
+  "published_at": 1795157158451,
+  "created_at": 1795157075947,
+  "updated_at": 1795157145278,
+  "noindex": false,
+  "tool": "",
+  "content_updated_at": 0
+}

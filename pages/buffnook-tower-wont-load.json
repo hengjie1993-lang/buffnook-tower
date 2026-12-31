@@ -1,0 +1,48 @@
+{
+  "id": "p_412z312j34146y",
+  "site_id": "s_062c213t13486i",
+  "kind": "page",
+  "path": "/buffnook-tower-wont-load",
+  "title": "BuffNook Tower Won't Load? 5 Fixes That Work",
+  "description": "If BuffNook Tower is stuck, blank or freezing, try these five browser fixes. The game runs in your browser with no download, app or installer.",
+  "template": "",
+  "content": {
+    "body_html": "<header class=\"page-h1\"><h1>BuffNook Tower won’t load? Start here</h1></header>\n\n    <section class=\"sec sec-head\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">Quick answer</span><h2>Most loading problems are cache, extensions or browser settings — not a broken game.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">BuffNook Tower is a self-contained HTML5 browser game at <a href=\"/\">buffnook.com</a>. There is no APK, EXE, extension or app to install, and nothing to repair on your device. Work through the five steps below in order; most players are back in the game by step three.</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">Step 1 — hard refresh</span><h2>Dump the cached page.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">On Windows press <code>Ctrl + F5</code>; on Mac press <code>Cmd + Shift + R</code>. This forces the browser to reload the game instead of an older cached copy. If the page had just been updated, this alone often fixes a stuck loading screen.</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">Step 2 — private window</span><h2>Rule out cached data and extensions.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">Open an incognito or private window and load <a href=\"/\">buffnook.com</a> again. If it works there, the problem is local: cached site data, an ad blocker, a script blocker or a privacy extension. Go back to your normal window and disable those extensions for this site, then reload.</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">Step 3 — browser settings</span><h2>Check JavaScript and browser version.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">Make sure JavaScript is enabled and your browser is up to date. Chrome, Edge and Safari all work. The game runs on HTML5 canvas with Planck.js physics; you do not need a separate WebGL plugin, download or installer. If your browser is several years old, update it first.</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">Step 4 — try another browser</span><h2>Is the problem browser-specific?</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">Open the same page in a different browser — for example Chrome instead of Safari, or Edge instead of Firefox. If only one browser fails, the issue is that browser’s settings, not the game. Clear that browser’s cache for buffnook.com and reload.</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">Step 5 — another device</span><h2>Still stuck? Change device or connection.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">Try a phone or a different computer, and switch between Wi‑Fi and mobile data. If the game fails everywhere, send us the exact symptom and browser version through the <a href=\"/contact\">contact page</a>. Because the game is fully browser-based, there is no “repair install” to run.</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <span class=\"eyebrow\">FAQ</span>\n      <h2>Quick answers</h2>\n      <div class=\"faq\">\n        <details><summary>Does BuffNook Tower need WebGL?</summary><p>No separate WebGL plugin or install is required. Use an up-to-date browser with JavaScript enabled.</p></details>\n        <details><summary>Can I play it on iPhone or Android?</summary><p>Yes. Open buffnook.com in Safari on iPhone/iPad or Chrome on Android. The canvas and buttons fit the screen and work with touch.</p></details>\n        <details><summary>Will clearing browser data reset my score?</summary><p>Yes. Progress is stored in your browser’s localStorage under buffnook.tower.save. Clear cached images and files first; avoid clearing all site data if you want to keep your scores.</p></details>\n        <details><summary>Is there an official app or APK?</summary><p>No. We do not publish an APK, EXE or app-store version. If a page asks you to install one to play BuffNook Tower, it is not this game.</p></details>\n        <details><summary>Where can I play the game?</summary><p>Play it free at <a href=\"/\">buffnook.com</a> in your browser. No signup, no download.</p></details>\n      </div>\n    </section>",
+    "faq": [
+      {
+        "q": "Does BuffNook Tower need WebGL?",
+        "a": "No separate WebGL plugin or install is required. Use an up-to-date browser with JavaScript enabled."
+      },
+      {
+        "q": "Can I play it on iPhone or Android?",
+        "a": "Yes. Open buffnook.com in Safari on iPhone/iPad or Chrome on Android. The canvas and buttons fit the screen and work with touch."
+      },
+      {
+        "q": "Will clearing browser data reset my score?",
+        "a": "Yes. Progress is stored in your browser's localStorage under buffnook.tower.save. Clear cached images and files first; avoid clearing all site data if you want to keep your scores."
+      },
+      {
+        "q": "Is there an official app or APK?",
+        "a": "No. We do not publish an APK, EXE or app-store version. If a page asks you to install one to play BuffNook Tower, it is not this game."
+      },
+      {
+        "q": "Where can I play the game?",
+        "a": "Play it free at buffnook.com in your browser. No signup, no download."
+      }
+    ],
+    "langs": {
+      "en": "/buffnook-tower-wont-load",
+      "zh": "/zh/buffnook-tower-wont-load",
+      "xdefault": "/buffnook-tower-wont-load"
+    }
+  },
+  "body": "",
+  "game_id": "",
+  "status": "ready",
+  "published_at": 1795080423074,
+  "created_at": 1795080162705,
+  "updated_at": 1795188358865,
+  "noindex": false,
+  "tool": "",
+  "content_updated_at": 0
+}

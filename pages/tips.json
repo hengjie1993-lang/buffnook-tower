@@ -1,0 +1,48 @@
+{
+  "id": "p_1m35163h011849",
+  "site_id": "s_062c213t13486i",
+  "kind": "page",
+  "path": "/tips",
+  "title": "Stacking Game Tips — Stack Higher Without Tipping",
+  "description": "Practical stacking game tips: wait for the sway, place blocks flat, manage weight and know when to bank. Works for BuffNook Tower and similar games.",
+  "template": "",
+  "content": {
+    "body_html": "<header class=\"page-h1\"><h1>Stacking game tips that actually work</h1></header>\n\n    <section class=\"sec sec-head\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">Start here</span><h2>Stacking high is easy. Keeping the tower up is the hard part.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">Every stacking game rewards the same three habits: place blocks flat, respect the sway, and stop before the tower asks you to. The tips below come from the mechanics of <a href=\"/games/buffnook-tower\">BuffNook Tower</a>, where a tilted seesaw, five buffs and a bank-your-score rule turn those habits into points.</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">Tip 1</span><h2>Wait for the sway to stop before you aim.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">In a physics stacking game the platform keeps moving for a moment after each landing. In BuffNook Tower the seesaw sways for about half a second. Aim while it is still wobbling and you are guessing; wait for it to settle and you are aiming. This one habit removes more collapses than any other.</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">Tip 2</span><h2>Flat contact beats height on any single block.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">A block that lands flat gives the next one a full surface to sit on. A block that lands on an edge leaves an overhang, and every later block multiplies that error. Rotate before you drop, not after. On a keyboard that is Q and E in 15° steps; with a mouse or on touch, drag or tap the rotate controls until the preview lines up with the block below.</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">Tip 3</span><h2>Treat heavy and light blocks as balancing tools.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">Buffs are not random noise — each one asks a question. Heavy Lead is three times denser than a normal block, so drop it on the high side to push the beam level. Helium Float pulls upward, so it belongs on the light side or on top, never buried. Glue welds a block to the one below, making it the safest base for an awkward overhang. Ice has almost no friction, so land it last. Expand grows 35% after it lands, so leave room around it.</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">Tip 4</span><h2>Know the number where you should stop.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">Most physics stacking runs fall apart around the same height because the tower gets narrow and the platform gets twitchy. In BuffNook Tower that is roughly 280–340 cm. If you reach 280 and nothing looks wrong, lock your score: a clean bank keeps 100% of your height, while collapsing before you bank keeps only 40%. A guaranteed 280 beats a gamble on 340 that can drop to 136.</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">Try it</span><h2>These tips are easier to feel than to read.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\"><a href=\"/\">Play BuffNook Tower free</a> in your browser — no account, no download, works on desktop and phone. If you are new to the controls, the <a href=\"/games/buffnook-tower\">how-to-play guide</a> walks through keys, buffs and scoring step by step.</p>\n      <p class=\"prose\" style=\"margin-top:12px;\">More from BuffNook: <a href=\"/buffnook-tower-wont-load\">fix a game that won&rsquo;t load</a>, or browse <a href=\"/games-like-buffnook-tower\">games like BuffNook Tower</a>.</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <span class=\"eyebrow\">FAQ</span>\n      <h2>Quick answers</h2>\n      <div class=\"faq\">\n        <details><summary>What is the most important tip for stacking games?</summary><p>Wait for the platform to settle before you aim. Blocks keep the surface moving for a moment after landing, and releasing during that sway is the most common cause of a collapse.</p></details>\n        <details><summary>Should I aim for flat contact or maximum height?</summary><p>Flat contact. A block that sits squarely gives the next block a full surface; an overhang compounds with every block you add on top of it.</p></details>\n        <details><summary>How do I use heavy and light blocks?</summary><p>Drop a heavy block on the high side to level the beam; put a floating block on the light side or on top, never under a heavy one. In BuffNook Tower, Glue anchors the base, Ice goes last, and Expand needs space.</p></details>\n        <details><summary>When should I stop stacking and bank my score?</summary><p>When you reach a height where the tower is still stable but the platform is getting hard to read — around 280–340 cm in BuffNook Tower. A clean bank keeps 100%; a collapse before banking keeps 40%.</p></details>\n        <details><summary>Do these tips work in other stacking games?</summary><p>The core habits — flat placement, waiting for the sway, balancing weight and knowing when to stop — apply to any physics stacking game. The exact numbers and buff names here are specific to BuffNook Tower. See <a href=\"/games-like-buffnook-tower\">games like BuffNook Tower</a> for more in this genre.</p></details>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">Tip 6</span><h2>Know the number where banking beats one more block.</h2></div>\n      <div class=\"sec-body\"><div class=\"prose\">\n        <p>Here is the concrete reason to stop: a clean bank keeps <strong>100%</strong> of your height, a collapse during the 1.5-second lock keeps <strong>50%</strong>, and a collapse before you bank keeps <strong>40%</strong>. So a tower at 300 cm scores 300 cm if you bank cleanly, but only 120 cm if it falls before you lock — a 180 cm swing decided by a few wobbly seconds. In practice most towers get unstable somewhere around 280–340 cm, so treat that band as your signal to bank rather than to push.</p>\n      </div>\n      </div>\n    </section>\n",
+    "faq": [
+      {
+        "q": "What is the most important tip for stacking games?",
+        "a": "Wait for the platform to settle before you aim. Blocks keep the surface moving for a moment after landing, and releasing during that sway is the most common cause of a collapse."
+      },
+      {
+        "q": "Should I aim for flat contact or maximum height?",
+        "a": "Flat contact. A block that sits squarely gives the next block a full surface; an overhang compounds with every block you add on top of it."
+      },
+      {
+        "q": "How do I use heavy and light blocks?",
+        "a": "Drop a heavy block on the high side to level the beam; put a floating block on the light side or on top, never under a heavy one. In BuffNook Tower, Glue anchors the base, Ice goes last, and Expand needs space."
+      },
+      {
+        "q": "When should I stop stacking and bank my score?",
+        "a": "When you reach a height where the tower is still stable but the platform is getting hard to read — around 280–340 cm in BuffNook Tower. A clean bank keeps 100%; a collapse before banking keeps 40%."
+      },
+      {
+        "q": "Do these tips work in other stacking games?",
+        "a": "The core habits — flat placement, waiting for the sway, balancing weight and knowing when to stop — apply to any stacking game. The exact numbers and buff names here are specific to BuffNook Tower. See /games-like-buffnook-tower for more in this genre."
+      }
+    ],
+    "langs": {
+      "en": "/tips",
+      "zh": "/zh/tips",
+      "xdefault": "/tips"
+    }
+  },
+  "body": "",
+  "game_id": "",
+  "status": "ready",
+  "published_at": 1795078645012,
+  "created_at": 1795076997175,
+  "updated_at": 1795188328596,
+  "noindex": false,
+  "tool": "",
+  "content_updated_at": 0
+}

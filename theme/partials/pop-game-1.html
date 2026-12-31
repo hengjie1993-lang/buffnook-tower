@@ -1,0 +1,354 @@
+/*!
+ * BuffNook Pop — game.js
+ * Core loop: charge -> release -> aftercare.
+ * Modes: chill / timed / daily (UTC seeded, official vs practice).
+ */
+(function (global) {
+  'use strict';
+
+  var BNP = global.BNP || (global.BNP = {});
+  var art = BNP.art;
+
+  /* ------------------------------------------------------------------ *
+   * Tuning
+   * ------------------------------------------------------------------ */
+  var TUNING = {
+    chargeRate: { whitehead: 0.70, blackhead: 0.62, cyst: 0.46 },
+    earlyEnd: 0.50,
+    perfectEnd: 0.80,
+    warmWide: 0.07,       // Warm Compress widens the perfect window
+    steadyGrace: 0.06,    // Steady Hand pushes the "over" edge further out
+    steadyCap: 2.0,       // Steady Hand lowers the multiplier ceiling
+    normalCap: 3.0,
+    iceFactor: 0.65,      // Ice Pack slows the pressure rise
+    overAutoPop: 1.0,     // holding to 100% pops on its own (over)
+    timedSeconds: 60,
+    buffEvery: 5,         // a new buff offer every N good pops
+    popAnim: 0.32,
+    hitStop: 0.09,
+    slowMo: 0.28
+  };
+
+  var BUFFS = {
+    warm: {
+      id: 'warm', name: 'Warm Compress', icon: '🔥',
+      desc: 'The best window is 14% wider on both sides.',
+      trade: 'Easier to hit, but harder to tell early from perfect.'
+    },
+    ice: {
+      id: 'ice', name: 'Ice Pack', icon: '🧊',
+      desc: 'Pressure builds 35% slower, so you keep control.',
+      trade: 'Every pop takes longer — costly in Timed mode.'
+    },
+    steady: {
+      id: 'steady', name: 'Steady Hand', icon: '🤲',
+      desc: 'Over-pressure is forgiven, but the score caps at x2.',
+      trade: 'Safe, but you can never reach the top multiplier.'
+    }
+  };
+
+  var PIMPLE_TYPES = ['whitehead', 'blackhead', 'cyst'];
+
+  /* ------------------------------------------------------------------ *
+   * Tiny event emitter
+   * ------------------------------------------------------------------ */
+  function Emitter() { this._h = {}; }
+  Emitter.prototype.on = function (k, fn) { (this._h[k] || (this._h[k] = [])).push(fn); return this; };
+  Emitter.prototype.emit = function (k, data) {
+    var list = this._h[k]; if (!list) return;
+    for (var i = 0; i < list.length; i++) {
+      try { list[i](data); } catch (e) { console.error(e); }
+    }
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Game
+   * ------------------------------------------------------------------ */
+  function Game(opts) {
+    Emitter.call(this);
+    this.canvas = opts.canvas;
+    this.ctx = this.canvas.getContext('2d');
+    this.container = opts.container || this.canvas.parentElement;
+    this.ui = opts.ui || null;
+    this.soft = !!BNP.settings.softVisuals;
+    this.reduce = !!BNP.settings.reducedMotion;
+
+    this.state = 'idle';       // idle | playing | aftercare | results | paused | buffmenu
+    this.mode = 'chill';
+    this.paused = false;
+
+    this.pimples = [];
+    this.residue = [];
+    this.particles = new art.ParticleSystem();
+    this.texts = new art.FloatingText();
+    this.ouch = null;
+
+    this.faceIndex = 0;
+    this.bgIndex = 0;
+    this.seed = 0;
+    this.rng = Math.random;
+
+    this.score = 0;
+    this.combo = 0;
+    this.maxCombo = 0;
+    this.counts = { perfect: 0, good: 0, okay: 0, over: 0 };
+    this.satisfaction = 0;
+    this.buff = null;
+    this.popsSinceBuff = 0;
+    this.offeredBuffs = null;
+    this.pendingBuffOffer = false;
+
+    this.timeLeft = TUNING.timedSeconds;
+    this.roundStart = 0;
+    this.faceIndexSeed = 0;
+
+    this.charging = null;      // pimple currently being charged
+    this.chargeStart = 0;
+    this.pointer = { x: 0, y: 0, down: false, id: null };
+    this.drag = { dist: 0, angle: 0, speed: 0, lastX: 0, lastY: 0, lastT: 0 };
+    this.cursor = { x: art.FACE.cx, y: art.FACE.cy, visible: false };
+
+    this.hitStop = 0;
+    this.slowmo = 0;
+    this.timeScale = 1;
+    this.shake = 0;
+    this.flash = 0;
+
+    this.patch = null;
+    this.brush = null;
+    this.brushSoundT = 0;
+
+    this.scale = 1;
+    this.offX = 0;
+    this.offY = 0;
+    this.dpr = 1;
+    this.cw = 0;
+    this.ch = 0;
+
+    this.lastFrame = 0;
+    this._raf = null;
+    this._boundLoop = this.loop.bind(this);
+
+    this.bindInput();
+    this.resize();
+    this.loop(performance.now());
+  }
+
+  Game.prototype = Object.create(Emitter.prototype);
+  Game.prototype.constructor = Game;
+
+  /* ------------------------------------------------------------------ *
+   * Layout
+   * ------------------------------------------------------------------ */
+  Game.prototype.resize = function () {
+    var rect = this.container.getBoundingClientRect();
+    var w = Math.max(1, rect.width);
+    var h = Math.max(1, rect.height);
+    this.dpr = Math.min(global.devicePixelRatio || 1, 2);
+    this.canvas.width = Math.round(w * this.dpr);
+    this.canvas.height = Math.round(h * this.dpr);
+    this.canvas.style.width = w + 'px';
+    this.canvas.style.height = h + 'px';
+    this.cw = w; this.ch = h;
+
+    var PLAY = { x: 40, y: 70, w: 640, h: 830 };
+    this.scale = Math.min(w / PLAY.w, h / PLAY.h);
+    this.offX = (w - PLAY.w * this.scale) / 2 - PLAY.x * this.scale;
+    this.offY = (h - PLAY.h * this.scale) / 2 - PLAY.y * this.scale;
+  };
+
+  Game.prototype.toVirtual = function (clientX, clientY) {
+    var rect = this.canvas.getBoundingClientRect();
+    return {
+      x: (clientX - rect.left - this.offX) / this.scale,
+      y: (clientY - rect.top - this.offY) / this.scale
+    };
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Round lifecycle
+   * ------------------------------------------------------------------ */
+  Game.prototype.startMode = function (mode, seed) {
+    this.mode = mode;
+    this.resetPointer();
+    this.seed = seed == null ? (Math.floor(Math.random() * 0xffffffff)) : seed;
+    this.rng = BNP.mulberry32(this.seed);
+    this.score = 0;
+    this.combo = 0;
+    this.maxCombo = 0;
+    this.counts = { perfect: 0, good: 0, okay: 0, over: 0 };
+    this.satisfaction = 0;
+    this.buff = null;
+    this.popsSinceBuff = 0;
+    this.pendingBuffOffer = false;
+    this.timeLeft = TUNING.timedSeconds;
+    this.roundStart = Date.now();
+    this.newFace(true);
+    this.state = 'playing';
+    this.emit('state', this.state);
+    BNP.track('game_start', { mode: mode, seed: this.seed });
+    if (mode === 'daily') {
+      BNP.audio.startMusic(false);
+    } else if (mode === 'timed') {
+      BNP.audio.startMusic(true);
+    } else {
+      BNP.audio.startMusic(false);
+    }
+    this.offerBuffs();
+  };
+
+  Game.prototype.newFace = function (first) {
+    var rng = this.rng;
+    var F = art.FACE;
+
+    if (this.mode === 'daily') {
+      // deterministic: same seed => same face, same layout, same types
+      this.faceIndex = Math.floor(rng() * art.FACES.length);
+      this.bgIndex = Math.floor(rng() * art.BACKGROUNDS.length);
+    } else {
+      this.faceIndex = Math.floor(Math.random() * art.FACES.length);
+      this.bgIndex = Math.floor(Math.random() * art.BACKGROUNDS.length);
+    }
+
+    var count = this.mode === 'timed' ? 12 + Math.floor(Math.random() * 4)
+      : this.mode === 'daily' ? 14 + Math.floor(rng() * 5)
+        : 11 + Math.floor(Math.random() * 5);
+    if (first && this.mode === 'daily') count = 14 + Math.floor(rng() * 5);
+
+    this.pimples = [];
+    this.residue = [];
+    this.patch = null;
+    this.brush = null;
+    this.ouch = null;
+    this.particles.clear();
+    this.texts.clear();
+
+    var avoid = [
+      { x: F.cx - F.rx * 0.36, y: F.cy - F.ry * 0.16, r: 78 },
+      { x: F.cx + F.rx * 0.36, y: F.cy - F.ry * 0.16, r: 78 },
+      { x: F.cx, y: F.cy + F.ry * 0.44, r: 86 },
+      { x: F.cx - F.rx * 0.64, y: F.cy + F.ry * 0.2, r: 48 },
+      { x: F.cx + F.rx * 0.64, y: F.cy + F.ry * 0.2, r: 48 }
+    ];
+    var placed = 0;
+    var guard = 0;
+    while (placed < count && guard < count * 60) {
+      guard++;
+      var ang = rng() * Math.PI * 2;
+      var rad = Math.sqrt(rng());
+      var px = F.cx + Math.cos(ang) * rad * F.rx * 0.80;
+      var py = F.cy + Math.sin(ang) * rad * F.ry * 0.78;
+      // keep the bumps below the hairline so they stay on the skin
+      if (py < F.cy - F.ry * 0.50) continue;
+      // keep inside head
+      var nx = (px - F.cx) / (F.rx * 0.92);
+      var ny = (py - F.cy) / (F.ry * 0.88);
+      if (nx * nx + ny * ny > 1) continue;
+      var ok = true;
+      for (var a = 0; a < avoid.length; a++) {
+        var dx = px - avoid[a].x, dy = py - avoid[a].y;
+        if (dx * dx + dy * dy < avoid[a].r * avoid[a].r) { ok = false; break; }
+      }
+      if (!ok) continue;
+      // avoid stacking on top of each other
+      for (var p = 0; p < this.pimples.length; p++) {
+        var ex = px - this.pimples[p].x, ey = py - this.pimples[p].y;
+        if (ex * ex + ey * ey < 54 * 54) { ok = false; break; }
+      }
+      if (!ok) continue;
+
+      var roll = rng();
+      var type = roll < 0.46 ? 'whitehead' : (roll < 0.80 ? 'blackhead' : 'cyst');
+      var r = type === 'cyst' ? 30 + rng() * 8 : (type === 'blackhead' ? 25 + rng() * 6 : 21 + rng() * 6);
+      this.pimples.push({
+        id: placed,
+        x: px, y: py, r: r,
+        type: type,
+        pressure: 0,
+        zone: 'idle',
+        state: 'idle',
+        popT: 0,
+        layers: type === 'cyst' ? 3 : 1,
+        extraction: 0,
+        dragAngle: 0,
+        variant: Math.floor(rng() * 8),
+        spin: rng() * Math.PI * 2,
+        perfect: false,
+        residue: false
+      });
+      placed++;
+    }
+    this.faceIndexSeed = this.faceIndex;
+    this.emit('face', this.faceIndex);
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Buffs
+   * ------------------------------------------------------------------ */
+  Game.prototype.offerBuffs = function () {
+    var pool = ['warm', 'ice', 'steady'];
+    this.offeredBuffs = pool.slice();
+    this.pendingBuffOffer = true;
+    this.state = 'buffmenu';
+    this.emit('state', this.state);
+    this.emit('bufoffer', this.offeredBuffs.map(function (id) { return BUFFS[id]; }));
+  };
+
+  Game.prototype.pickBuff = function (id) {
+    if (!this.offeredBuffs || this.offeredBuffs.indexOf(id) === -1) return;
+    this.buff = id;
+    this.offeredBuffs = null;
+    this.pendingBuffOffer = false;
+    this.popsSinceBuff = 0;
+    BNP.track('buff_picked', { buff: id, mode: this.mode });
+    BNP.audio.playUi(true);
+    this.state = 'playing';
+    this.emit('state', this.state);
+    this.emit('buff', id);
+  };
+
+  Game.prototype.buffEffect = function () {
+    var b = this.buff;
+    var early = TUNING.earlyEnd, perfect = TUNING.perfectEnd;
+    var rate = 1, cap = TUNING.normalCap;
+    if (b === 'warm') { early -= TUNING.warmWide; perfect += TUNING.warmWide; }
+    if (b === 'steady') { perfect += TUNING.steadyGrace; cap = TUNING.steadyCap; }
+    if (b === 'ice') { rate *= TUNING.iceFactor; }
+    return { early: early, perfect: perfect, rate: rate, cap: cap };
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Input
+   * ------------------------------------------------------------------ */
+  Game.prototype.bindInput = function () {
+    var self = this;
+    var c = this.canvas;
+
+    function localPos(e) {
+      return self.toVirtual(e.clientX, e.clientY);
+    }
+
+    c.addEventListener('pointerdown', function (e) {
+      if (self.state !== 'playing' && self.state !== 'aftercare') return;
+      e.preventDefault();
+      // A second finger must never steal an active press: the pointer that
+      // started the interaction owns it until it lifts.
+      if (self.pointer.id != null) return;
+      try { c.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      self.pointer.id = e.pointerId;
+      self.pointer.down = true;
+      var p = localPos(e);
+      self.pointer.x = p.x; self.pointer.y = p.y;
+      self.drag.lastX = p.x; self.drag.lastY = p.y; self.drag.lastT = performance.now();
+      self.drag.dist = 0; self.drag.speed = 0;
+      self.cursor.visible = false;
+
+      if (self.state === 'aftercare') { self.onAftercareDown(p); return; }
+      var pimple = self.pimpleAt(p.x, p.y);
+      if (pimple) self.beginCharge(pimple);
+    });
+
+    c.addEventListener('pointermove', function (e) {
+      if (self.state === 'aftercare') { self.onAftercareMove(localPos(e)); return; }
+      if (!self.pointer.down) return;
+      if (self.pointer.id != null && e.pointerId !== self.pointer.id) return;

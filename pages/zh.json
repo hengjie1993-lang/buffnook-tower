@@ -1,0 +1,68 @@
+{
+  "id": "p_2l346016425a4s",
+  "site_id": "s_062c213t13486i",
+  "kind": "game",
+  "path": "/zh",
+  "title": "BuffNook 高塔 — 免费浏览器物理平衡与堆塔游戏",
+  "description": "在浏览器里免费玩 BuffNook 高塔。在会晃的跷跷板上平衡倾斜方块，驯服 5 种物理增益，在坍塌前锁定分数。每日 UTC 挑战 + 沙盒模式。",
+  "template": "home.html",
+  "content": {
+    "body_html": "<section class=\"sec sec-head\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">这是什么</span><h2>BuffNook Tower 是一个关于懂得何时收手的物理游戏。</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">十二块积木落在倾斜的跷跷板上。有的会粘住，有的会下沉，有的会漂浮，有的会滑动。随时可以封顶锁定，锁定后 100% 高度都计入成绩；等太久塔就会塌，只剩坍塌前高度的 40%。免费玩，无需账号，进度存在浏览器里。想看完整玩法、增益和计分说明，读这篇 <a href=\"/zh/how-to-play\">物理堆塔游戏指南</a>。</p>\n      <div class=\"prose\" style=\"margin-top:18px;\">\n        <h3>官方浏览器游戏 — 不用下载，没有 App</h3>\n        <p>这里是 BuffNook 高塔的官方页面：buffnook.com，由独立的 BuffNook 团队制作。它是物理堆塔 / 平衡游戏，<strong>不是塔防游戏</strong>——没有敌人、波次或塔升级。你旋转积木、放到倾斜的跷跷板上，在塔倒之前锁定高度。用 Chrome、Edge 或 Safari 直接玩；我们不会要 APK、EXE、插件或注册，也没有单独的 iOS / Android App。</p>\n        <ul>\n          <li><strong>平台：</strong>现代浏览器，电脑和手机都能玩，无需安装。</li>\n          <li><strong>操作：</strong>键盘、鼠标或触屏。手机用 Safari / Chrome 打开本页，按钮在画布下方。</li>\n          <li><strong>类型：</strong>物理堆塔 / 平衡，不是塔防。</li>\n          <li><strong>费用：</strong>免费玩，无需账号，没有会员档。</li>\n        </ul>\n      </div>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">怎么玩</span><h2>落块、保持平衡、决定何时锁分。</h2></div>\n      <div class=\"sec-body\"><div class=\"howto-grid\">\n        <div class=\"howto\">\n          <h3>键盘 · Q E 空格 L</h3>\n          <p><strong>Q / E</strong> 让下落的积木旋转 15°。<strong>空格</strong> 落块。<strong>L</strong> 连续落 3 块后可以封顶锁定——保持不动 1.5 秒，锁定后 100% 高度都计入成绩。</p>\n        </div>\n        <div class=\"howto\">\n          <h3>鼠标 · 点击 / 拖拽</h3>\n          <p>点左右旋转按钮、按键帽落块，或直接在画布上拖拽瞄准。单手就能玩。</p>\n        </div>\n        <div class=\"howto\">\n          <h3>触屏 · 手机单手轻松玩</h3>\n          <p>棋盘会自动适配你的手机屏幕，落块、旋转、锁定按钮始终在拇指够得到的位置，不用滚动，也不用缩放。</p>\n        </div>\n      </div>\n      <div class=\"prose\" style=\"margin-top:18px;\">\n        <h3>目标与计分</h3>\n        <p>你每天 <strong>第一局完整完成的落块</strong> 会被记录为官方成绩（UTC 每日重置）。之后再玩都是练习分，不会覆盖官方成绩。成功封顶锁定保留 <strong>100%</strong> 高度；锁定确认期间意外坍塌保留 <strong>50%</strong>；未锁定直接坍塌只保留 <strong>40%</strong>。300 cm 锁定得 300 cm；300 cm 坍塌得 120 cm。进度存在浏览器的 <code>localStorage</code> 里。</p>\n      </div>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">Buff 图鉴</span><h2>五种 Buff，五种不同的麻烦。</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">Buff 会附着在积木上：第 1 块是普通积木，之后每隔一块必带 Buff，一局共 6 个。落手前先看左上角的预览卡。</p>\n      <div class=\"buff-strip\">\n        <article class=\"buff-mini good\"><span class=\"glyph\">GLUE</span><h3>强力胶</h3><p>落地即焊死在下方积木上，永不脱开——处理悬挑最稳的办法。</p><span class=\"tag\">增益</span></article>\n        <article class=\"buff-mini good\"><span class=\"glyph\">LEAD</span><h3>沉重铅块</h3><p>密度是普通积木的三倍。砸在高的一侧，把跷跷板压回水平。</p><span class=\"tag\">增益</span></article>\n        <article class=\"buff-mini good\"><span class=\"glyph\">FLOAT</span><h3>氦气浮块</h3><p>重量只有普通积木的 20%，还会持续上浮。最怕被压在下面。</p><span class=\"tag\">增益</span></article>\n        <article class=\"buff-mini risk\"><span class=\"glyph\">ICE</span><h3>冰封积木</h3><p>几乎没有摩擦力。会滑动、旋转，还会把整座塔一起拖垮。</p><span class=\"tag\">风险</span></article>\n        <article class=\"buff-mini risk\"><span class=\"glyph\">EXPAND</span><h3>膨胀积木</h3><p>落地约 0.8 秒后膨胀 35%——稳住就是一块宽顶盖，没稳住就是慢动作爆炸。</p><span class=\"tag\">风险</span></article>\n      </div>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">真正管用的技巧</span><h2>三个习惯，帮你稳稳赢下每一局。</h2></div>\n      <div class=\"sec-body\"><div class=\"card-grid\">\n        <div class=\"card\"><div class=\"card-num\">01</div><h3>瞄准前先等一下</h3><p>每块积木落地后跷跷板会晃半秒。等塔稳下来再瞄准，别在还在摇的时候动手。</p></div>\n        <div class=\"card\"><div class=\"card-num\">02</div><h3>把每个增益当成一道题</h3><p>胶块会沉下去并焊住——适合打地基。铅块把跷跷板往下压——放在轻的一侧。浮块正好抵消铅块。冰块会让一切打滑——最后再放，或者干脆别放。膨胀块落地后才变大——给它留空间，否则会把塔推倒。</p></div>\n        <div class=\"card\"><div class=\"card-num\">03</div><h3>到自己的极限就封顶</h3><p>大多数人在 280–340 cm 左右塌塔。如果塔高到 280 且没有明显问题，就封顶——封顶保留 100% 高度，等太久只剩 40%。</p></div>\n      </div>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">打不开怎么办</span><h2>BuffNook 高塔加载不出来？按这五步试。</h2></div>\n      <div class=\"sec-body\"><div class=\"prose\">\n        <ol>\n          <li>强制刷新：Windows 按 <code>Ctrl + F5</code>，Mac 按 <code>Cmd + Shift + R</code>。</li>\n          <li>用无痕 / 隐私窗口打开 buffnook.com，排除缓存或浏览器扩展。</li>\n          <li>确认 JavaScript 已开启、浏览器是最新版；Chrome、Edge、Safari 都能玩，不需要额外插件或下载。</li>\n          <li>暂时关闭广告拦截或脚本拦截扩展，再刷新页面。</li>\n          <li>换一个浏览器或设备。游戏完全在浏览器里运行，没有安装程序要修。</li>\n        </ol>\n      </div>\n      </div>\n    </section>\n<section class=\"sec\"><p class=\"prose\">游戏打不开？<a href=\"/zh/buffnook-tower-wont-load\">看这 5 个修复办法</a>。</p></section>\n",
+    "faq": [
+      {
+        "q": "每日挑战什么时候重置？",
+        "a": "BuffNook Tower 每天 UTC 00:00 重置。新种子、新序列，全世界当天看到的都是同样的 12 块积木。"
+      },
+      {
+        "q": "为什么我的分数比塔高低？",
+        "a": "高度以跷跷板上的厘米计算——成功封顶保留 100% 高度，锁定确认时坍塌保留 50%，未封顶就坍塌保留 40%。300 cm 封顶得 300 cm；300 cm 坍塌得 120 cm。"
+      },
+      {
+        "q": "正式成绩和练习有什么区别？",
+        "a": "每天第一局完整完成的落块记为正式成绩——锁定、归档、永不覆盖。之后再玩都是练习分，单独保存供你自己对比。"
+      },
+      {
+        "q": "BuffNook Tower 免费吗？",
+        "a": "免费。100% 免费在浏览器里玩——无需账号、无需下载、没有付费墙。进度只保存在浏览器的 localStorage（键名 buffnook.tower.save）里。清除网站数据会重置它。"
+      },
+      {
+        "q": "手机上能玩吗？",
+        "a": "能。手机上棋盘会自动适配屏幕高度，旋转、落块、锁定按钮始终在画布下方，单手可达。支持 iOS Safari 和 Android Chrome。"
+      },
+      {
+        "q": "BuffNook 高塔是塔防游戏吗？",
+        "a": "不是。它是物理堆塔和平衡游戏。你旋转积木、放到倾斜的跷跷板上，在塔倒之前锁定高度。没有敌人、波次、防御塔或升级系统。"
+      },
+      {
+        "q": "BuffNook 高塔官方网址在哪里？",
+        "a": "本页就是官方页面：buffnook.com，由独立的 BuffNook 团队制作。用现代浏览器打开并点 Play 即可；我们没有在 CrazyGames、Poki 或 itch.io 发布。"
+      },
+      {
+        "q": "有 Android 或 iOS App 吗？",
+        "a": "不需要 App。Android 用 Chrome、iPhone/iPad 用 Safari 打开 buffnook.com，画布和触屏按钮会适配屏幕，单手可玩。"
+      },
+      {
+        "q": "有广告或内购吗？",
+        "a": "没有内购，也没有会员档。完整游戏免费玩；第三方广告不会挡住玩法，也不是继续游戏所必需。"
+      },
+      {
+        "q": "游戏打不开怎么办？",
+        "a": "先强制刷新，再用无痕窗口打开。确认 JavaScript 已开启并关闭本页的脚本拦截扩展。如果仍不行，换浏览器或设备——没有安装程序需要修复。"
+      }
+    ],
+    "langs": {
+      "en": "/",
+      "zh": "/zh/",
+      "xdefault": "/"
+    }
+  },
+  "body": "",
+  "game_id": "g_0x2l296l150i1b",
+  "status": "ready",
+  "published_at": 1795057881827,
+  "created_at": 1795056636655,
+  "updated_at": 1795188330932,
+  "noindex": false,
+  "tool": "",
+  "content_updated_at": 0
+}

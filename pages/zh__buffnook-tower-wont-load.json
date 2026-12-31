@@ -1,0 +1,48 @@
+{
+  "id": "p_0a2k4w1h284k36",
+  "site_id": "s_062c213t13486i",
+  "kind": "page",
+  "path": "/zh/buffnook-tower-wont-load",
+  "title": "BuffNook 高塔打不开？5 个修复办法",
+  "description": "BuffNook 高塔打不开、空白或卡住？按顺序试这 5 个浏览器修复办法：强制刷新、无痕窗口、开启 JavaScript、关拦截、换设备。",
+  "template": "",
+  "content": {
+    "body_html": "<header class=\"page-h1\"><h1>BuffNook 高塔打不开？5 个真能用的办法</h1></header>\n<section class=\"sec sec-head\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">先试这几步</span><h2>打不开通常不是游戏坏了，而是浏览器缓存或脚本被拦。</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">BuffNook 高塔完全在浏览器里运行，不需要安装、不需要账号。如果页面空白、卡住或者一直转圈，按顺序试下面五步，绝大多数问题到第三步就解决了。想先确认游戏本身能不能跑，打开<a href=\"/zh\">游戏首页</a>点 Play。</p>\n      </div>\n    </section>\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">第一步</span><h2>强制刷新页面。</h2></div>\n      <div class=\"sec-body\"><div class=\"prose\"><p>旧缓存是最常见的原因。Windows 按 <code>Ctrl + F5</code>，Mac 按 <code>Cmd + Shift + R</code>，绕开缓存重新加载。这一步能解决大部分「上次能玩、这次打不开」的情况。</p></div>\n      </div>\n    </section>\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">第二步</span><h2>用无痕窗口打开。</h2></div>\n      <div class=\"sec-body\"><div class=\"prose\"><p>在无痕 / 隐私窗口里打开 buffnook.com。如果无痕窗口正常，说明问题出在你平时的浏览器数据或某个扩展上，而不是游戏本身。</p></div>\n      </div>\n    </section>\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">第三步</span><h2>确认 JavaScript 已开启、浏览器不过时。</h2></div>\n      <div class=\"sec-body\"><div class=\"prose\"><p>游戏需要 JavaScript。Chrome、Edge、Safari 的最新版本都支持，不需要额外装 WebGL 插件或任何下载。把浏览器更新到最新版再试一次。</p></div>\n      </div>\n    </section>\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">第四步</span><h2>暂时关掉广告拦截或脚本拦截。</h2></div>\n      <div class=\"sec-body\"><div class=\"prose\"><p>有些拦截插件会误伤游戏脚本。针对本站临时关闭，然后刷新；能玩了再把本站加入白名单。</p></div>\n      </div>\n    </section>\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">第五步</span><h2>换一个浏览器或设备。</h2></div>\n      <div class=\"sec-body\"><div class=\"prose\"><p>如果上面四步都不行，试试另一台设备或另一个浏览器。游戏完全基于网页，没有需要修复的安装包或 App。</p></div>\n      </div>\n    </section>\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">继续阅读</span><h2>相关指南</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">玩法和按键见 <a href=\"/zh/how-to-play\">BuffNook 高塔玩法指南</a>，技巧见 <a href=\"/zh/tips\">堆塔游戏技巧</a>，或直接回到<a href=\"/zh\">游戏首页</a>。</p>\n      </div>\n    </section>\n\n<section class=\"sec\">\n  <span class=\"eyebrow\">常见问题</span>\n  <h2>你可能还想知道</h2>\n  <div class=\"faq\">\n    <details><summary>游戏一直转圈怎么办？</summary><p>先强制刷新（Ctrl + F5 或 Cmd + Shift + R），再用无痕窗口打开；多数情况是缓存或扩展造成的。</p></details>\n    <details><summary>需要装插件或下载吗？</summary><p>不需要。游戏在浏览器里运行，不需要 WebGL 插件、安装包、App 或扩展。</p></details>\n    <details><summary>手机上打不开怎么办？</summary><p>用最新版 Safari 或 Chrome，先强制刷新页面；若仍不行，换一个浏览器试。</p></details>\n    <details><summary>广告拦截器会影响游戏吗？</summary><p>会。有些拦截插件会误伤游戏脚本，针对本站关闭后刷新即可。</p></details>\n    <details><summary>存档会因为打不开而丢吗？</summary><p>不会。进度存在浏览器的 localStorage 里，除非你清除站点数据，否则刷新或换窗口都不会丢。</p></details>\n  </div>\n</section>\n",
+    "faq": [
+      {
+        "q": "游戏一直转圈怎么办？",
+        "a": "先强制刷新（Ctrl + F5 或 Cmd + Shift + R），再用无痕窗口打开；多数情况是缓存或扩展造成的。"
+      },
+      {
+        "q": "需要装插件或下载吗？",
+        "a": "不需要。游戏在浏览器里运行，不需要 WebGL 插件、安装包、App 或扩展。"
+      },
+      {
+        "q": "手机上打不开怎么办？",
+        "a": "用最新版 Safari 或 Chrome，先强制刷新页面；若仍不行，换一个浏览器试。"
+      },
+      {
+        "q": "广告拦截器会影响游戏吗？",
+        "a": "会。有些拦截插件会误伤游戏脚本，针对本站关闭后刷新即可。"
+      },
+      {
+        "q": "存档会因为打不开而丢吗？",
+        "a": "不会。进度存在浏览器的 localStorage 里，除非你清除站点数据，否则刷新或换窗口都不会丢。"
+      }
+    ],
+    "langs": {
+      "en": "/buffnook-tower-wont-load",
+      "zh": "/zh/buffnook-tower-wont-load",
+      "xdefault": "/buffnook-tower-wont-load"
+    }
+  },
+  "body": "",
+  "game_id": "",
+  "status": "ready",
+  "published_at": 1795137299777,
+  "created_at": 1795137172592,
+  "updated_at": 1796868307801,
+  "noindex": false,
+  "tool": "",
+  "content_updated_at": 1796868307801
+}

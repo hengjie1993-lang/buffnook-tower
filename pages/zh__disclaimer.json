@@ -1,0 +1,26 @@
+{
+  "id": "p_1j1k061v4a0g6u",
+  "site_id": "s_062c213t13486i",
+  "kind": "legal",
+  "path": "/zh/disclaimer",
+  "title": "免责声明 · BuffNook 高塔",
+  "description": "BuffNook Tower 免责声明：了解游戏内容的准确性、第三方链接、以及使用这款免费浏览器物理游戏时需要注意的事项。",
+  "template": "page.html",
+  "content": {
+    "body_html": "<header class=\"page-h1\"><h1 data-i18n=\"disclaimer.h1\">免责声明</h1></header>\n  \n    <section class=\"sec sec-head\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\" data-i18n=\"disclaimer.eyebrow\">免责声明</span><h2 data-i18n=\"disclaimer.title\">独立游戏站点，不隶属于任何第三方。</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\" data-i18n=\"disclaimer.updated\">最后更新：2026 年 11 月 18 日</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <h3 data-i18n=\"disclaimer.s1.title\">独立项目</h3>\n      <p class=\"prose\" data-i18n=\"disclaimer.s1.body\">BuffNook Tower 是由一个小团队制作的独立游戏与工具网站。我们与任何第三方游戏发行商、开发商、主机厂商或平台都没有隶属、背书、赞助或合作关系。本站提到的任何产品名称、Logo 或商标均归各自所有者所有，仅用于识别目的。</p>\n    </section>\n\n    <section class=\"sec\">\n      <h3 data-i18n=\"disclaimer.s2.title\">不作任何担保</h3>\n      <p class=\"prose\" data-i18n=\"disclaimer.s2.body\">本站所有游戏与工具均按“现状”提供，不附带任何形式的担保。分数、排名与统计数据仅供娱乐，不具备官方或竞技效力。我们不保证服务永不中断，也不保证存档永不丢失——清除浏览器数据会重置进度。</p>\n    </section>\n\n    <section class=\"sec\">\n      <h3 data-i18n=\"disclaimer.s3.title\">外部链接与广告</h3>\n      <p class=\"prose\" data-i18n=\"disclaimer.s3.body\">本站可能链接到第三方网站，也可能展示第三方广告。我们无法控制、也不对第三方的内容、产品或隐私做法负责。是否访问外部网站由你自行判断。</p>\n    </section>\n\n    <section class=\"sec\">\n      <h3 data-i18n=\"disclaimer.s4.title\">联系我们</h3>\n      <p class=\"prose\" data-i18n=\"disclaimer.s4.body\">如果你认为本站内容侵犯了你的权利，请通过联系页面告知我们，我们会尽快核实处理。</p>\n    </section>\n  ",
+    "langs": {
+      "en": "/disclaimer",
+      "zh": "/zh/disclaimer",
+      "xdefault": "/disclaimer"
+    }
+  },
+  "body": "",
+  "game_id": "",
+  "status": "ready",
+  "published_at": 1795057881827,
+  "created_at": 1795056657569,
+  "updated_at": 1795188344873,
+  "noindex": false,
+  "tool": "",
+  "content_updated_at": 0
+}

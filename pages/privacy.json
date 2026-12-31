@@ -1,0 +1,26 @@
+{
+  "id": "p_0a1j2b2d2i5p4i",
+  "site_id": "s_062c213t13486i",
+  "kind": "legal",
+  "path": "/privacy",
+  "title": "Privacy Policy BuffNook Tower",
+  "description": "BuffNook Tower privacy policy: what we store in your browser, what Cloudflare processes, and how analytics and advertising cookies are handled.",
+  "template": "page.html",
+  "content": {
+    "body_html": "<header class=\"page-h1\"><h1 data-i18n=\"privacy.h1\">Privacy Policy</h1></header>\n  \n    <section class=\"sec sec-head\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\" data-i18n=\"privacy.eyebrow\">Privacy</span><h2 data-i18n=\"privacy.title\">We collect almost nothing. Here's what that means.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\" data-i18n=\"privacy.updated\">Last updated: November 18, 2026</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <h3 data-i18n=\"privacy.s1.title\">What happens on your device stays on your device</h3>\n      <p class=\"prose\" data-i18n=\"privacy.s1.body\">Game progress, scores, settings, and any other game state are stored in your browser's <code>localStorage</code> under keys prefixed with <code>buffnook.</code>. This data never leaves your device unless you explicitly clear it. We do not have, and will never have, a server that stores your game data.</p>\n    </section>\n\n    <section class=\"sec\">\n      <h3 data-i18n=\"privacy.s2.title\">What we do not collect</h3>\n      <p class=\"prose\" data-i18n=\"privacy.s2.body\">\n        <strong>No email addresses.</strong> No accounts, no newsletters, no password resets.<br>\n        <strong>No names or usernames.</strong> We don't know who you are.<br>\n        <strong>No precise location.</strong> We never request location access.<br>\n        <strong>No sale of personal data.</strong> We never sell or rent visitor information.\n      </p>\n    </section>\n\n    <section class=\"sec\">\n      <h3 data-i18n=\"privacy.s3.title\">What Cloudflare sees</h3>\n      <p class=\"prose\" data-i18n=\"privacy.s3.body\">BuffNook Tower is hosted on Cloudflare Pages. Cloudflare may process your IP address and user agent in the course of delivering pages and protecting against abuse. Their privacy policy applies to that processing. We do not sell, trade, or otherwise use that information.</p>\n    </section>\n\n    <section class=\"sec\">\n      <h3 data-i18n=\"privacy.s4.title\">Cookies, analytics and advertising</h3>\n      <p class=\"prose\" data-i18n=\"privacy.s4.body\">Game progress, scores and your language choice are stored in your browser's <code>localStorage</code> — they are not cookies and are never sent to us. We may use privacy-respecting analytics to understand traffic, and we may show third-party advertising (for example Google AdSense) to keep the game free. Advertising and analytics partners may set cookies or use device identifiers to serve and measure ads; where the law requires it, we ask for consent before any non-essential cookie is set. You can block or delete cookies in your browser settings, and you can opt out of personalised advertising through Google's Ad Settings.</p>\n    </section>\n\n    <section class=\"sec\">\n      <h3 data-i18n=\"privacy.s5.title\">Changes to this policy</h3>\n      <p class=\"prose\" data-i18n=\"privacy.s5.body\">If this policy changes, we will update the \"last updated\" date at the top of this page.</p>\n    </section>\n  ",
+    "langs": {
+      "en": "/privacy",
+      "zh": "/zh/privacy",
+      "xdefault": "/privacy"
+    }
+  },
+  "body": "",
+  "game_id": "",
+  "status": "ready",
+  "published_at": 1795057881827,
+  "created_at": 1795056643245,
+  "updated_at": 1795188321903,
+  "noindex": false,
+  "tool": "",
+  "content_updated_at": 0
+}

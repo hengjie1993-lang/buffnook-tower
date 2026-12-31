@@ -1,0 +1,26 @@
+{
+  "id": "p_3h586b0e6s1403",
+  "site_id": "s_062c213t13486i",
+  "kind": "legal",
+  "path": "/terms",
+  "title": "Terms BuffNook Tower",
+  "description": "BuffNook Tower terms of service: free for personal use, no warranty, attribution appreciated.",
+  "template": "page.html",
+  "content": {
+    "body_html": "<header class=\"page-h1\"><h1 data-i18n=\"terms.h1\">Terms of Service</h1></header>\n  \n    <section class=\"sec sec-head\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\" data-i18n=\"terms.eyebrow\">Terms</span><h2 data-i18n=\"terms.title\">Short, because it needs to be short.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\" data-i18n=\"terms.updated\">Last updated: November 17, 2026</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <h3 data-i18n=\"terms.s1.title\">1. Free to play</h3>\n      <p class=\"prose\" data-i18n=\"terms.s1.body\">All games on buffnook.com are free to play for personal, non-commercial use. You do not need an account, and you do not need to pay.</p>\n    </section>\n    <section class=\"sec\">\n      <h3 data-i18n=\"terms.s2.title\">2. No warranty</h3>\n      <p class=\"prose\" data-i18n=\"terms.s2.body\">Games are provided \"as is\" without warranty of any kind. We do not guarantee uninterrupted availability, bug-free operation, or that saved progress will never be lost. Back up anything important.</p>\n    </section>\n    <section class=\"sec\">\n      <h3 data-i18n=\"terms.s3.title\">3. Don't break the site</h3>\n      <p class=\"prose\" data-i18n=\"terms.s3.body\">Do not attempt to disrupt the service, access data you shouldn't, or use automated tools to scrape content at scale. We'll block repeat offenders.</p>\n    </section>\n    <section class=\"sec\">\n      <h3 data-i18n=\"terms.s4.title\">4. Attribution</h3>\n      <p class=\"prose\" data-i18n=\"terms.s4.body\">You are welcome to link to BuffNook Tower, embed it (with an iframe to the official URL), or write about it. Attribution is appreciated but not required.</p>\n    </section>\n    <section class=\"sec\">\n      <h3 data-i18n=\"terms.s5.title\">5. Changes</h3>\n      <p class=\"prose\" data-i18n=\"terms.s5.body\">We may update these terms from time to time. Continued use of the site after changes constitutes acceptance of the updated terms.</p>\n    </section>\n  ",
+    "langs": {
+      "en": "/terms",
+      "zh": "/zh/terms",
+      "xdefault": "/terms"
+    }
+  },
+  "body": "",
+  "game_id": "",
+  "status": "ready",
+  "published_at": 1795057881827,
+  "created_at": 1795056645190,
+  "updated_at": 1795188325045,
+  "noindex": false,
+  "tool": "",
+  "content_updated_at": 0
+}

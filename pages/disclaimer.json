@@ -1,0 +1,26 @@
+{
+  "id": "p_2h235v5i4f2j6k",
+  "site_id": "s_062c213t13486i",
+  "kind": "legal",
+  "path": "/disclaimer",
+  "title": "Disclaimer · BuffNook Tower",
+  "description": "BuffNook Tower disclaimer: an independent game and tools site with no affiliation to any third-party game publisher.",
+  "template": "page.html",
+  "content": {
+    "body_html": "<header class=\"page-h1\"><h1 data-i18n=\"disclaimer.h1\">Disclaimer</h1></header>\n  \n    <section class=\"sec sec-head\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\" data-i18n=\"disclaimer.eyebrow\">Disclaimer</span><h2 data-i18n=\"disclaimer.title\">An independent game site, not affiliated with anyone else.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\" data-i18n=\"disclaimer.updated\">Last updated: November 18, 2026</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <h3 data-i18n=\"disclaimer.s1.title\">Independent project</h3>\n      <p class=\"prose\" data-i18n=\"disclaimer.s1.body\">BuffNook Tower is an independent game and tools website built by a small team. We are not affiliated with, endorsed by, sponsored by, or otherwise connected to any third-party game publisher, developer, console maker, or platform. Any product names, logos, or trademarks mentioned on this site belong to their respective owners and are used only for identification.</p>\n    </section>\n\n    <section class=\"sec\">\n      <h3 data-i18n=\"disclaimer.s2.title\">No warranties</h3>\n      <p class=\"prose\" data-i18n=\"disclaimer.s2.body\">All games and tools on this site are provided “as is”, without warranties of any kind. Scores, rankings and statistics are for entertainment only and carry no official or competitive value. We do not guarantee uninterrupted availability or that saved progress will never be lost — clearing your browser data will reset it.</p>\n    </section>\n\n    <section class=\"sec\">\n      <h3 data-i18n=\"disclaimer.s3.title\">External links and advertising</h3>\n      <p class=\"prose\" data-i18n=\"disclaimer.s3.body\">This site may link to third-party websites and may display third-party advertising. We do not control and are not responsible for the content, products, or privacy practices of those third parties. Visiting an external site is at your own discretion.</p>\n    </section>\n\n    <section class=\"sec\">\n      <h3 data-i18n=\"disclaimer.s4.title\">Contact</h3>\n      <p class=\"prose\" data-i18n=\"disclaimer.s4.body\">If you believe any content on this site infringes your rights, please reach out through our contact page and we will review it promptly.</p>\n    </section>\n  ",
+    "langs": {
+      "en": "/disclaimer",
+      "zh": "/zh/disclaimer",
+      "xdefault": "/disclaimer"
+    }
+  },
+  "body": "",
+  "game_id": "",
+  "status": "ready",
+  "published_at": 1795057881827,
+  "created_at": 1795056647134,
+  "updated_at": 1795188360738,
+  "noindex": false,
+  "tool": "",
+  "content_updated_at": 0
+}

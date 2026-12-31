@@ -1,0 +1,27 @@
+{
+  "id": "p_6e5z0y345k1x6a",
+  "site_id": "s_062c213t13486i",
+  "kind": "page",
+  "path": "/zh/games",
+  "title": "浏览器小游戏 - 物理与解压游戏 | BuffNook",
+  "description": "BuffNook 做小而好玩的物理与解压浏览器游戏。BuffNook Tower 和 BuffNook Pop 免费玩，无需下载，无需注册。",
+  "template": "",
+  "content": {
+    "h1": "BuffNook 游戏",
+    "body_html": "<header class=\"page-h1\"><h1>BuffNook 游戏</h1></header>\n<section class=\"sec\">\n  <p>两款小游戏，一个共同点：有手感、有反馈，打开就能玩。免费，不用下载，不用注册。</p>\n  <div class=\"related-grid\" style=\"grid-template-columns:repeat(2,minmax(0,1fr))\">\n    <a class=\"related-card\" href=\"/zh\">\n      <img class=\"related-cover\" src=\"/_a/cover-game.04d74e3941.jpg\" alt=\"BuffNook 高塔游戏画面——彩色积木堆在摇晃的跷跷板上\" loading=\"lazy\">\n      <div class=\"related-info\"><div class=\"related-name\">BuffNook 高塔</div><div class=\"related-desc\">在会倾斜的跷跷板上叠 12 块积木。五种增益，一座全球共享的每日高塔。</div></div>\n    </a>\n    <a class=\"related-card\" href=\"/zh/pimple-popping-game\">\n      <img class=\"related-cover\" src=\"/_a/cover-buffnook-pop.7ea09d79ff.jpg\" alt=\"BuffNook Pop 游戏画面——卡通脸与痘痘\" loading=\"lazy\">\n      <div class=\"related-info\"><div class=\"related-name\">挤痘痘 BuffNook Pop</div><div class=\"related-desc\">按住蓄压，在绿区松手拿 Perfect。挤完还要擦干净、贴修复贴。</div></div>\n    </a>\n  </div>\n</section>\n\n<section class=\"sec\">\n  <h2>BuffNook 高塔</h2>\n  <p>一款堆叠物理解谜。放下积木，把塔稳住，再把最后那块塞进一个明显放不下它的缝隙里。每天的布局都按 UTC 日期生成，所以全世界玩的是同一座塔，而当天第一次完成的成绩就是你的正式分。</p>\n  <p><a class=\"btn\" href=\"/zh\">玩 BuffNook 高塔</a></p>\n</section>\n\n<section class=\"sec\">\n  <h2>挤痘痘 BuffNook Pop</h2>\n  <p>一款讲究节奏的挤痘痘游戏。按住痘痘蓄压，在绿色区间松手就是 Perfect；黑头要往外拖才挤得干净；囊肿一层一层剥，直到那声最响的爆开。挤完还要把残留擦掉、贴上修复贴——因为把事情做完才是重点。</p>\n  <p><a class=\"btn\" href=\"/zh/pimple-popping-game\">玩 BuffNook Pop</a></p>\n</section>\n\n<section class=\"sec\">\n  <h2>两款游戏的共同点</h2>\n  <ul>\n    <li><strong>不用下载，也不用注册。</strong>打开页面，按下开始，你就已经在玩了。</li>\n    <li><strong>每日挑战，带正式分。</strong>每天一个共享种子，当天第一次完成的成绩锁定为正式分，之后都算练习。</li>\n    <li><strong>手机上也能玩。</strong>触控优先的操作，中途不会滚动页面，画布下方还有主操作按钮，单手就够。</li>\n    <li><strong>设置留在你自己的设备上。</strong>音量、震动、减少动效、柔和画面都存在你自己的浏览器里，绝不上传。</li>\n  </ul>\n  <p>两款游戏都是官方作品。我们不上 CrazyGames、Poki 或 itch.io，也没有 App 要装——你玩过的 BuffNook，一定就是在 buffnook.com 上玩的。</p>\n  <p><strong>建议戴耳机。</strong>这两款游戏里的所有声音都是实时合成的，从蓄压时逐渐升高的音调到爆开本身，而那些安静的小细节，乐趣有一半在那里。</p>\n</section>",
+    "langs": {
+      "zh": "/zh/games",
+      "en": "/games",
+      "xdefault": "/games"
+    }
+  },
+  "body": "",
+  "game_id": "",
+  "status": "ready",
+  "published_at": 1795157158451,
+  "created_at": 1795157077919,
+  "updated_at": 1796868310736,
+  "noindex": false,
+  "tool": "",
+  "content_updated_at": 1796868310736
+}

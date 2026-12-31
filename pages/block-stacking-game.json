@@ -1,0 +1,49 @@
+{
+  "id": "p_0t6d3x2e5b136s",
+  "site_id": "s_062c213t13486i",
+  "kind": "page",
+  "path": "/block-stacking-game",
+  "title": "Block Stacking Game — Play Free in Your Browser",
+  "description": "Play a free block stacking game in your browser. Stack twelve blocks on a tilting seesaw, learn five block buffs and bank your score. No download or signup.",
+  "template": "home.html",
+  "content": {
+    "hero_sub": "Stack twelve blocks on a seesaw that will not sit still — a block stacking game you can play free right here.",
+    "body_html": "<section class=\"sec sec-head\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">Block stacking game</span><h2>A block stacking game where the ground refuses to stay still.</h2></div>\n      <div class=\"sec-body\"><div class=\"prose\">\n    <p>A block stacking game asks you to place one block on top of another without letting the tower fall. Most of them give you a flat floor and a steady hand. BuffNook Tower does neither: your blocks land on a tilted seesaw that rocks with every drop, so the \"ground\" under your stack is constantly moving. You can play it right here in your browser — the game above is the real thing, no download and no signup.</p>\n    <p>You get twelve blocks per run. Each one can be rotated before it drops, and the trick is to aim not at where the beam is now, but at where it will be a half second from now when the block lands. Place a heavy block on the high side and you can slam the beam back toward level; place it on the low side and you will tip the whole stack over.</p>\n  </div>\n      </div>\n    </section>\n\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">How the blocks behave</span><h2>Five block types, five different problems.</h2></div>\n      <div class=\"sec-body\"><div class=\"prose\">\n    <p>The first block is plain. After that, every second block carries a buff, and the preview card shows which one is coming before you drop it. Knowing what each block wants to do is most of the skill in a block stacking game like this:</p>\n    <ul>\n      <li><strong>Glue</strong> welds to the block below and never lets go — the safest base for an awkward overhang.</li>\n      <li><strong>Lead</strong> is three times denser than a normal block. Drop it on the high side to press the beam level.</li>\n      <li><strong>Helium</strong> weighs only a fifth of a normal block and pulls upward, so it lifts the side it lands on.</li>\n      <li><strong>Ice</strong> has almost no friction. It slides and spins, and tends to drag the tower with it — land it last if you can.</li>\n      <li><strong>Expand</strong> swells about 35% roughly 0.8 seconds after landing. Give it room, or watch it shove the stack over.</li>\n    </ul>\n  </div>\n      </div>\n    </section>\n\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">When to stop</span><h2>The hardest part of a block stacking game is walking away.</h2></div>\n      <div class=\"sec-body\"><div class=\"prose\">\n    <p>After three blocks you can bank at any time. Hold the tower still for 1.5 seconds and a clean bank keeps 100% of your height. If it collapses during that confirmation, you keep 50%; if it falls before you bank, you keep 40%. A tower at 300 cm is worth the full 300 cm when you lock it, but only 120 cm if it goes first. That is why knowing when to stop matters more than stacking one more block.</p>\n    <p>Your first completed run each day is your official score, locked at 00:00 UTC reset; later runs are practice scores saved separately. Sandbox mode gives you unlimited blocks with no score pressure — the best place to learn what each block type does.</p>\n  </div>\n      </div>\n    </section>\n\n\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">Controls</span><h2>Rotate, drop, bank — that is the whole control scheme.</h2></div>\n      <div class=\"sec-body\"><div class=\"prose\">\n    <p>On a keyboard, <strong>Q</strong> and <strong>E</strong> rotate the falling block 15 degrees in either direction, <strong>Space</strong> drops it, and <strong>L</strong> banks the tower once you have three blocks stacked. With a mouse you can use the on-screen rotate buttons and drop keycap, or drag directly on the canvas to aim. On a phone, the same three controls sit below the canvas as large touch buttons and stay visible without scrolling. Every control is reachable one-handed, and there is no tutorial to sit through — the preview card shows your next block while you line up the current one.</p>\n  </div>\n      </div>\n    </section>\n\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">Keep going</span><h2>Related guides</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">For every control, buff and scoring rule, read the full <a href=\"/games/buffnook-tower\">stacking game guide</a>. If you came here for the balance puzzle rather than the stacking, try the <a href=\"/balance-game\">balance game</a> angle. Or go back to the <a href=\"/\">home page</a> to start a new run.</p>\n      </div>\n    </section>",
+    "faq": [
+      {
+        "q": "What is a block stacking game?",
+        "a": "It is a game where you place blocks on top of each other and try to keep the tower from falling. In BuffNook Tower the blocks land on a tilted seesaw, so you balance as you stack."
+      },
+      {
+        "q": "How many blocks do I get?",
+        "a": "Twelve blocks per daily run. The first is plain; every second block after that carries one of five buffs."
+      },
+      {
+        "q": "Can I play this block stacking game on my phone?",
+        "a": "Yes. The game fits the screen height and the rotate, drop and bank buttons stay visible below the canvas, so it works one-handed in Safari or Chrome."
+      },
+      {
+        "q": "What happens if my tower falls?",
+        "a": "A collapse before you bank keeps 40% of your height; a collapse during the 1.5-second bank confirmation keeps 50%. A clean bank keeps 100%."
+      },
+      {
+        "q": "Is there a download or signup?",
+        "a": "No. The game runs in your browser with no account, app, installer or extension."
+      }
+    ],
+    "langs": {
+      "en": "/block-stacking-game",
+      "zh": "/zh/block-stacking-game",
+      "xdefault": "/block-stacking-game"
+    }
+  },
+  "body": "",
+  "game_id": "g_0x2l296l150i1b",
+  "status": "ready",
+  "published_at": 1795137299777,
+  "created_at": 1795137104083,
+  "updated_at": 1795188340749,
+  "noindex": false,
+  "tool": "",
+  "content_updated_at": 0
+}

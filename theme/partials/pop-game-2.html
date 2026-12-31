@@ -1,0 +1,326 @@
+      var p = localPos(e);
+      self.pointer.x = p.x; self.pointer.y = p.y;
+      if (self.charging) {
+        var dx = p.x - self.charging.x, dy = p.y - self.charging.y;
+        var dist = Math.sqrt(dx * dx + dy * dy);
+        var now = performance.now();
+        var dt = Math.max(1, now - self.drag.lastT);
+        self.drag.speed = dist / dt * 1000;
+        self.drag.lastT = now;
+        self.drag.lastX = p.x; self.drag.lastY = p.y;
+        self.drag.dist = dist;
+        if (dist > 4) self.drag.angle = Math.atan2(dy, dx);
+        self.updateExtraction(p);
+      }
+    });
+
+    function endPointer(e) {
+      if (self.pointer.id == null) return;
+      // Only the pointer that started the press may end it — lifting a second
+      // finger must not cancel the charge.
+      if (e && e.pointerId !== self.pointer.id) return;
+      self.pointer.id = null;
+      self.pointer.down = false;
+      try { c.releasePointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      if (self.state === 'aftercare') { self.onAftercareUp(); return; }
+      self.endCharge();
+    }
+    c.addEventListener('pointerup', endPointer);
+    c.addEventListener('pointercancel', endPointer);
+    c.addEventListener('pointerleave', function () { /* keep charging on drag-out */ });
+
+    // Mouse wheel / touch scroll must never scroll the page while playing
+    c.addEventListener('touchstart', function (e) { e.preventDefault(); }, { passive: false });
+    c.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
+    c.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  };
+
+  Game.prototype.pimpleAt = function (x, y) {
+    var best = null, bestD = Infinity;
+    for (var i = 0; i < this.pimples.length; i++) {
+      var p = this.pimples[i];
+      if (p.state !== 'idle') continue;
+      var dx = x - p.x, dy = y - p.y;
+      var d = Math.sqrt(dx * dx + dy * dy);
+      if (d <= p.r * 1.65 && d < bestD) { best = p; bestD = d; }
+    }
+    return best;
+  };
+
+  Game.prototype.updateExtraction = function (pos) {
+    var p = this.charging;
+    if (!p || p.type !== 'blackhead') return;
+    var dx = pos.x - p.x, dy = pos.y - p.y;
+    var dist = Math.sqrt(dx * dx + dy * dy);
+    var F = art.FACE;
+    var ox = p.x - F.cx, oy = p.y - F.cy;
+    var olen = Math.max(1, Math.sqrt(ox * ox + oy * oy));
+    var align = dist > 0 ? (dx * (ox / olen) + dy * (oy / olen)) / dist : 0;
+    var eff = dist * (0.62 + 0.38 * Math.max(0, align));
+    p.extraction = Math.max(p.extraction, Math.min(1, eff / (p.r * 3.4)));
+    p.dragAngle = Math.atan2(oy, ox);
+  };
+
+  /**
+   * Release the pointer that owns the current interaction. Called whenever the
+   * interaction ends without a pointerup (over-pressure, new round, script).
+   */
+  Game.prototype.resetPointer = function () {
+    this.pointer.down = false;
+    this.pointer.id = null;
+  };
+
+  Game.prototype.beginCharge = function (pimple) {
+    if (this.charging || this.state !== 'playing') return;
+    this.charging = pimple;
+    this.chargeStart = performance.now();
+    pimple.pressure = 0;
+    pimple.extraction = 0;
+    pimple.zone = 'early';
+    BNP.audio.startCharge(pimple.type);
+    BNP.vibrate(12);
+    this.emit('charge', pimple);
+  };
+
+  Game.prototype.endCharge = function () {
+    var p = this.charging;
+    if (!p) return;
+    this.charging = null;
+    this.resetPointer();
+    BNP.audio.stopCharge();
+    var pressure = p.pressure;
+    var eff = this.buffEffect();
+    var type = p.type;
+
+    if (type === 'blackhead') {
+      this.judgeBlackhead(p, pressure, eff);
+    } else if (type === 'cyst') {
+      this.judgeCyst(p, pressure, eff);
+    } else {
+      this.judgeSimple(p, pressure, eff);
+    }
+  };
+
+  /* ---- judging ---- */
+  Game.prototype.judgeSimple = function (p, pressure, eff) {
+    var quality;
+    if (pressure >= eff.perfect) { this.failOver(p); return; }
+    if (pressure >= eff.early) quality = 'perfect';
+    else if (pressure >= eff.early * 0.55) quality = 'good';
+    else quality = 'okay';
+
+    if (quality === 'perfect') {
+      this.popPimple(p, 'perfect', 100);
+    } else if (quality === 'good') {
+      this.popPimple(p, 'good', 45);
+    } else {
+      // too early: a tiny pop, low score, the pimple stays
+      this.counts.okay++;
+      this.addScore(10);
+      p.pressure = 0;
+      p.zone = 'idle';
+      p.extraction = 0;
+      this.floatText(p.x, p.y - p.r, BNP.i18n.t('game.tooearly'), '#ffd9a0', 24);
+      BNP.audio.playPop('whitehead', p.variant, 0.35);
+      this.particles.spawnBurst(p.x, p.y, 'rgba(255,235,210,0.9)', 5, 60, 1.2);
+      BNP.vibrate(20);
+      this.emit('pop', { type: 'okay', pimple: p });
+    }
+  };
+
+  Game.prototype.judgeBlackhead = function (p, pressure, eff) {
+    if (pressure >= eff.perfect) { this.failOver(p); return; }
+    var speedQ = Math.min(1, this.drag.speed / 900);
+    var zoneQ = pressure >= eff.early ? 1 : (pressure >= eff.early * 0.55 ? 0.62 : 0.28);
+    var quality = zoneQ * 0.55 + p.extraction * 0.27 + speedQ * 0.18;
+
+    if (zoneQ === 1 && p.extraction >= 0.55) {
+      this.popPimple(p, 'perfect', 120);
+      this.floatText(p.x, p.y - p.r, BNP.i18n.t('game.clean'), '#bff0c4', 26);
+    } else if (quality >= 0.55) {
+      this.popPimple(p, 'good', 55, true);
+    } else {
+      this.counts.okay++;
+      this.addScore(12);
+      p.pressure = 0; p.zone = 'idle'; p.extraction = 0;
+      this.floatText(p.x, p.y - p.r, BNP.i18n.t('game.notout'), '#ffd9a0', 22);
+      BNP.audio.playPop('blackhead', p.variant, 0.3);
+      this.particles.spawnBurst(p.x, p.y, 'rgba(180,150,130,0.9)', 5, 55, 1.2);
+      BNP.vibrate(20);
+      this.emit('pop', { type: 'okay', pimple: p });
+    }
+  };
+
+  Game.prototype.judgeCyst = function (p, pressure, eff) {
+    if (pressure >= eff.perfect) { this.failOver(p); return; }
+    if (pressure >= eff.early) {
+      p.layers -= 1;
+      if (p.layers <= 0) {
+        this.popPimple(p, 'perfect', 140);
+        this.floatText(p.x, p.y - p.r - 14, BNP.i18n.t('game.deeppop'), '#ffe08a', 30);
+      } else {
+        // small release, leaves a mark
+        p.pressure = 0;
+        p.zone = 'idle';
+        p.r = Math.max(20, p.r * 0.82);
+        this.counts.good++;
+        this.addScore(40);
+        this.floatText(p.x, p.y - p.r, BNP.i18n.t('game.layer', { n: p.layers }), '#ffd9a0', 22);
+        BNP.audio.playPop('cyst', p.variant, 0.4);
+        this.particles.spawnBurst(p.x, p.y, 'rgba(190,210,230,0.9)', 8, 70, 1.4);
+        BNP.vibrate([15, 25, 25]);
+        this.emit('pop', { type: 'good', pimple: p, layer: true });
+      }
+    } else {
+      this.counts.okay++;
+      this.addScore(8);
+      p.pressure = 0; p.zone = 'idle';
+      this.floatText(p.x, p.y - p.r, BNP.i18n.t('game.notready'), '#ffd9a0', 22);
+      BNP.audio.playPop('cyst', p.variant, 0.25);
+      this.particles.spawnBurst(p.x, p.y, 'rgba(190,210,230,0.7)', 4, 45, 1.2);
+      BNP.vibrate(18);
+      this.emit('pop', { type: 'okay', pimple: p });
+    }
+  };
+
+  Game.prototype.failOver = function (p) {
+    // over-pressure: cartoon feedback, combo breaks, no gore
+    p.state = 'popping';
+    p.popT = 0;
+    p.pressure = 1;
+    this.counts.over++;
+    this.combo = 0;
+    this.satisfaction = Math.max(0, this.satisfaction - 18);
+    this.ouch = { x: p.x, y: p.y, t: performance.now() };
+    BNP.audio.playOuch();
+    BNP.vibrate([40, 60, 40]);
+    this.floatText(p.x, p.y - p.r - 10, BNP.i18n.t('game.ouch'), '#ff9c8a', 30);
+    this.particles.spawnBurst(p.x, p.y, 'rgba(255,160,140,0.9)', 10, 90, 1.6);
+    this.flash = 0.5;
+    this.shake = this.reduce ? 0 : 10;
+    if (p.type === 'cyst') { p.layers = Math.max(1, p.layers - 1); p.r = Math.max(18, p.r * 0.9); }
+    this.emit('over', { pimple: p });
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Popping
+   * ------------------------------------------------------------------ */
+  Game.prototype.popPimple = function (p, quality, baseScore, residue) {
+    p.state = 'popping';
+    p.popT = 0;
+    p.pressure = 1;
+    var mult = this.multiplier();
+    var gained = Math.round(baseScore * mult);
+    this.addScore(gained);
+
+    if (quality === 'perfect') {
+      this.counts.perfect++;
+      this.combo++;
+      this.maxCombo = Math.max(this.maxCombo, this.combo);
+      this.satisfaction = Math.min(100, this.satisfaction + 8);
+      this.hitStop = TUNING.hitStop;
+      this.slowmo = TUNING.slowMo;
+      this.shake = this.reduce ? 0 : 7;
+      this.flash = 0.3;
+      this.floatText(p.x, p.y - p.r - 6, 'Perfect!', '#ffe08a', 34);
+      this.particles.spawnBurst(p.x, p.y, 'rgba(255,248,235,0.95)', 16, 170, 1.6);
+      this.particles.spawnRing(p.x, p.y, 'rgba(255,240,200,0.95)');
+      this.particles.spawnSpark(p.x, p.y);
+      BNP.audio.playPop(p.type, p.variant, 1);
+      BNP.vibrate([25, 30, 60]);
+      BNP.track('perfect_hit', { mode: this.mode, type: p.type, combo: this.combo });
+      BNP.unlockAchievement('first_perfect');
+      if (this.combo >= 10) BNP.unlockAchievement('combo_10');
+      if (p.type === 'blackhead') this._bhPerfect = (this._bhPerfect || 0) + 1;
+      if (this._bhPerfect >= 5) BNP.unlockAchievement('blackhead_master');
+    } else {
+      this.counts.good++;
+      this.combo++;
+      this.maxCombo = Math.max(this.maxCombo, this.combo);
+      this.satisfaction = Math.min(100, this.satisfaction + 3);
+      this.floatText(p.x, p.y - p.r - 4, '+' + gained, '#ffffff', 26);
+      this.particles.spawnBurst(p.x, p.y, 'rgba(255,240,225,0.9)', 9, 120, 1.4);
+      this.particles.spawnRing(p.x, p.y, 'rgba(255,255,255,0.8)');
+      BNP.audio.playPop(p.type, p.variant, 0.7);
+      BNP.vibrate([18, 24, 30]);
+    }
+
+    if (p.type === 'cyst') {
+      this._cystDone = (this._cystDone || 0) + 1;
+      if (this._cystDone >= 3) BNP.unlockAchievement('cyst_handler');
+    }
+
+    if (residue || quality !== 'perfect') {
+      p.residue = true;
+      this.residue.push({ x: p.x, y: p.y, r: p.r * 0.55, alpha: 1 });
+    }
+
+    this.popsSinceBuff++;
+    this.emit('pop', { type: quality, pimple: p, gained: gained, combo: this.combo });
+
+    if (this.popsSinceBuff >= TUNING.buffEvery && this.state === 'playing') {
+      this.popsSinceBuff = 0;
+      this.offerBuffs();
+    }
+  };
+
+  Game.prototype.multiplier = function () {
+    var eff = this.buffEffect();
+    var m = 1 + Math.floor(this.combo / 3) * 0.25;
+    return Math.min(eff.cap, m);
+  };
+
+  /* floating score / label text over the canvas */
+  Game.prototype.floatText = function (x, y, text, color, size) {
+    this.texts.add(x, y, text, color, size);
+  };
+
+  Game.prototype.addScore = function (n) {
+    this.score += n;
+    var st = BNP.save.stats;
+    if (this.score > st.bestScore) st.bestScore = this.score;
+    st.totalPops += 0;
+    this.emit('score', this.score);
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Aftercare: clean the residue, then apply the repair patch
+   * ------------------------------------------------------------------ */
+  Game.prototype.enterAftercare = function () {
+    this.state = 'aftercare';
+    this.emit('state', this.state);
+    BNP.audio.stopCharge();
+    BNP.audio.setMusicBright(false);
+    // clearing every pimple on the face = "Spotless"
+    BNP.unlockAchievement('face_clear');
+    if (this.residue.length === 0) {
+      this.spawnPatch();
+    } else {
+      this.floatText(art.FACE.cx, art.FACE.cy - 300, BNP.i18n.t('game.cleanup'), '#ffffff', 26);
+    }
+  };
+
+  Game.prototype.spawnPatch = function () {
+    this.patch = { x: art.FACE.cx, y: art.FACE.cy + art.FACE.ry * 0.05, r: 70, applied: false };
+    this.floatText(this.patch.x, this.patch.y - 90, BNP.i18n.t('game.tappatch'), '#ffe08a', 24);
+  };
+
+  Game.prototype.onAftercareDown = function (p) {
+    if (!this.patch) {
+      this.cleanAt(p.x, p.y);
+      return;
+    }
+    if (this.patch.applied) return;
+    var dx = p.x - this.patch.x, dy = p.y - this.patch.y;
+    if (dx * dx + dy * dy < (this.patch.r * 1.6) * (this.patch.r * 1.6)) {
+      this.patch.applied = true;
+      BNP.audio.playPatch();
+      BNP.vibrate([30, 40, 60]);
+      this.floatText(this.patch.x, this.patch.y - 90, BNP.i18n.t('game.allclear'), '#bff0c4', 30);
+      var self = this;
+      setTimeout(function () { self.finishRound(true); }, 700);
+    }
+  };
+
+  Game.prototype.onAftercareMove = function (p) {
+    if (!this.patch) this.cleanAt(p.x, p.y);

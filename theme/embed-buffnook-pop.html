@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en" class="embed-mode">
+<head>
+<meta charset="utf-8">
+<script>(function(){var l='';try{l=new URLSearchParams(location.search).get('lang')||''}catch(_){}if(/^zh/i.test(l))document.documentElement.lang='zh-CN';else if(/^en/i.test(l))document.documentElement.lang='en';})();</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#141a2e">
+<meta name="description" content="BuffNook Pop — a satisfying browser pimple popping game. No download, no signup.">
+<title>BuffNook Pop</title>
+<style>
+{{> partials/pop-css }}
+</style>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; background: #141a2e; overflow: hidden; }
+  .bnp-app { height: 100dvh; height: 100vh; }
+  @supports (height: 100dvh) { .bnp-app { height: 100dvh; } }
+</style>
+</head>
+<body>
+
+<div class="bnp-app" id="bnp-app">
+  <header class="bnp-hud">
+    <div class="bnp-hud-left">
+      <span class="bnp-score" id="bnp-score">0</span>
+      <span class="bnp-combo" id="bnp-combo">x1.00</span>
+      <span class="bnp-satisfy" title="Satisfaction"><span class="bnp-satisfy-fill" id="bnp-satisfy-fill"></span></span>
+    </div>
+    <div class="bnp-hud-right">
+      <span class="bnp-chip" id="bnp-buff-chip">No buff</span>
+      <span class="bnp-timer" id="bnp-timer"></span>
+      <button class="bnp-icon-btn" id="bnp-pause-btn" type="button" aria-label="Pause">❚❚</button>
+    </div>
+  </header>
+
+  <div class="bnp-stage" id="bnp-stage" data-bnp-stage>
+    <canvas class="bnp-canvas" id="bnp-canvas" data-bnp-canvas aria-label="Game area"></canvas>
+    <div class="bnp-overlay" id="bnp-overlay" data-bnp-overlay aria-hidden="true"></div>
+    <div class="bnp-toast" id="bnp-toast" role="status" aria-live="polite"></div>
+  </div>
+
+  <div class="bnp-pressure-wrap">
+    <div class="bnp-pressure" id="bnp-pressure" data-zone="idle">
+      <div class="bnp-zone bnp-zone-early" id="bnp-zone-early"></div>
+      <div class="bnp-zone bnp-zone-perfect" id="bnp-zone-perfect"></div>
+      <div class="bnp-zone bnp-zone-over" id="bnp-zone-over"></div>
+      <div class="bnp-needle" id="bnp-needle"></div>
+    </div>
+    <div class="bnp-pressure-label" id="bnp-pressure-label">Hold a pimple to build pressure</div>
+  </div>
+
+  <div class="bnp-controls">
+    <button class="bnp-btn bnp-btn-hold" id="bnp-hold" type="button">HOLD</button>
+  </div>
+</div>
+
+<script>
+/* 防他站盗链：只允许官方站点通过 iframe 嵌入 */
+(function(){
+  var framed=false;
+  try { framed = window.top !== window; } catch(_) { framed=true; }
+  var ok = new URLSearchParams(location.search).get('embed') === '1';
+  if (framed && !ok) {
+    document.addEventListener('DOMContentLoaded', function(){
+      var ov=document.getElementById('bnp-overlay');
+      if(ov){ ov.classList.add('is-open'); ov.setAttribute('aria-hidden','false');
+        ov.innerHTML='<div style="padding:40px;text-align:center;color:#EDE6DA;font:16px sans-serif">'+
+          '<h2>BuffNook Pop</h2><p>This game is only playable on <a href="https://buffnook.com/" style="color:#E8963A">buffnook.com</a>.</p></div>'; }
+    });
+  }
+})();
+/* 接收父页面语言切换通知 */
+window.addEventListener('message', function(e){
+  var lang = e && e.data && (e.data.lang || (e.data.detail && e.data.detail.lang));
+  if (!lang) return;
+  lang = String(lang).toLowerCase().indexOf('zh') === 0 ? 'zh' : 'en';
+  if (window.BNP && BNP.setLang) BNP.setLang(lang);
+});
+{{> partials/pop-util }}{{> partials/pop-i18n }}{{> partials/pop-audio }}{{> partials/pop-art-1 }}{{> partials/pop-art-2 }}{{> partials/pop-game-1 }}{{> partials/pop-game-2 }}{{> partials/pop-game-3 }}{{> partials/pop-ui-1 }}{{> partials/pop-ui-2 }}{{> partials/pop-ui-3 }}{{> partials/pop-main }}
+</script>
+<script>
+/* 游戏内退出：菜单 / 暂停 / 结算界面都能返回上一步，Esc 同样有效。 */
+(function(){
+  var overlay=document.getElementById('bnp-overlay');
+  function zh(){
+    /* 以游戏内部语言为准：宿主切换语言时 html lang 不会跟着变 */
+    try{ if(window.BNP&&BNP.i18n&&BNP.i18n.lang) return BNP.i18n.lang==='zh'; }catch(_){}
+    return /^zh/i.test(document.documentElement.getAttribute('lang')||'');
+  }
+  function go(){
+    var url=zh()?'/zh/games':'/games';
+    try{ if(window.parent&&window.parent!==window){ window.parent.postMessage({type:'gf:back',url:url},location.origin); return; } }catch(_){}
+    location.assign(url);
+  }
+  function label(){ return zh()?'返回上一步':'Go back'; }
+  function add(){
+    if(!overlay)return;
+    /* 挂在 overlay 层：面板内部滚动时按钮保持可见，且不再压住结算徽章 */
+    if(overlay.querySelector('.gf-exit'))return;
+    var b=document.createElement('button');
+    b.type='button'; b.className='bnp-btn bnp-btn-ghost gf-exit';
+    /* 宽屏贴着 560px 面板右边缘，窄屏退回 iframe 右上角，始终在可视区 */
+    b.style.cssText='position:absolute;top:18px;right:max(10px,calc(50% - 272px));font-size:12px;padding:5px 10px;border-radius:999px;z-index:25;';
+    b.textContent=label(); b.setAttribute('aria-label',label());
+    b.addEventListener('click',go);
+    overlay.appendChild(b);
+  }
+  if(overlay){ try{ new MutationObserver(add).observe(overlay,{childList:true,subtree:true}); }catch(_){} add(); }
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ go(); } });
+  try{ if(window.BNP&&BNP.i18n&&BNP.i18n.onChange){ BNP.i18n.onChange(function(){
+    [].forEach.call(document.querySelectorAll('.gf-exit'),function(b){ b.textContent=label(); b.setAttribute('aria-label',label()); });
+  }); } }catch(_){}
+})();
+</script></body>
+</html>

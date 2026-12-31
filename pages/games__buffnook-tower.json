@@ -1,0 +1,49 @@
+{
+  "id": "p_2i5w1c5s091a0w",
+  "site_id": "s_062c213t13486i",
+  "kind": "game",
+  "path": "/games/buffnook-tower",
+  "title": "How to Play BuffNook Tower — Controls, Buffs & Scoring",
+  "description": "Learn how to play BuffNook Tower: keyboard, mouse and touch controls, all five buffs, and how banking works. Free browser physics stacking game, no signup.",
+  "template": "home.html",
+  "content": {
+    "hero_sub": "A step-by-step guide to controls, buffs and scoring — the three things that decide every run.",
+    "body_html": "<section class=\"sec sec-head\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">How to play</span><h2>Three decisions per run: rotate, drop, and when to bank.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">BuffNook Tower drops twelve blocks onto a tilted seesaw. You rotate each block before it lands, then decide whether to keep stacking or lock your height. This page covers the controls, the five buffs, and the scoring rules in one place. New here? <a href=\"/\">Play BuffNook Tower free</a> first, then come back for the details.</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">Step 1 — controls</span><h2>Rotate, drop, bank: the same three actions on every device.</h2></div>\n      <div class=\"sec-body\"><div class=\"howto-grid\">\n        <div class=\"howto\">\n          <h3>Keyboard · Q E Space L</h3>\n          <p><strong>Q / E</strong> rotates the falling block 15° left or right. <strong>Space</strong> drops it. <strong>L</strong> banks your tower after at least three blocks — hold still for 1.5 seconds to keep 100% of your height.</p>\n        </div>\n        <div class=\"howto\">\n          <h3>Mouse · Click &amp; drag</h3>\n          <p>Click the left/right rotate buttons, press the drop keycap, or drag directly on the canvas to aim. The whole game works with one hand on a trackpad.</p>\n        </div>\n        <div class=\"howto\">\n          <h3>Touch · One hand</h3>\n          <p>Tap rotate, tap drop, tap bank. On a phone the canvas resizes to the screen and the control buttons stay below it, so nothing is hidden behind your thumb.</p>\n        </div>\n      </div>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">Step 2 — buffs</span><h2>Five buffs, each with one clear answer.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">The first block is plain; every second block after that carries a buff, six per run. The preview card shows what is coming before you drop.</p>\n      <div class=\"buff-strip\">\n        <article class=\"buff-mini good\"><span class=\"glyph\">GLUE</span><h3>Sticky Glue</h3><p>Welds to the block below and never lets go. Use it to anchor an awkward overhang early.</p><span class=\"tag\">Favorable</span></article>\n        <article class=\"buff-mini good\"><span class=\"glyph\">LEAD</span><h3>Heavy Lead</h3><p>Three times denser than a normal block. Drop it on the high side to slam the beam back level.</p><span class=\"tag\">Favorable</span></article>\n        <article class=\"buff-mini good\"><span class=\"glyph\">FLOAT</span><h3>Helium Float</h3><p>Only 20% of normal weight, constantly pulled upward. Never bury it under heavy blocks.</p><span class=\"tag\">Favorable</span></article>\n        <article class=\"buff-mini risk\"><span class=\"glyph\">ICE</span><h3>Ice Block</h3><p>Nearly zero friction — it slides and drags the tower with it. Land it last, or leave it out.</p><span class=\"tag\">Risky</span></article>\n        <article class=\"buff-mini risk\"><span class=\"glyph\">EXPAND</span><h3>Expand Block</h3><p>Grows 35% about 0.8 seconds after landing. Give it room, or it pushes the tower over.</p><span class=\"tag\">Risky</span></article>\n      </div>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">Step 3 — scoring</span><h2>Banking keeps 100%. Waiting too long leaves you with 40%.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">Press <strong>L</strong> after three or more blocks, then hold the tower still for 1.5 seconds. A clean bank scores the full height in centimetres. Collapse during that 1.5-second confirmation keeps 50%; collapse before you bank keeps 40%. Banking at 300 cm scores 300 cm — collapsing at 300 cm scores 120 cm. Your first completed run of the day (UTC) is your official score; later runs are practice and never overwrite it. Progress saves to <code>localStorage</code> in your browser.</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">First runs</span><h2>Three habits that make the difference.</h2></div>\n      <div class=\"sec-body\"><div class=\"card-grid\">\n        <div class=\"card\"><div class=\"card-num\">01</div><h3>Wait for the sway to stop</h3><p>The seesaw keeps moving for about half a second after each landing. Aim once the tower settles.</p></div>\n        <div class=\"card\"><div class=\"card-num\">02</div><h3>Match the buff to the lean</h3><p>Lead on the light side, float on the heavy side, glue on the base, ice last, expand with space around it.</p></div>\n        <div class=\"card\"><div class=\"card-num\">03</div><h3>Bank at your own ceiling</h3><p>Most runs collapse around 280–340 cm. If you reach 280 and nothing looks wrong, bank it — a sure 280 beats a risky 340 that could drop to 136.</p></div>\n      </div>\n      </div>\n    </section>",
+    "faq": [
+      {
+        "q": "What are the controls in BuffNook Tower?",
+        "a": "Q and E rotate the falling block 15° left or right, Space drops it, and L banks your tower after at least three blocks. On mouse, click the rotate buttons or drag on the canvas; on touch, tap the on-screen buttons."
+      },
+      {
+        "q": "Why can't I bank before three blocks?",
+        "a": "Banking is unlocked after three blocks so a single lucky drop cannot be locked in. Press L any time after that, then keep the tower still for 1.5 seconds."
+      },
+      {
+        "q": "What happens if the tower falls during the 1.5-second lock?",
+        "a": "A collapse during that confirmation window keeps 50% of the height you reached. A clean bank keeps 100%, and a collapse before banking keeps 40%."
+      },
+      {
+        "q": "How do the five buffs work?",
+        "a": "Glue welds blocks together, Lead adds three times the weight, Float pulls upward, Ice removes friction, and Expand grows 35% after landing. The preview card shows the next buff before you drop."
+      },
+      {
+        "q": "Is my first run of the day special?",
+        "a": "Yes. Your first completed run each day (UTC reset) becomes your official score and is never overwritten. Every run after that is saved separately as practice."
+      }
+    ],
+    "langs": {
+      "en": "/games/buffnook-tower",
+      "zh": "/zh/how-to-play",
+      "xdefault": "/games/buffnook-tower"
+    }
+  },
+  "body": "",
+  "game_id": "g_0x2l296l150i1b",
+  "status": "ready",
+  "published_at": 1795057881827,
+  "created_at": 1795056639062,
+  "updated_at": 1795188365506,
+  "noindex": false,
+  "tool": "",
+  "content_updated_at": 0
+}

@@ -1,0 +1,290 @@
+/*!
+ * BuffNook Pop — util.js
+ * Core helpers: namespace, math, seeded RNG, UTC daily seed, storage, settings,
+ * analytics event bus. No external dependencies.
+ */
+(function (global) {
+  'use strict';
+
+  var BNP = global.BNP || (global.BNP = {});
+
+  /* ------------------------------------------------------------------ *
+   * Storage (all reads/writes guarded — Safari private mode throws)
+   * ------------------------------------------------------------------ */
+  var SAVE_KEY = 'buffnook.pop.save';
+
+  var DEFAULT_SAVE = {
+    version: 1,
+    settings: {
+      sfx: 0.8,
+      music: 0.45,
+      vibrate: true,
+      reducedMotion: false,
+      softVisuals: false
+    },
+    stats: {
+      totalPops: 0,
+      totalPerfect: 0,
+      bestScore: 0,
+      bestCombo: 0,
+      rounds: 0,           // 打完的总局数（结算页用它做"第 N 局"）
+      days: {}           // { '2026-11-20': { firstSeen: true } }
+    },
+    achievements: {},   // { id: timestampMs }
+    daily: {}            // { '2026-11-20': { officialScore, officialDone, bestPractice } }
+  };
+
+  function clone(o) {
+    return JSON.parse(JSON.stringify(o));
+  }
+
+  function mergeDeep(base, patch) {
+    if (!patch || typeof patch !== 'object') return base;
+    Object.keys(patch).forEach(function (k) {
+      var v = patch[k];
+      if (v && typeof v === 'object' && !Array.isArray(v) &&
+          base[k] && typeof base[k] === 'object' && !Array.isArray(base[k])) {
+        mergeDeep(base[k], v);
+      } else if (v !== undefined) {
+        base[k] = v;
+      }
+    });
+    return base;
+  }
+
+  function loadSave() {
+    var data = clone(DEFAULT_SAVE);
+    try {
+      var raw = global.localStorage.getItem(SAVE_KEY);
+      if (raw) mergeDeep(data, JSON.parse(raw));
+    } catch (e) {
+      /* storage unavailable (private mode / disabled) — run with defaults */
+    }
+    return data;
+  }
+
+  function writeSave(data) {
+    try {
+      global.localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  var save = loadSave();
+
+  BNP.save = save;
+  BNP.SAVE_KEY = SAVE_KEY;
+  BNP.saveNow = function () { writeSave(save); };
+
+  /* ------------------------------------------------------------------ *
+   * Math helpers
+   * ------------------------------------------------------------------ */
+  BNP.clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
+  BNP.lerp = function (a, b, t) { return a + (b - a) * t; };
+  BNP.rand = function (a, b) { return a + Math.random() * (b - a); };
+  BNP.randInt = function (a, b) { return Math.floor(a + Math.random() * (b - a + 1)); };
+  BNP.pick = function (arr) { return arr[Math.floor(Math.random() * arr.length)]; };
+  BNP.shuffle = function (arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = a[i]; a[i] = a[j]; a[j] = t;
+    }
+    return a;
+  };
+  BNP.easeOutCubic = function (t) { return 1 - Math.pow(1 - t, 3); };
+  BNP.easeInOutSine = function (t) { return -(Math.cos(Math.PI * t) - 1) / 2; };
+
+  /* ------------------------------------------------------------------ *
+   * Seeded RNG — deterministic daily challenge
+   * ------------------------------------------------------------------ */
+  BNP.mulberry32 = function (seed) {
+    var a = seed >>> 0;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  };
+
+  BNP.hashString = function (str) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  };
+
+  /* UTC date helpers — the daily challenge resets at 00:00 UTC */
+  BNP.utcDateKey = function (d) {
+    d = d || new Date();
+    var y = d.getUTCFullYear();
+    var m = String(d.getUTCMonth() + 1).padStart(2, '0');
+    var day = String(d.getUTCDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  };
+
+  BNP.utcSeed = function (dateKey) {
+    return BNP.hashString('buffnook-pop:' + (dateKey || BNP.utcDateKey()));
+  };
+
+  BNP.utcMillisToLocal = function (ms) {
+    var d = new Date(ms);
+    return d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0') + ':' +
+      String(d.getSeconds()).padStart(2, '0');
+  };
+
+  /* Human friendly "resets in HH:MM:SS" for the daily challenge */
+  BNP.timeUntilNextUtc = function (now) {
+    now = now || new Date();
+    var next = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1, 0, 0, 0);
+    var diff = Math.max(0, next - now.getTime());
+    var h = Math.floor(diff / 3600000);
+    var m = Math.floor((diff % 3600000) / 60000);
+    var s = Math.floor((diff % 60000) / 1000);
+    return String(h).padStart(2, '0') + ':' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Settings
+   * ------------------------------------------------------------------ */
+  BNP.settings = save.settings;
+
+  BNP.setSetting = function (key, value) {
+    save.settings[key] = value;
+    BNP.saveNow();
+    document.dispatchEvent(new CustomEvent('bnp:setting', { detail: { key: key, value: value } }));
+  };
+
+  BNP.reducedMotion = function () {
+    return !!save.settings.reducedMotion;
+  };
+
+  /* "柔和画面"：把所有庆祝动效降级成静态呈现 */
+  BNP.softVisuals = function () {
+    return !!save.settings.softVisuals;
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Haptics — only expose when the device actually supports it
+   * ------------------------------------------------------------------ */
+  BNP.canVibrate = function () {
+    try {
+      return typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
+    } catch (e) { return false; }
+  };
+
+  BNP.vibrate = function (pattern) {
+    if (!save.settings.vibrate || !BNP.canVibrate()) return;
+    try { navigator.vibrate(pattern); } catch (e) { /* ignore */ }
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Analytics event bus
+   * Fires a CustomEvent on window and forwards to dataLayer when present.
+   * Wire your own collector by assigning window.BNP_ANALYTICS.
+   * ------------------------------------------------------------------ */
+  BNP.track = function (event, props) {
+    var payload = { event: event, props: props || {} };
+    try {
+      if (Array.isArray(global.dataLayer)) global.dataLayer.push(payload);
+    } catch (e) { /* ignore */ }
+    try {
+      // Dispatched on `document` and bubbles up to `window`, so the host can
+      // listen on either target (README documents document.addEventListener).
+      var doc = global.document || global;
+      doc.dispatchEvent(new CustomEvent('bnp:analytics', { detail: payload, bubbles: true }));
+    } catch (e) { /* ignore */ }
+    try {
+      if (typeof global.BNP_ANALYTICS === 'function') global.BNP_ANALYTICS(payload);
+    } catch (e) { /* ignore */ }
+    if (global.BNP_DEBUG) console.log('[bnp]', event, payload.props);
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Achievements catalogue
+   * ------------------------------------------------------------------ */
+  BNP.ACHIEVEMENTS = [
+    { id: 'first_perfect', title: 'First Pop', desc: 'Land your very first Perfect pop.' },
+    { id: 'combo_10', title: 'Combo Machine', desc: 'Reach a 10 pop combo.' },
+    { id: 'face_clear', title: 'Spotless', desc: 'Clear an entire face.' },
+    { id: 'blackhead_master', title: 'Blackhead Master', desc: 'Land 5 Perfect blackheads in one round.' },
+    { id: 'cyst_handler', title: 'Cyst Handler', desc: 'Finish 3 cysts in one round.' },
+    { id: 'streak_3', title: 'Three Day Streak', desc: 'Come back three days in a row.' }
+  ];
+
+  BNP.unlockAchievement = function (id) {
+    if (save.achievements[id]) return false;
+    var def = null;
+    for (var i = 0; i < BNP.ACHIEVEMENTS.length; i++) {
+      if (BNP.ACHIEVEMENTS[i].id === id) { def = BNP.ACHIEVEMENTS[i]; break; }
+    }
+    if (!def) return false;
+    save.achievements[id] = Date.now();
+    BNP.saveNow();
+    BNP.track('achievement_unlocked', { id: id, title: def.title });
+    document.dispatchEvent(new CustomEvent('bnp:achievement', { detail: def }));
+    return true;
+  };
+
+  /* Daily streak bookkeeping (3 consecutive UTC days = streak) */
+  BNP.noteVisit = function () {
+    var key = BNP.utcDateKey();
+    var days = save.stats.days || (save.stats.days = {});
+    days[key] = { last: Date.now() };
+    // prune to last 30 days
+    var keys = Object.keys(days).sort();
+    while (keys.length > 30) { delete days[keys.shift()]; }
+    BNP.saveNow();
+    return BNP.streakDays();
+  };
+
+  BNP.streakDays = function () {
+    var days = save.stats.days || {};
+    var n = 0;
+    var d = new Date();
+    for (var i = 0; i < 400; i++) {
+      var key = BNP.utcDateKey(d);
+      if (days[key]) { n++; } else { break; }
+      d = new Date(d.getTime() - 86400000);
+    }
+    return n;
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Misc
+   * ------------------------------------------------------------------ */
+  BNP.formatScore = function (n) {
+    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  };
+
+  BNP.supportsShare = function () {
+    return typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  };
+
+  BNP.copyText = function (text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        resolve();
+      } catch (e) { reject(e); }
+    });
+  };
+
+})(window);

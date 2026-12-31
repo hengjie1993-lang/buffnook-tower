@@ -1,0 +1,26 @@
+{
+  "id": "p_3i68576g3h6c4b",
+  "site_id": "s_062c213t13486i",
+  "kind": "page",
+  "path": "/about",
+  "title": "About · BuffNook Tower",
+  "description": "BuffNook Tower is an independent browser physics stacking game built by a small team. No accounts, no downloads, no paywalls.",
+  "template": "page.html",
+  "content": {
+    "body_html": "<header class=\"page-h1\"><h1 data-i18n=\"about.h1\">About BuffNook Tower</h1></header>\n  \n    <section class=\"sec sec-head\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\" data-i18n=\"about.eyebrow1\">About</span><h2 data-i18n=\"about.title1\">An independent game about knowing when to stop.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\" data-i18n=\"about.body1\">BuffNook Tower is a free browser game made by a small independent team. We wanted to build something that felt like the physics stacking games we loved as kids — without accounts, downloads, or the friction that clutters the modern web.</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\" data-i18n=\"about.eyebrow2\">What we care about</span><h2 data-i18n=\"about.title2\">Three principles that shape everything we build.</h2></div>\n      <div class=\"sec-body\"><div class=\"card-grid\">\n        <div class=\"card\">\n          <div class=\"card-num\">01</div>\n          <h3 data-i18n=\"about.card1.title\">No accounts, ever</h3>\n          <p data-i18n=\"about.card1.body\">Your progress saves in your own browser's <code>localStorage</code>. We never ask for an email, a password, or any personal information, and there is no server storing your game data.</p>\n        </div>\n        <div class=\"card\">\n          <div class=\"card-num\">02</div>\n          <h3 data-i18n=\"about.card2.title\">Free, with no paywall</h3>\n          <p data-i18n=\"about.card2.body\">The whole game is free to play. No purchases, no premium tier, no ads that block your view — just open the page and start stacking.</p>\n        </div>\n        <div class=\"card\">\n          <div class=\"card-num\">03</div>\n          <h3 data-i18n=\"about.card3.title\">Desktop and mobile, first class</h3>\n          <p data-i18n=\"about.card3.body\">Every game we ship must work well on a laptop, a phone held one-handed, and a tablet in landscape. No \"mobile coming soon\".</p>\n        </div>\n      </div>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\" data-i18n=\"about.eyebrow3\">Tech</span><h2 data-i18n=\"about.title3\">Vanilla everything.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\" data-i18n=\"about.body3\">BuffNook Tower runs on a Planck.js physics engine inside a single self-contained HTML file. The site itself is plain HTML, CSS, and JavaScript — no frameworks, no build step beyond inlining. We deploy to Cloudflare Pages because it's fast and free for static sites. Source code for the game engine is available on request for educational use.</p>\n      </div>\n    </section>\n  ",
+    "langs": {
+      "en": "/about",
+      "zh": "/zh/about",
+      "xdefault": "/about"
+    }
+  },
+  "body": "",
+  "game_id": "",
+  "status": "ready",
+  "published_at": 1795057881827,
+  "created_at": 1795056641249,
+  "updated_at": 1795188313516,
+  "noindex": false,
+  "tool": "",
+  "content_updated_at": 0
+}

@@ -1,0 +1,48 @@
+{
+  "id": "p_3815124d3v0n0n",
+  "site_id": "s_062c213t13486i",
+  "kind": "page",
+  "path": "/zh/how-to-play",
+  "title": "BuffNook 高塔怎么玩 — 操作、增益与计分规则",
+  "description": "BuffNook 高塔完整玩法指南：键盘、鼠标与触屏操作，五种物理增益的作用，以及封顶锁定和计分规则。免费浏览器堆塔游戏，无需注册。",
+  "template": "",
+  "content": {
+    "body_html": "<header class=\"page-h1\"><h1>BuffNook 高塔怎么玩</h1></header>\n\n    <section class=\"sec sec-head\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">三步就上手</span><h2>旋转、落块、决定何时封顶——每一局都是这三个动作。</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">BuffNook 高塔会把十二块积木放到一块倾斜的跷跷板上。落块前先旋转，落块后决定是否继续堆高、还是把当前高度锁进成绩。本页把操作、五种增益和计分规则一次讲清。还没玩过？先去<a href=\"/zh\">免费玩 BuffNook 高塔</a>，再回来看细节。</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">第一步 — 操作</span><h2>不管用什么设备，动作都是一样的三个。</h2></div>\n      <div class=\"sec-body\"><div class=\"howto-grid\">\n        <div class=\"howto\">\n          <h3>键盘 · Q E 空格 L</h3>\n          <p><strong>Q / E</strong> 让下落的积木左右各转 15°。<strong>空格</strong> 落块。<strong>L</strong> 在堆满 3 块后封顶——保持塔身不动 1.5 秒，锁定后 100% 高度计入成绩。</p>\n        </div>\n        <div class=\"howto\">\n          <h3>鼠标 · 点击与拖拽</h3>\n          <p>点左右旋转按钮、按落块键帽，或直接在画布上拖拽瞄准。单手用触控板就能玩完整局。</p>\n        </div>\n        <div class=\"howto\">\n          <h3>触屏 · 单手可玩</h3>\n          <p>点旋转、点落块、点封顶。手机上画布会自动适配屏幕，按钮始终在下方，不会被拇指挡住。</p>\n        </div>\n      </div>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">第二步 — 增益</span><h2>五种增益，各有一种明确应对。</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">第 1 块是普通积木，之后每隔一块带一个增益，一局共 6 个。落块前先看预览卡。</p>\n      <div class=\"buff-strip\">\n        <article class=\"buff-mini good\"><span class=\"glyph\">GLUE</span><h3>强力胶</h3><p>落地即与下方积木焊死。适合给尴尬的悬挑打底。</p><span class=\"tag\">增益</span></article>\n        <article class=\"buff-mini good\"><span class=\"glyph\">LEAD</span><h3>沉重铅块</h3><p>密度是普通积木的三倍。砸在高的一侧，把跷跷板压回水平。</p><span class=\"tag\">增益</span></article>\n        <article class=\"buff-mini good\"><span class=\"glyph\">FLOAT</span><h3>氦气浮块</h3><p>重量只有普通积木的 20%，还会持续上浮。别把它压在下面。</p><span class=\"tag\">增益</span></article>\n        <article class=\"buff-mini risk\"><span class=\"glyph\">ICE</span><h3>冰封积木</h3><p>几乎没有摩擦力，会滑动并拖垮整座塔。最后再放，或者干脆别放。</p><span class=\"tag\">风险</span></article>\n        <article class=\"buff-mini risk\"><span class=\"glyph\">EXPAND</span><h3>膨胀积木</h3><p>落地约 0.8 秒后膨胀 35%。给它留空间，否则会把塔推倒。</p><span class=\"tag\">风险</span></article>\n      </div>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">第三步 — 计分</span><h2>封顶保留 100%，等太久只剩 40%。</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">堆到 3 块以上后按 <strong>L</strong>，再保持塔身静止 1.5 秒。封顶成功保留全部高度（按厘米计）；锁定确认期间坍塌保留 <strong>50%</strong>；未封顶就坍塌只保留 <strong>40%</strong>。300 cm 封顶得 300 cm，300 cm 坍塌得 120 cm。每天第一局完整落块（UTC 重置）记为官方成绩，之后再玩都是练习分，不会覆盖官方成绩。进度存在浏览器的 <code>localStorage</code> 里。</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\">新手三习惯</span><h2>这几件事最影响成绩。</h2></div>\n      <div class=\"sec-body\"><div class=\"card-grid\">\n        <div class=\"card\"><div class=\"card-num\">01</div><h3>等晃动停了再瞄准</h3><p>每块落地后跷跷板会晃约半秒。等塔稳下来再动手，别在摇晃时落块。</p></div>\n        <div class=\"card\"><div class=\"card-num\">02</div><h3>按倾斜方向选增益</h3><p>铅块放轻的一侧，浮块放重的一侧，胶块打地基，冰块最后放，膨胀块周围留空。</p></div>\n        <div class=\"card\"><div class=\"card-num\">03</div><h3>到自己的极限就封顶</h3><p>大多数人在 280–340 cm 左右塌塔。到 280 且没有明显问题就封顶——稳拿 280，好过赌 340 却掉到 136。</p></div>\n      </div>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <span class=\"eyebrow\">常见问题</span>\n      <h2>先把这几个问题说清楚。</h2>\n      <div class=\"faq\">\n        <details><summary>BuffNook 高塔的按键是什么？</summary><p>Q 和 E 让下落积木左右各转 15°，空格落块，L 在堆满 3 块后封顶。鼠标可以点旋转按钮或在画布上拖拽，触屏直接点屏幕上的按钮。</p></details>\n        <details><summary>为什么 3 块以前不能封顶？</summary><p>封顶在 3 块后解锁，避免靠一块运气落块就锁定成绩。之后随时可以按 L，再保持塔身静止 1.5 秒。</p></details>\n        <details><summary>锁定那 1.5 秒里塔塌了会怎样？</summary><p>在确认期间坍塌保留 50% 高度；成功封顶保留 100%；还没封顶就坍塌只保留 40%。</p></details>\n        <details><summary>五种增益分别有什么用？</summary><p>胶块焊死下方积木，铅块加重三倍，浮块持续上浮，冰块几乎无摩擦，膨胀块落地后变大 35%。落块前的预览卡会显示下一个增益。</p></details>\n        <details><summary>每天第一局有什么特别？</summary><p>每天第一局完整完成的落块（UTC 重置）记为官方成绩，永不覆盖。之后再玩都是练习分，单独保存供你自己对比。</p></details>\n      </div>\n    </section>\n<section class=\"sec\"><p class=\"prose\">游戏打不开？<a href=\"/zh/buffnook-tower-wont-load\">看这 5 个修复办法</a>。</p></section>\n\n<section class=\"sec\"><p class=\"prose\">想找类似的游戏？<a href=\"/zh/games-like-buffnook-tower\">和 BuffNook 高塔类似的游戏</a>。</p></section>\n",
+    "faq": [
+      {
+        "q": "BuffNook 高塔的按键是什么？",
+        "a": "Q 和 E 让下落积木左右各转 15°，空格落块，L 在堆满 3 块后封顶。鼠标可以点旋转按钮或在画布上拖拽，触屏直接点屏幕上的按钮。"
+      },
+      {
+        "q": "为什么 3 块以前不能封顶？",
+        "a": "封顶在 3 块后解锁，避免靠一块运气落块就锁定成绩。之后随时可以按 L，再保持塔身静止 1.5 秒。"
+      },
+      {
+        "q": "锁定那 1.5 秒里塔塌了会怎样？",
+        "a": "在确认期间坍塌保留 50% 高度；成功封顶保留 100%；还没封顶就坍塌只保留 40%。"
+      },
+      {
+        "q": "五种增益分别有什么用？",
+        "a": "胶块焊死下方积木，铅块加重三倍，浮块持续上浮，冰块几乎无摩擦，膨胀块落地后变大 35%。落块前的预览卡会显示下一个增益。"
+      },
+      {
+        "q": "每天第一局有什么特别？",
+        "a": "每天第一局完整完成的落块（UTC 重置）记为官方成绩，永不覆盖。之后再玩都是练习分，单独保存供你自己对比。"
+      }
+    ],
+    "langs": {
+      "en": "/games/buffnook-tower",
+      "zh": "/zh/how-to-play",
+      "xdefault": "/games/buffnook-tower"
+    }
+  },
+  "body": "",
+  "game_id": "",
+  "status": "ready",
+  "published_at": 1795078645012,
+  "created_at": 1795077168968,
+  "updated_at": 1796868317417,
+  "noindex": false,
+  "tool": "",
+  "content_updated_at": 1796868317417
+}

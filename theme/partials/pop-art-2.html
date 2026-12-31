@@ -1,0 +1,367 @@
+    }
+
+    if (closed) {
+      ctx.beginPath();
+      ctx.moveTo(F.cx - eyeX - 22, eyeY + 4);
+      ctx.quadraticCurveTo(F.cx - eyeX, eyeY - 10, F.cx - eyeX + 22, eyeY + 4);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(F.cx + eyeX - 22, eyeY + 4);
+      ctx.quadraticCurveTo(F.cx + eyeX, eyeY - 10, F.cx + eyeX + 22, eyeY + 4);
+      ctx.stroke();
+    }
+
+    // mouth
+    var my = F.cy + F.ry * 0.42;
+    var lip = art.LIP[def.lip % art.LIP.length];
+    ctx.strokeStyle = lip;
+    ctx.fillStyle = lip;
+    ctx.lineWidth = 10;
+
+    if (def.expr === 'surprised') {
+      ellipse(ctx, F.cx, my, 26, 34, 0);
+      ctx.fill();
+      ctx.fillStyle = '#8c3f4a';
+      ellipse(ctx, F.cx, my + 12, 14, 12, 0);
+      ctx.fill();
+    } else if (def.expr === 'grin') {
+      ctx.beginPath();
+      ctx.moveTo(F.cx - 62, my - 8);
+      ctx.quadraticCurveTo(F.cx, my + 52, F.cx + 62, my - 8);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.moveTo(F.cx - 50, my - 2);
+      ctx.quadraticCurveTo(F.cx, my + 20, F.cx + 50, my - 2);
+      ctx.quadraticCurveTo(F.cx, my + 8, F.cx - 50, my - 2);
+      ctx.fill();
+    } else if (def.expr === 'cheeky') {
+      ctx.beginPath();
+      ctx.moveTo(F.cx - 44, my);
+      ctx.quadraticCurveTo(F.cx + 8, my + 26, F.cx + 50, my - 14);
+      ctx.stroke();
+    } else if (def.expr === 'sleepy') {
+      ctx.beginPath();
+      ctx.moveTo(F.cx - 24, my + 4);
+      ctx.quadraticCurveTo(F.cx, my + 20, F.cx + 24, my + 4);
+      ctx.stroke();
+    } else if (def.expr === 'wink') {
+      ctx.beginPath();
+      ctx.moveTo(F.cx - 38, my);
+      ctx.quadraticCurveTo(F.cx, my + 30, F.cx + 38, my);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(F.cx - 36, my);
+      ctx.quadraticCurveTo(F.cx, my + 26, F.cx + 36, my);
+      ctx.stroke();
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Pimples
+   * ------------------------------------------------------------------ */
+  /**
+   * @param {object} p pimple state {x,y,r,type,pressure,phase,seed}
+   * @param {number} t timestamp
+   * @param {boolean} soft soft visuals
+   * @param {object} skin current skin palette of the face
+   */
+  art.drawPimple = function (ctx, p, t, soft, skin) {
+    var pal = skin || art.SKIN[0];
+    var press = p.pressure || 0;
+    var r = p.r * (1 + press * 0.55);
+    var zone = p.zone || 'idle';
+
+    ctx.save();
+
+    // raised bump on the skin
+    var g = ctx.createRadialGradient(p.x - r * 0.3, p.y - r * 0.35, r * 0.15, p.x, p.y, r);
+    var hot = soft ? '#e7b7a8' : '#f0706e';
+    var mid = soft ? '#f0cbbd' : '#f08e7d';
+    g.addColorStop(0, soft ? '#f7ddd2' : '#f7b0a2');
+    g.addColorStop(0.55, mid);
+    g.addColorStop(1, hot);
+    ctx.fillStyle = g;
+    ellipse(ctx, p.x, p.y, r, r * 0.92, 0);
+    ctx.fill();
+
+    // outline
+    ctx.strokeStyle = soft ? 'rgba(160,120,105,0.35)' : 'rgba(190,80,80,0.35)';
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    // highlight
+    ctx.globalAlpha = 0.65;
+    ctx.fillStyle = 'rgba(255,255,255,0.75)';
+    ellipse(ctx, p.x - r * 0.32, p.y - r * 0.36, r * 0.22, r * 0.16, -0.5);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // the pore itself
+    if (p.type === 'whitehead') {
+      ctx.fillStyle = soft ? '#f7efe4' : '#fff8ee';
+      ellipse(ctx, p.x, p.y + r * 0.06, r * 0.34 * (1 + press * 0.4), r * 0.3 * (1 + press * 0.4), 0);
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(190,150,130,0.5)';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    } else if (p.type === 'blackhead') {
+      ctx.fillStyle = soft ? '#6b5b52' : '#3a2c26';
+      ellipse(ctx, p.x, p.y + r * 0.04, r * 0.3 * (1 + press * 0.3), r * 0.26 * (1 + press * 0.3), 0);
+      ctx.fill();
+    } else { // cyst
+      ctx.fillStyle = soft ? 'rgba(150,170,185,0.55)' : 'rgba(120,150,180,0.55)';
+      ellipse(ctx, p.x, p.y + r * 0.04, r * 0.22, r * 0.2, 0);
+      ctx.fill();
+    }
+
+    // pressure glow / zone ring
+    if (press > 0.02) {
+      var ring;
+      if (zone === 'perfect') ring = soft ? 'rgba(255,214,120,0.95)' : 'rgba(120,220,140,0.95)';
+      else if (zone === 'over') ring = soft ? 'rgba(220,160,120,0.95)' : 'rgba(245,110,90,0.95)';
+      else ring = 'rgba(255,255,255,0.7)';
+      ctx.strokeStyle = ring;
+      ctx.lineWidth = zone === 'idle' ? 3 : 5;
+      var pulse = zone === 'perfect' ? 1 + Math.sin(t * 0.02) * 0.06 : 1;
+      ctx.globalAlpha = zone === 'idle' ? 0.5 : 0.95;
+      ellipse(ctx, p.x, p.y, r * 1.5 * pulse, r * 1.38 * pulse, 0);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // glow when in the perfect window
+    if (zone === 'perfect') {
+      var gg = ctx.createRadialGradient(p.x, p.y, r * 0.5, p.x, p.y, r * 2.1);
+      gg.addColorStop(0, 'rgba(255,225,150,0.45)');
+      gg.addColorStop(1, 'rgba(255,225,150,0)');
+      ctx.fillStyle = gg;
+      ellipse(ctx, p.x, p.y, r * 2.1, r * 2.1, 0);
+      ctx.fill();
+    }
+
+    // extraction arrow for blackheads
+    if (p.type === 'blackhead' && p.extraction > 0.02) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.dragAngle || 0);
+      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 4;
+      ctx.lineCap = 'round';
+      var len = r * 0.8 + p.extraction * 26;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(len, 0);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(len, 0);
+      ctx.lineTo(len - 10, -7);
+      ctx.lineTo(len - 10, 7);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // cyst layer indicator
+    if (p.type === 'cyst' && p.layers != null && p.layers > 1) {
+      ctx.fillStyle = 'rgba(255,255,255,0.85)';
+      ctx.font = '600 16px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(String(p.layers), p.x, p.y - r * 1.7);
+    }
+
+    ctx.restore();
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Aftercare artefacts
+   * ------------------------------------------------------------------ */
+  art.drawResidue = function (ctx, m, t) {
+    ctx.save();
+    ctx.globalAlpha = m.alpha;
+    ctx.fillStyle = 'rgba(90,60,50,0.75)';
+    ellipse(ctx, m.x, m.y, m.r, m.r * 0.8, 0);
+    ctx.fill();
+    ctx.globalAlpha = m.alpha * 0.5;
+    ctx.fillStyle = '#3a2c26';
+    ellipse(ctx, m.x, m.y, m.r * 0.35, m.r * 0.28, 0);
+    ctx.fill();
+    ctx.restore();
+  };
+
+  art.drawPatch = function (ctx, x, y, r, t, applied) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-0.12);
+    if (applied) ctx.globalAlpha = 0.85;
+    ctx.fillStyle = applied ? '#f7e7d2' : '#ffe9c9';
+    roundRect(ctx, -r, -r * 0.45, r * 2, r * 0.9, r * 0.4);
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(160,120,90,0.55)';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+    // pad texture
+    ctx.fillStyle = 'rgba(200,165,130,0.55)';
+    for (var i = -2; i <= 2; i++) {
+      ellipse(ctx, i * r * 0.36, 0, r * 0.07, r * 0.07, 0);
+      ctx.fill();
+    }
+    if (!applied) {
+      var pulse = 1 + Math.sin(t * 0.006) * 0.05;
+      ctx.strokeStyle = 'rgba(255,220,150,0.9)';
+      ctx.lineWidth = 4;
+      ellipse(ctx, 0, 0, r * 1.5 * pulse, r * 0.95 * pulse, 0);
+      ctx.stroke();
+    }
+    ctx.restore();
+  };
+
+  art.drawBrush = function (ctx, x, y, r, t) {
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.lineWidth = 4;
+    ellipse(ctx, x, y, r, r, 0);
+    ctx.stroke();
+    ctx.globalAlpha = 0.25;
+    ctx.fillStyle = '#ffffff';
+    ellipse(ctx, x, y, r, r, 0);
+    ctx.fill();
+    ctx.restore();
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Particles & floating text
+   * ------------------------------------------------------------------ */
+  function ParticleSystem() {
+    this.items = [];
+  }
+  ParticleSystem.prototype.spawnBurst = function (x, y, color, count, speed, spread) {
+    for (var i = 0; i < count; i++) {
+      var a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * (spread || 0.6);
+      var s = speed * (0.45 + Math.random() * 0.75);
+      this.items.push({
+        x: x, y: y,
+        vx: Math.cos(a) * s,
+        vy: Math.sin(a) * s - 40,
+        r: 3 + Math.random() * 7,
+        life: 1, decay: 0.012 + Math.random() * 0.016,
+        color: color || '#ffffff',
+        g: 520
+      });
+    }
+  };
+  ParticleSystem.prototype.spawnRing = function (x, y, color) {
+    this.items.push({ ring: true, x: x, y: y, r: 6, rMax: 70, life: 1, decay: 0.035, color: color || 'rgba(255,255,255,0.9)' });
+  };
+  ParticleSystem.prototype.spawnSpark = function (x, y) {
+    for (var i = 0; i < 8; i++) {
+      var a = Math.random() * Math.PI * 2;
+      this.items.push({
+        x: x, y: y,
+        vx: Math.cos(a) * (60 + Math.random() * 120),
+        vy: Math.sin(a) * (60 + Math.random() * 120),
+        r: 2 + Math.random() * 3,
+        life: 1, decay: 0.02 + Math.random() * 0.02,
+        color: '#fff4c8', g: 180
+      });
+    }
+  };
+  ParticleSystem.prototype.update = function () {
+    for (var i = this.items.length - 1; i >= 0; i--) {
+      var p = this.items[i];
+      p.life -= p.decay;
+      if (p.life <= 0) { this.items.splice(i, 1); continue; }
+      if (p.ring) { p.r += (p.rMax - p.r) * 0.22; continue; }
+      p.x += p.vx * 0.016;
+      p.y += p.vy * 0.016;
+      p.vy += p.g * 0.016;
+      p.vx *= 0.99;
+    }
+  };
+  ParticleSystem.prototype.draw = function (ctx) {
+    for (var i = 0; i < this.items.length; i++) {
+      var p = this.items[i];
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, p.life));
+      if (p.ring) {
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 4 * p.life;
+        ellipse(ctx, p.x, p.y, p.r, p.r, 0);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = p.color;
+        ellipse(ctx, p.x, p.y, p.r, p.r, 0);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  };
+  ParticleSystem.prototype.clear = function () { this.items.length = 0; };
+  art.ParticleSystem = ParticleSystem;
+
+  function FloatingText() { this.items = []; }
+  FloatingText.prototype.add = function (x, y, text, color, size) {
+    this.items.push({ x: x, y: y, text: text, color: color || '#fff', size: size || 30, life: 1, decay: 0.018 });
+  };
+  FloatingText.prototype.update = function () {
+    for (var i = this.items.length - 1; i >= 0; i--) {
+      var f = this.items[i];
+      f.life -= f.decay;
+      f.y -= 1.1;
+      if (f.life <= 0) this.items.splice(i, 1);
+    }
+  };
+  FloatingText.prototype.draw = function (ctx) {
+    for (var i = 0; i < this.items.length; i++) {
+      var f = this.items[i];
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, f.life * 1.4));
+      ctx.font = '800 ' + f.size + 'px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = 'rgba(40,25,20,0.55)';
+      ctx.strokeText(f.text, f.x, f.y);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.restore();
+    }
+  };
+  FloatingText.prototype.clear = function () { this.items.length = 0; };
+  art.FloatingText = FloatingText;
+
+  /* ------------------------------------------------------------------ *
+   * Comic "ouch" bubble
+   * ------------------------------------------------------------------ */
+  art.drawOuch = function (ctx, x, y, t) {
+    ctx.save();
+    ctx.translate(x, y - 40 - (t % 600) * 0.03);
+    ctx.rotate(Math.sin(t * 0.01) * 0.08);
+    ctx.fillStyle = '#fff8d8';
+    ctx.strokeStyle = '#e0a23c';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 52, 34, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#e0703c';
+    ctx.font = '800 24px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(BNP.i18n ? BNP.i18n.t('game.ouch') : 'Ouch!', 0, 2);
+    ctx.restore();
+  };
+
+  art.softSkinPalette = function (faceIndex) {
+    return art.SKIN_SOFT[art.FACES[faceIndex % art.FACES.length].skin];
+  };
+  art.faceSkinPalette = function (faceIndex, soft) {
+    var def = art.FACES[faceIndex % art.FACES.length];
+    return (soft ? art.SKIN_SOFT : art.SKIN)[def.skin];
+  };
+
+  BNP.art = art;
+})(window);

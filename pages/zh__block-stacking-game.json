@@ -1,0 +1,56 @@
+{
+  "id": "p_3m6z4x5u4n3q5g",
+  "site_id": "s_062c213t13486i",
+  "kind": "page",
+  "path": "/zh/block-stacking-game",
+  "title": "叠方块游戏 — 免费在线玩，不用下载 | BuffNook",
+  "description": "在浏览器里免费玩叠方块游戏：把 12 块方块叠在会晃的跷跷板上，用好五种方块增益，把分数存进账户。不用下载、不用注册，每天还有共同挑战。",
+  "template": "home.html",
+  "content": {
+    "h1": "叠方块游戏",
+    "hero_sub": "把 12 块方块叠在一块晃个不停的跷跷板上——一个打开就能玩的叠方块游戏。",
+    "cover_alt": "BuffNook Tower 游戏画面——跷跷板上叠起来的彩色方块",
+    "cover_meta": "12 块方块 · 5 种物理增益 · 每日挑战 00:00 UTC",
+    "ui_play": "开始玩",
+    "ui_loading": "正在加载",
+    "ui_like": "喜欢",
+    "ui_share": "分享",
+    "langs": {
+      "en": "/block-stacking-game",
+      "zh": "/zh/block-stacking-game",
+      "xdefault": "/block-stacking-game"
+    },
+    "body_html": "<section class=\"sec sec-head\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">叠方块游戏</span><h2>地面一直在动的叠方块游戏。</h2></div>\n      <div class=\"sec-body\"><div class=\"prose\">\n    <p>叠方块游戏要做的事很简单：把一块方块摞到另一块上，别让塔倒。大部分这类游戏给你一块平地、一双稳手，BuffNook Tower 两样都不给——方块落下的地方是一块会随重量晃动的跷跷板，你脚下的“地面”一直在动。上面的游戏就是本体，在浏览器里直接玩，不用下载、不用注册。</p>\n    <p>一局十二块方块，每一块落下前都可以旋转。真正的技巧不在于瞄准跷跷板现在的位置，而是它半秒后、方块落地那一刻会在哪里。把重方块放在翘起的那一侧，能把跷跷板压回接近水平；放在已经沉下去的一侧，整座塔就翻了。</p>\n  </div>\n      </div>\n    </section>\n\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">五类方块</span><h2>五种方块，五种麻烦。</h2></div>\n      <div class=\"sec-body\"><div class=\"prose\">\n    <p>第一块是普通方块。之后每隔一块会带一种增益，落块前预览卡会告诉你是哪一种，所以你可以提前两三步安排顺序：把重方块留给需要压回水平的时候，把轻方块留给必须减轻负重的时候。</p>\n    <p>五种增益分别是：重铅方块密度是普通方块的三倍，用来压高的一侧；氢气方块轻到几乎不增加负重，但一旦侧倾就帮不上忙；粘性方块会粘住下一块，降低滑落风险；弹性方块落地会弹一下，得把落点往下算；冰面方块会让下一块打滑，必须落得绝对水平。每一种都有代价，没有一种永远正确——这也是这个叠方块游戏值得反复玩的原因。</p>\n  </div>\n      </div>\n    </section>\n\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">玩法</span><h2>怎么玩：鼠标、触屏、键盘都能操作。</h2></div>\n      <div class=\"sec-body\"><div class=\"prose\">\n    <p>鼠标和触屏：按住方块左右拖动定位，点击或松手落块；右键或旋转按钮转 90 度。键盘：左右方向键移动，上方向键旋转，空格落块。手机上游戏区域会锁住滚动，按住拖动不会把页面带着跑，主按钮就放在画布下方，单手也够得着。</p>\n    <p>每一局结束后点“存分”，这次的分数才会计入记录；没存分就开新局，这一局的成绩不算。每日挑战用的是同一块跷跷板，全世界当天玩到的是同一个布局，以 UTC 零点为界刷新，你当天第一次完整结束的一局就是官方成绩，之后的都算练习。</p>\n  </div>\n      </div>\n    </section>\n\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">相关页面</span><h2>想从别的角度看这个游戏。</h2></div>\n      <div class=\"sec-body\"><div class=\"prose\">\n    <p>如果你更关心“怎么让跷跷板保持平衡”，看 <a href=\"/zh/balance-game\">平衡游戏</a>这一页；想知道每个按键、每种增益和计分规则，看 <a href=\"/zh/how-to-play\">怎么玩 BuffNook Tower</a>；想把分数打高，看 <a href=\"/zh/tips\">叠方块技巧</a>。英文版对应页在 <a href=\"/block-stacking-game\">Block Stacking Game</a>。</p>\n  </div>\n      </div>\n    </section>",
+    "faq": [
+      {
+        "q": "这个叠方块游戏要下载吗？要注册吗？",
+        "a": "都不用。打开这一页就能玩，游戏在浏览器里运行，手机和电脑都可以，没有安装包、没有账号、没有内购。"
+      },
+      {
+        "q": "手机上能玩吗？",
+        "a": "能。操作是按触屏设计的：按住拖动定位、点击落块、按钮旋转。游戏区域会锁住页面滚动，主按钮在画布下方，单手也能玩。"
+      },
+      {
+        "q": "每天什么时候刷新挑战？",
+        "a": "北京时间早上 8 点，也就是 UTC 零点。当天全世界拿到的是同一个跷跷板布局，界面上的倒计时会显示距离下次刷新还有多久。"
+      },
+      {
+        "q": "官方成绩和练习成绩有什么区别？",
+        "a": "当天第一次完整结束并且点了存分的一局是官方成绩，会被锁定；之后玩多少局都是练习，练习的最好成绩单独记，不会盖掉官方成绩。"
+      },
+      {
+        "q": "成绩存在哪里？",
+        "a": "存在你自己的浏览器里，不上传、不需要账号。清掉浏览器数据就会重置。"
+      }
+    ]
+  },
+  "body": "",
+  "game_id": "g_0x2l296l150i1b",
+  "status": "ready",
+  "published_at": 1795178099193,
+  "created_at": 1795177915535,
+  "updated_at": 1795188337187,
+  "noindex": false,
+  "tool": "",
+  "content_updated_at": 0
+}

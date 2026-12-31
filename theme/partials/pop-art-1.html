@@ -1,0 +1,301 @@
+/*!
+ * BuffNook Pop — art.js
+ * All artwork is drawn procedurally on canvas: no image assets to download,
+ * which keeps the first-load payload tiny and the whole game same-origin.
+ */
+(function (global) {
+  'use strict';
+
+  var BNP = global.BNP || (global.BNP = {});
+  var art = {};
+
+  /* Virtual design space — everything is laid out in these units and scaled
+     to the real canvas, so the game looks identical on every screen. */
+  art.VW = 720;
+  art.VH = 960;
+  art.FACE = { cx: 360, cy: 440, rx: 238, ry: 300 };
+
+  /* ------------------------------------------------------------------ *
+   * Palettes
+   * ------------------------------------------------------------------ */
+  art.SKIN = [
+    { base: '#f7d9c2', shade: '#e7bfa2', deep: '#d9a883' },
+    { base: '#efc9a6', shade: '#dcab84', deep: '#c8946d' },
+    { base: '#e3b18b', shade: '#cd9169', deep: '#b87c56' },
+    { base: '#c68a63', shade: '#ab6c48', deep: '#94573a' },
+    { base: '#9a6344', shade: '#7e4c32', deep: '#653a25' },
+    { base: '#73472f', shade: '#5a3524', deep: '#44271a' }
+  ];
+
+  /* Soft-visuals palette: lower saturation, no red warning tones. */
+  art.SKIN_SOFT = [
+    { base: '#f6e4d8', shade: '#e7cfc0', deep: '#d8bca9' },
+    { base: '#f0ddcd', shade: '#e0c6b2', deep: '#d1b39c' },
+    { base: '#e9d3bd', shade: '#d9bca3', deep: '#c9a88d' },
+    { base: '#dcc4ae', shade: '#c9ad94', deep: '#b6967c' },
+    { base: '#cdb7a4', shade: '#b9a089', deep: '#a58870' },
+    { base: '#bda794', shade: '#a89280', deep: '#937c6b' }
+  ];
+
+  art.HAIR = ['#3b2a20', '#5b3a24', '#1f1a18', '#8a5a2b', '#c9a227', '#4a4a52'];
+  art.LIP = ['#d96a72', '#c05a63', '#e08489', '#b8545e'];
+
+  art.BACKGROUNDS = [
+    { id: 'clinic', name: 'Mint Clinic', top: '#dff3ec', bottom: '#b9e2d6', blob: '#a9d9c9' },
+    { id: 'spa', name: 'Rose Spa', top: '#ffe8e6', bottom: '#f6cdca', blob: '#eeb4b2' },
+    { id: 'night', name: 'Night Glow', top: '#2c3350', bottom: '#1a1f36', blob: '#3b4468' }
+  ];
+
+  /* ------------------------------------------------------------------ *
+   * Faces — 6 characters: different skin tones, expressions and hair
+   * ------------------------------------------------------------------ */
+  art.FACES = [
+    { id: 'luna', skin: 0, expr: 'calm', hair: 'bob', hairColor: 0, lip: 0, blush: 0.35 },
+    { id: 'kiwi', skin: 1, expr: 'wink', hair: 'puff', hairColor: 1, lip: 1, blush: 0.4 },
+    { id: 'mochi', skin: 2, expr: 'surprised', hair: 'long', hairColor: 2, lip: 2, blush: 0.3 },
+    { id: 'sunny', skin: 3, expr: 'grin', hair: 'pony', hairColor: 3, lip: 0, blush: 0.45 },
+    { id: 'peach', skin: 4, expr: 'sleepy', hair: 'wavy', hairColor: 4, lip: 3, blush: 0.25 },
+    { id: 'coco', skin: 5, expr: 'cheeky', hair: 'buzz', hairColor: 5, lip: 1, blush: 0.35 }
+  ];
+
+  /* ------------------------------------------------------------------ *
+   * Small helpers
+   * ------------------------------------------------------------------ */
+  function roundRect(ctx, x, y, w, h, r) {
+    var rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function ellipse(ctx, x, y, rx, ry, rot) {
+    ctx.beginPath();
+    ctx.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), rot || 0, 0, Math.PI * 2);
+    ctx.closePath();
+  }
+
+  art.roundRect = roundRect;
+  art.ellipse = ellipse;
+
+  /* ------------------------------------------------------------------ *
+   * Background
+   * ------------------------------------------------------------------ */
+  /* Drawn in screen space so it always fills the canvas, whatever the aspect
+     ratio of the device is. */
+  art.drawBackground = function (ctx, index, t, w, h) {
+    w = w || art.VW; h = h || art.VH;
+    var bg = art.BACKGROUNDS[index % art.BACKGROUNDS.length];
+    var g = ctx.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, bg.top);
+    g.addColorStop(1, bg.bottom);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    // soft floating blobs
+    ctx.save();
+    for (var i = 0; i < 4; i++) {
+      var seed = i * 1.7;
+      var x = w * (0.18 + 0.22 * (i % 3)) + Math.sin(t * 0.00035 + seed) * 34;
+      var y = h * (0.16 + 0.24 * i) + Math.cos(t * 0.00028 + seed) * 26;
+      var r = Math.min(w, h) * (0.14 + i * 0.035);
+      ctx.globalAlpha = 0.32;
+      ctx.fillStyle = bg.blob;
+      ellipse(ctx, x, y, r, r * 0.78, 0);
+      ctx.fill();
+    }
+    ctx.restore();
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Hair (drawn behind the head)
+   * ------------------------------------------------------------------ */
+  function drawHairBack(ctx, F, style, color) {
+    var c = art.HAIR[color % art.HAIR.length];
+    ctx.fillStyle = c;
+    switch (style) {
+      case 'bob':
+        ellipse(ctx, F.cx, F.cy - F.ry * 0.12, F.rx * 1.1, F.ry * 0.92, 0);
+        ctx.fill();
+        break;
+      case 'puff':
+        ellipse(ctx, F.cx, F.cy - F.ry * 0.72, F.rx * 0.95, F.ry * 0.5, 0);
+        ctx.fill();
+        break;
+      case 'long':
+        roundRect(ctx, F.cx - F.rx * 1.16, F.cy - F.ry * 0.8, F.rx * 2.32, F.ry * 1.75, 110);
+        ctx.fill();
+        break;
+      case 'pony':
+        ellipse(ctx, F.cx + F.rx * 0.95, F.cy - F.ry * 0.45, 46, 92, -0.35);
+        ctx.fill();
+        ellipse(ctx, F.cx, F.cy - F.ry * 0.6, F.rx * 1.02, F.ry * 0.62, 0);
+        ctx.fill();
+        break;
+      case 'wavy':
+        ellipse(ctx, F.cx, F.cy - F.ry * 0.18, F.rx * 1.14, F.ry * 0.86, 0);
+        ctx.fill();
+        break;
+      case 'buzz':
+        ellipse(ctx, F.cx, F.cy - F.ry * 0.32, F.rx * 0.99, F.ry * 0.6, 0);
+        ctx.fill();
+        break;
+    }
+  }
+
+  function drawHairFront(ctx, F, style, color) {
+    var c = art.HAIR[color % art.HAIR.length];
+    ctx.fillStyle = c;
+    switch (style) {
+      case 'bob':
+      case 'wavy':
+        ctx.beginPath();
+        ctx.moveTo(F.cx - F.rx * 1.02, F.cy - F.ry * 0.34);
+        ctx.quadraticCurveTo(F.cx - F.rx * 0.6, F.cy - F.ry * 0.92, F.cx, F.cy - F.ry * 0.9);
+        ctx.quadraticCurveTo(F.cx + F.rx * 0.6, F.cy - F.ry * 0.92, F.cx + F.rx * 1.02, F.cy - F.ry * 0.34);
+        ctx.quadraticCurveTo(F.cx + F.rx * 0.66, F.cy - F.ry * 0.62, F.cx, F.cy - F.ry * 0.66);
+        ctx.quadraticCurveTo(F.cx - F.rx * 0.66, F.cy - F.ry * 0.62, F.cx - F.rx * 1.02, F.cy - F.ry * 0.34);
+        ctx.closePath();
+        ctx.fill();
+        break;
+      case 'puff':
+        ctx.beginPath();
+        ctx.moveTo(F.cx - F.rx * 0.98, F.cy - F.ry * 0.42);
+        ctx.quadraticCurveTo(F.cx, F.cy - F.ry * 1.08, F.cx + F.rx * 0.98, F.cy - F.ry * 0.42);
+        ctx.quadraticCurveTo(F.cx + F.rx * 0.55, F.cy - F.ry * 0.66, F.cx, F.cy - F.ry * 0.7);
+        ctx.quadraticCurveTo(F.cx - F.rx * 0.55, F.cy - F.ry * 0.66, F.cx - F.rx * 0.98, F.cy - F.ry * 0.42);
+        ctx.closePath();
+        ctx.fill();
+        break;
+      case 'long':
+        ctx.beginPath();
+        ctx.moveTo(F.cx - F.rx * 1.0, F.cy - F.ry * 0.4);
+        ctx.quadraticCurveTo(F.cx - F.rx * 0.55, F.cy - F.ry * 1.0, F.cx, F.cy - F.ry * 0.95);
+        ctx.quadraticCurveTo(F.cx + F.rx * 0.55, F.cy - F.ry * 1.0, F.cx + F.rx * 1.0, F.cy - F.ry * 0.4);
+        ctx.quadraticCurveTo(F.cx + F.rx * 0.5, F.cy - F.ry * 0.7, F.cx, F.cy - F.ry * 0.72);
+        ctx.quadraticCurveTo(F.cx - F.rx * 0.5, F.cy - F.ry * 0.7, F.cx - F.rx * 1.0, F.cy - F.ry * 0.4);
+        ctx.closePath();
+        ctx.fill();
+        break;
+      case 'pony':
+      case 'buzz':
+        ctx.beginPath();
+        ctx.moveTo(F.cx - F.rx * 0.99, F.cy - F.ry * 0.46);
+        ctx.quadraticCurveTo(F.cx, F.cy - F.ry * 1.02, F.cx + F.rx * 0.99, F.cy - F.ry * 0.46);
+        ctx.quadraticCurveTo(F.cx + F.rx * 0.5, F.cy - F.ry * 0.72, F.cx, F.cy - F.ry * 0.76);
+        ctx.quadraticCurveTo(F.cx - F.rx * 0.5, F.cy - F.ry * 0.72, F.cx - F.rx * 0.99, F.cy - F.ry * 0.46);
+        ctx.closePath();
+        ctx.fill();
+        break;
+    }
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Face
+   * ------------------------------------------------------------------ */
+  art.drawFace = function (ctx, faceIndex, t, opts) {
+    opts = opts || {};
+    var soft = !!opts.soft;
+    var def = art.FACES[faceIndex % art.FACES.length];
+    var F = art.FACE;
+    var pal = (soft ? art.SKIN_SOFT : art.SKIN)[def.skin];
+    var skin = pal.base, shade = pal.shade, deep = pal.deep;
+
+    // ears (drawn behind the head so they blend into the silhouette)
+    ctx.fillStyle = shade;
+    ellipse(ctx, F.cx - F.rx * 0.90, F.cy + F.ry * 0.10, 27, 37, 0); ctx.fill();
+    ellipse(ctx, F.cx + F.rx * 0.90, F.cy + F.ry * 0.10, 27, 37, 0); ctx.fill();
+
+    drawHairBack(ctx, F, def.hair, def.hairColor);
+
+    // neck + shoulders (kept short so it reads as a neck, not a post)
+    ctx.fillStyle = deep;
+    roundRect(ctx, F.cx - 58, F.cy + F.ry * 0.76, 116, 120, 44);
+    ctx.fill();
+    ctx.fillStyle = shade;
+    roundRect(ctx, F.cx - 44, F.cy + F.ry * 0.80, 88, 112, 40);
+    ctx.fill();
+
+    // head
+    ctx.save();
+    ctx.shadowColor = 'rgba(30,20,15,0.16)';
+    ctx.shadowBlur = 26;
+    ctx.shadowOffsetY = 12;
+    ctx.fillStyle = skin;
+    ctx.beginPath();
+    ctx.moveTo(F.cx, F.cy - F.ry);
+    ctx.bezierCurveTo(F.cx + F.rx * 0.98, F.cy - F.ry * 0.88, F.cx + F.rx, F.cy + F.ry * 0.28, F.cx + F.rx * 0.6, F.cy + F.ry * 0.66);
+    ctx.bezierCurveTo(F.cx + F.rx * 0.34, F.cy + F.ry * 0.95, F.cx - F.rx * 0.34, F.cy + F.ry * 0.95, F.cx - F.rx * 0.6, F.cy + F.ry * 0.66);
+    ctx.bezierCurveTo(F.cx - F.rx, F.cy + F.ry * 0.28, F.cx - F.rx * 0.98, F.cy - F.ry * 0.88, F.cx, F.cy - F.ry);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // cheek blush — soft radial fade so it never reads as a flat patch
+    if (def.blush > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'overlay';
+      [-1, 1].forEach(function (side) {
+        var bx = F.cx + side * F.rx * 0.60;
+        var by = F.cy + F.ry * 0.22;
+        var gg = ctx.createRadialGradient(bx, by, 2, bx, by, 52);
+        var pink = soft ? 'rgba(255, 205, 195, 0.55)' : 'rgba(255, 150, 150, 0.62)';
+        gg.addColorStop(0, pink);
+        gg.addColorStop(0.6, soft ? 'rgba(255,220,210,0.22)' : 'rgba(255,170,170,0.26)');
+        gg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = gg;
+        ellipse(ctx, bx, by, 52, 34, 0);
+        ctx.fill();
+      });
+      ctx.restore();
+    }
+
+    // nose
+    ctx.strokeStyle = soft ? deep : 'rgba(150,90,70,0.38)';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(F.cx - 6, F.cy + F.ry * 0.05);
+    ctx.quadraticCurveTo(F.cx - 16, F.cy + F.ry * 0.15, F.cx + 4, F.cy + F.ry * 0.16);
+    ctx.stroke();
+
+    drawExpression(ctx, F, def, pal, soft, t);
+
+    drawHairFront(ctx, F, def.hair, def.hairColor);
+  };
+
+  function drawExpression(ctx, F, def, pal, soft, t) {
+    var eyeY = F.cy - F.ry * 0.16;
+    var eyeX = F.rx * 0.36;
+    var blink = (Math.sin(t * 0.0011) > 0.985) ? 0.12 : 1; // occasional blink
+
+    ctx.fillStyle = '#2c211c';
+    ctx.strokeStyle = '#2c211c';
+    ctx.lineWidth = 9;
+    ctx.lineCap = 'round';
+
+    var closed = false;
+    if (def.expr === 'wink') {
+      // left eye open, right eye closed
+      ellipse(ctx, F.cx - eyeX, eyeY, 20, 26 * blink, 0); ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(F.cx + eyeX - 22, eyeY);
+      ctx.quadraticCurveTo(F.cx + eyeX, eyeY + 16, F.cx + eyeX + 22, eyeY);
+      ctx.stroke();
+    } else if (def.expr === 'sleepy') {
+      closed = true;
+    } else if (def.expr === 'surprised') {
+      ellipse(ctx, F.cx - eyeX, eyeY, 22, 27, 0); ctx.fill();
+      ellipse(ctx, F.cx + eyeX, eyeY, 22, 27, 0); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ellipse(ctx, F.cx - eyeX + 7, eyeY - 8, 7, 7, 0); ctx.fill();
+      ellipse(ctx, F.cx + eyeX + 7, eyeY - 8, 7, 7, 0); ctx.fill();
+    } else {
+      ellipse(ctx, F.cx - eyeX, eyeY, 21, 26 * blink, 0); ctx.fill();
+      ellipse(ctx, F.cx + eyeX, eyeY, 21, 26 * blink, 0); ctx.fill();
+      ctx.fillStyle = '#fff';
+      ellipse(ctx, F.cx - eyeX + 7, eyeY - 8, 7, 8, 0); ctx.fill();
+      ellipse(ctx, F.cx + eyeX + 7, eyeY - 8, 7, 8, 0); ctx.fill();

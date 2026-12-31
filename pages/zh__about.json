@@ -1,0 +1,26 @@
+{
+  "id": "p_6u1w156x1r5x3s",
+  "site_id": "s_062c213t13486i",
+  "kind": "page",
+  "path": "/zh/about",
+  "title": "关于 · BuffNook 高塔",
+  "description": "了解 BuffNook Tower 这款免费物理堆塔游戏背后的团队、设计理念与玩法初衷，在浏览器里即可开玩，无需注册下载。",
+  "template": "page.html",
+  "content": {
+    "body_html": "<header class=\"page-h1\"><h1 data-i18n=\"about.h1\">关于 BuffNook Tower</h1></header>\n  \n    <section class=\"sec sec-head\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\" data-i18n=\"about.eyebrow1\">关于</span><h2 data-i18n=\"about.title1\">一个关于懂得何时收手的独立游戏。</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\" data-i18n=\"about.body1\">BuffNook Tower 是一个免费的浏览器游戏，由一个小独立团队制作。我们想做一款像小时候玩过的物理堆塔游戏那样的作品——没有账号、没有下载，也没有现代网页上那些烦人的摩擦。</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\" data-i18n=\"about.eyebrow2\">我们在意什么</span><h2 data-i18n=\"about.title2\">三条原则，塑造我们做的每一件事。</h2></div>\n      <div class=\"sec-body\"><div class=\"card-grid\">\n        <div class=\"card\">\n          <div class=\"card-num\">01</div>\n          <h3 data-i18n=\"about.card1.title\">永远不要账号</h3>\n          <p data-i18n=\"about.card1.body\">进度只保存在你自己的浏览器 <code>localStorage</code> 里。我们不会要邮箱、密码或任何个人信息，也没有服务器存你的游戏数据。</p>\n        </div>\n        <div class=\"card\">\n          <div class=\"card-num\">02</div>\n          <h3 data-i18n=\"about.card2.title\">完全免费，没有付费墙</h3>\n          <p data-i18n=\"about.card2.body\">整个游戏免费玩。没有内购、没有会员档位、没有挡住画面的广告——打开页面就能开始堆塔。</p>\n        </div>\n        <div class=\"card\">\n          <div class=\"card-num\">03</div>\n          <h3 data-i18n=\"about.card3.title\">桌面和手机，一等公民</h3>\n          <p data-i18n=\"about.card3.body\">我们做的每款游戏都必须在笔记本上、单手拿的手机上、横屏平板上都好玩。不说\"手机版马上来\"。</p>\n        </div>\n      </div>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\" data-i18n=\"about.eyebrow3\">技术</span><h2 data-i18n=\"about.title3\">原生一切。</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\" data-i18n=\"about.body3\">BuffNook Tower 在一个自包含的 HTML 文件里跑 Planck.js 物理引擎。站点本身就是纯 HTML、CSS、JavaScript — 没有框架，没有内联之外的构建步骤。我们部署到 Cloudflare Pages，因为它又快又免费，适合静态站。游戏引擎源码可应教育用途请求提供。</p>\n      </div>\n    </section>\n  ",
+    "langs": {
+      "en": "/about",
+      "zh": "/zh/about",
+      "xdefault": "/about"
+    }
+  },
+  "body": "",
+  "game_id": "",
+  "status": "ready",
+  "published_at": 1795057881827,
+  "created_at": 1795056651314,
+  "updated_at": 1795188333460,
+  "noindex": false,
+  "tool": "",
+  "content_updated_at": 0
+}

@@ -1,0 +1,78 @@
+[
+  {
+    "id": "g_0x2l296l150i1b",
+    "site_id": "s_062c213t13486i",
+    "title": "BuffNook Tower",
+    "iframe_url": "https://buffnook.com/embed/buffnook-tower?v=7",
+    "cover_url": "/_a/cover-game.04d74e3941.jpg",
+    "source": "BuffNook 独立团队",
+    "meta": {
+      "genre": [
+        "Physics",
+        "Puzzle"
+      ],
+      "controls": "keyboard/mouse/touch",
+      "buffs": 5
+    },
+    "embed_status": "ok",
+    "embed_checked_at": 1798694235459,
+    "created_at": 1795056574814,
+    "updated_at": 1795070909222,
+    "sources": [
+      {
+        "url": "https://buffnook.com/embed/buffnook-tower?v=7",
+        "provider": "buffnook.com",
+        "embed_status": "ok",
+        "checked_at": 1798694235459
+      }
+    ],
+    "used_by": [
+      "/",
+      "/balance-game",
+      "/block-stacking-game",
+      "/games/buffnook-tower",
+      "/zh",
+      "/zh/balance-game",
+      "/zh/block-stacking-game"
+    ]
+  },
+  {
+    "id": "g_641z6r044e2437",
+    "site_id": "s_062c213t13486i",
+    "title": "BuffNook Pop",
+    "iframe_url": "https://buffnook.com/embed/buffnook-pop?embed=1",
+    "cover_url": "/_a/cover-buffnook-pop.7ea09d79ff.jpg",
+    "source": "BuffNook 独立团队",
+    "meta": {
+      "genre": [
+        "Casual",
+        "Satisfying",
+        "Arcade"
+      ],
+      "controls": "mouse/touch/keyboard",
+      "modes": [
+        "Chill",
+        "Timed",
+        "Daily"
+      ],
+      "daily_reset": "00:00 UTC",
+      "no_download": true
+    },
+    "embed_status": "ok",
+    "embed_checked_at": 1798694235723,
+    "created_at": 1795154084037,
+    "updated_at": 1795154084037,
+    "sources": [
+      {
+        "url": "https://buffnook.com/embed/buffnook-pop?embed=1",
+        "provider": "buffnook.com",
+        "embed_status": "ok",
+        "checked_at": 1798694235723
+      }
+    ],
+    "used_by": [
+      "/pimple-popping-game",
+      "/zh/pimple-popping-game"
+    ]
+  }
+]

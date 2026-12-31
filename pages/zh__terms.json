@@ -1,0 +1,26 @@
+{
+  "id": "p_5v2s3i620i0g2t",
+  "site_id": "s_062c213t13486i",
+  "kind": "legal",
+  "path": "/zh/terms",
+  "title": "服务条款 · BuffNook 高塔",
+  "description": "BuffNook Tower 服务条款：使用这款免费浏览器物理堆塔游戏时需要遵守的规则、用户责任以及相关权利义务说明。",
+  "template": "page.html",
+  "content": {
+    "body_html": "<header class=\"page-h1\"><h1 data-i18n=\"terms.h1\">服务条款</h1></header>\n  \n    <section class=\"sec sec-head\">\n      <div class=\"sec-lead\"><span class=\"eyebrow\" data-i18n=\"terms.eyebrow\">条款</span><h2 data-i18n=\"terms.title\">简短，因为就该简短。</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\" data-i18n=\"terms.updated\">最后更新：2026 年 11 月 17 日</p>\n      </div>\n    </section>\n\n    <section class=\"sec\">\n      <h3 data-i18n=\"terms.s1.title\">1. 免费游玩</h3>\n      <p class=\"prose\" data-i18n=\"terms.s1.body\">buffnook.com 上所有游戏都可以免费用于个人、非商业用途。不需要账号，不需要付费。</p>\n    </section>\n    <section class=\"sec\">\n      <h3 data-i18n=\"terms.s2.title\">2. 无保证</h3>\n      <p class=\"prose\" data-i18n=\"terms.s2.body\">游戏按\"现状\"提供，不做任何形式的保证。我们不保证不中断运行、没有 bug、或存档永远不会丢。重要的东西请自己备份。</p>\n    </section>\n    <section class=\"sec\">\n      <h3 data-i18n=\"terms.s3.title\">3. 不要搞破坏</h3>\n      <p class=\"prose\" data-i18n=\"terms.s3.body\">不要尝试破坏服务、访问不该访问的数据、或用自动化工具大规模抓取内容。屡犯者会被封。</p>\n    </section>\n    <section class=\"sec\">\n      <h3 data-i18n=\"terms.s4.title\">4. 署名</h3>\n      <p class=\"prose\" data-i18n=\"terms.s4.body\">欢迎链接到 BuffNook Tower、用 iframe 嵌入官方 URL、或写相关文章。署名感谢但不强制。</p>\n    </section>\n    <section class=\"sec\">\n      <h3 data-i18n=\"terms.s5.title\">5. 变更</h3>\n      <p class=\"prose\" data-i18n=\"terms.s5.body\">我们可能会不时更新这些条款。修改后继续使用站点即视为接受更新后的条款。</p>\n    </section>\n  ",
+    "langs": {
+      "en": "/terms",
+      "zh": "/zh/terms",
+      "xdefault": "/terms"
+    }
+  },
+  "body": "",
+  "game_id": "",
+  "status": "ready",
+  "published_at": 1795057881827,
+  "created_at": 1795056655568,
+  "updated_at": 1795188355026,
+  "noindex": false,
+  "tool": "",
+  "content_updated_at": 0
+}

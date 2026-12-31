@@ -1,0 +1,413 @@
+/*!
+ * BuffNook Pop — audio.js
+ * Fully synthesised Web Audio engine (no binary audio assets):
+ *   - continuous variable "charging" tone driven by pressure
+ *   - 8 release variants per pimple type, pitch randomised +/-5%
+ *   - cartoon "ouch" for over-pressure
+ *   - calm pad music bed for Chill / aftercare
+ * Browsers require a user gesture before audio can start, so unlock() is
+ * wired to the first pointer/key event.
+ */
+(function (global) {
+  'use strict';
+
+  var BNP = global.BNP || (global.BNP = {});
+  var A = {
+    ctx: null,
+    master: null,
+    sfx: null,
+    music: null,
+    noise: null,
+    unlocked: false,
+    muted: false,
+    _charge: null,
+    _musicNodes: null,
+    _musicTimer: null
+  };
+
+  var PITCH_JITTER = 0.05; // +/-5% pitch randomisation
+
+  function jit(base) { return base * (1 + (Math.random() * 2 - 1) * PITCH_JITTER); }
+
+  function now() { return A.ctx ? A.ctx.currentTime : 0; }
+
+  /* ------------------------------------------------------------------ *
+   * Bootstrapping
+   * ------------------------------------------------------------------ */
+  function makeNoiseBuffer(ctx) {
+    var len = Math.floor(ctx.sampleRate * 1.0);
+    var buf = ctx.createBuffer(1, len, ctx.sampleRate);
+    var d = buf.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+
+  A.init = function () {
+    if (A.ctx) return A.ctx;
+    var Ctx = global.AudioContext || global.webkitAudioContext;
+    if (!Ctx) return null;
+    try { A.ctx = new Ctx(); } catch (e) { return null; }
+
+    A.master = A.ctx.createGain();
+    A.master.gain.value = 0.9;
+    A.master.connect(A.ctx.destination);
+
+    A.sfx = A.ctx.createGain();
+    A.sfx.gain.value = BNP.settings.sfx;
+    A.sfx.connect(A.master);
+
+    A.music = A.ctx.createGain();
+    A.music.gain.value = BNP.settings.music;
+    A.music.connect(A.master);
+
+    A.noise = makeNoiseBuffer(A.ctx);
+    applyVolumes();
+    return A.ctx;
+  };
+
+  A.unlock = function () {
+    var ctx = A.init();
+    if (!ctx) return false;
+    if (ctx.state === 'suspended') { try { ctx.resume(); } catch (e) { /* ignore */ } }
+    A.unlocked = true;
+    return true;
+  };
+
+  function applyVolumes() {
+    if (!A.ctx) return;
+    A.sfx.gain.value = A.muted ? 0 : (BNP.settings.sfx || 0);
+    A.music.gain.value = A.muted ? 0 : (BNP.settings.music || 0);
+  }
+
+  A.setMuted = function (m) { A.muted = !!m; applyVolumes(); };
+  A.applyVolumes = applyVolumes;
+
+  /* ------------------------------------------------------------------ *
+   * Small building blocks
+   * ------------------------------------------------------------------ */
+  function tone(opts) {
+    if (!A.ctx) return;
+    var t = now();
+    var osc = A.ctx.createOscillator();
+    var g = A.ctx.createGain();
+    osc.type = opts.type || 'sine';
+    osc.frequency.setValueAtTime(Math.max(20, opts.f0), t);
+    if (opts.f1 != null) {
+      if (opts.exp !== false) {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(20, opts.f1), t + opts.dur);
+      } else {
+        osc.frequency.linearRampToValueAtTime(Math.max(20, opts.f1), t + opts.dur);
+      }
+    }
+    var peak = opts.gain == null ? 0.3 : opts.gain;
+    var atk = opts.attack == null ? 0.006 : opts.attack;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + atk);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + opts.dur);
+    osc.connect(g);
+    g.connect(opts.dest || A.sfx);
+    osc.start(t);
+    osc.stop(t + opts.dur + 0.05);
+  }
+
+  function noiseBurst(opts) {
+    if (!A.ctx || !A.noise) return;
+    var t = now();
+    var src = A.ctx.createBufferSource();
+    src.buffer = A.noise;
+    src.loop = true;
+    var filt = A.ctx.createBiquadFilter();
+    filt.type = opts.filterType || 'bandpass';
+    filt.frequency.setValueAtTime(opts.f0, t);
+    if (opts.f1 != null) {
+      filt.frequency.exponentialRampToValueAtTime(Math.max(40, opts.f1), t + opts.dur);
+    }
+    filt.Q.value = opts.q == null ? 1.0 : opts.q;
+    var g = A.ctx.createGain();
+    var peak = opts.gain == null ? 0.2 : opts.gain;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak), t + (opts.attack || 0.004));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + opts.dur);
+    src.connect(filt); filt.connect(g); g.connect(A.dest || A.sfx);
+    src.start(t);
+    src.stop(t + opts.dur + 0.05);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * Pop recipes — 8 variants per pimple type
+   * ------------------------------------------------------------------ */
+  var RECIPES = {
+    whitehead: [
+      { type: 'sine', f0: 880, f1: 320, dur: 0.18, gain: 0.30, noise: 0.22, nf: 2400, nq: 1.1, body: 150 },
+      { type: 'triangle', f0: 1180, f1: 420, dur: 0.14, gain: 0.26, noise: 0.18, nf: 3200, nq: 1.3, body: 130 },
+      { type: 'sine', f0: 700, f1: 210, dur: 0.22, gain: 0.32, noise: 0.34, nf: 1800, nq: 0.9, body: 175 },
+      { type: 'square', f0: 640, f1: 260, dur: 0.12, gain: 0.20, noise: 0.28, nf: 2600, nq: 1.4, body: 140 },
+      { type: 'sine', f0: 1020, f1: 520, dur: 0.16, gain: 0.28, noise: 0.16, nf: 4000, nq: 1.6, body: 160 },
+      { type: 'triangle', f0: 560, f1: 190, dur: 0.24, gain: 0.30, noise: 0.38, nf: 1500, nq: 0.8, body: 190 },
+      { type: 'sine', f0: 1320, f1: 620, dur: 0.13, gain: 0.24, noise: 0.20, nf: 3600, nq: 1.2, body: 145 },
+      { type: 'triangle', f0: 760, f1: 300, dur: 0.20, gain: 0.30, noise: 0.30, nf: 2200, nq: 1.0, body: 165 }
+    ],
+    blackhead: [
+      { type: 'triangle', f0: 520, f1: 150, dur: 0.24, gain: 0.30, noise: 0.42, nf: 1100, nq: 0.8, body: 120 },
+      { type: 'sine', f0: 600, f1: 170, dur: 0.26, gain: 0.32, noise: 0.38, nf: 1400, nq: 0.9, body: 108 },
+      { type: 'triangle', f0: 430, f1: 120, dur: 0.28, gain: 0.34, noise: 0.46, nf: 900, nq: 0.7, body: 96 },
+      { type: 'sine', f0: 680, f1: 200, dur: 0.22, gain: 0.28, noise: 0.36, nf: 1600, nq: 1.0, body: 132 },
+      { type: 'square', f0: 380, f1: 110, dur: 0.20, gain: 0.20, noise: 0.44, nf: 1000, nq: 0.8, body: 104 },
+      { type: 'triangle', f0: 480, f1: 140, dur: 0.25, gain: 0.30, noise: 0.40, nf: 1250, nq: 0.9, body: 112 },
+      { type: 'sine', f0: 560, f1: 160, dur: 0.23, gain: 0.30, noise: 0.44, nf: 1350, nq: 1.1, body: 118 },
+      { type: 'triangle', f0: 450, f1: 130, dur: 0.30, gain: 0.32, noise: 0.34, nf: 1050, nq: 0.9, body: 92 }
+    ],
+    cyst: [
+      { type: 'sine', f0: 330, f1: 70, dur: 0.36, gain: 0.34, noise: 0.30, nf: 700, nq: 0.7, body: 78 },
+      { type: 'triangle', f0: 300, f1: 65, dur: 0.38, gain: 0.32, noise: 0.34, nf: 640, nq: 0.7, body: 72 },
+      { type: 'sine', f0: 380, f1: 80, dur: 0.34, gain: 0.32, noise: 0.28, nf: 780, nq: 0.8, body: 84 },
+      { type: 'triangle', f0: 270, f1: 60, dur: 0.42, gain: 0.36, noise: 0.36, nf: 600, nq: 0.6, body: 66 },
+      { type: 'sine', f0: 350, f1: 75, dur: 0.35, gain: 0.33, noise: 0.26, nf: 720, nq: 0.7, body: 80 },
+      { type: 'triangle', f0: 310, f1: 68, dur: 0.39, gain: 0.31, noise: 0.32, nf: 660, nq: 0.7, body: 74 },
+      { type: 'sine', f0: 400, f1: 85, dur: 0.33, gain: 0.30, noise: 0.24, nf: 820, nq: 0.9, body: 88 },
+      { type: 'triangle', f0: 290, f1: 62, dur: 0.40, gain: 0.34, noise: 0.35, nf: 620, nq: 0.6, body: 70 }
+    ]
+  };
+
+  /**
+   * Play a release sound.
+   * @param {string} type whitehead | blackhead | cyst
+   * @param {number} variant 0..7 explicit variant, or -1 for random
+   * @param {number} strength 0..1 scales brightness and gain
+   */
+  A.playPop = function (type, variant, strength) {
+    if (!A.ctx || !A.unlocked) return;
+    var set = RECIPES[type] || RECIPES.whitehead;
+    var r = set[(variant >= 0 && variant < set.length) ? variant :
+              Math.floor(Math.random() * set.length)];
+    strength = strength == null ? 1 : strength;
+    var s = 0.55 + 0.45 * strength;
+
+    tone({
+      type: r.type, f0: jit(r.f0), f1: jit(r.f1), dur: r.dur,
+      gain: r.gain * s, attack: 0.005
+    });
+    noiseBurst({
+      f0: jit(r.nf), f1: r.nf * 0.35, dur: r.dur * 0.9,
+      gain: r.noise * s, q: r.nq
+    });
+    if (r.body) {
+      tone({ type: 'sine', f0: jit(r.body), f1: r.body * 0.55, dur: r.dur * 0.7, gain: 0.28 * s });
+    }
+    if (type === 'blackhead') {
+      // squelch tail
+      noiseBurst({ f0: 2600, f1: 700, dur: 0.18, gain: 0.12 * s, q: 3.0, filterType: 'bandpass' });
+    }
+    if (type === 'cyst') {
+      tone({ type: 'sine', f0: 60, f1: 40, dur: 0.28, gain: 0.22 });
+    }
+  };
+
+  /* Cartoon "ouch" for over-pressure — descending, deliberately silly. */
+  A.playOuch = function () {
+    if (!A.ctx || !A.unlocked) return;
+    tone({ type: 'triangle', f0: 420, f1: 150, dur: 0.22, gain: 0.26 });
+    setTimeout(function () {
+      if (!A.ctx) return;
+      tone({ type: 'triangle', f0: 300, f1: 110, dur: 0.28, gain: 0.22 });
+    }, 130);
+    noiseBurst({ f0: 900, f1: 300, dur: 0.16, gain: 0.1, q: 0.8 });
+  };
+
+  /* Small UI blip */
+  A.playUi = function (up) {
+    if (!A.ctx || !A.unlocked) return;
+    tone({ type: 'sine', f0: up ? 640 : 460, f1: up ? 880 : 360, dur: 0.09, gain: 0.14 });
+  };
+
+  /* Aftercare: brushing / cleansing loop sound */
+  A.playBrush = function () {
+    if (!A.ctx || !A.unlocked) return;
+    noiseBurst({ f0: jit(1500), f1: 2600, dur: 0.16, gain: 0.12, q: 0.9, filterType: 'bandpass' });
+  };
+
+  /* Repair patch applied — soft satisfying chime */
+  A.playPatch = function () {
+    if (!A.ctx || !A.unlocked) return;
+    var notes = [523.25, 659.25, 783.99];
+    notes.forEach(function (f, i) {
+      setTimeout(function () {
+        if (!A.ctx) return;
+        tone({ type: 'sine', f0: f, f1: f, dur: 0.5, gain: 0.16, attack: 0.02 });
+        tone({ type: 'triangle', f0: f * 2, f1: f * 2, dur: 0.3, gain: 0.05, attack: 0.02 });
+      }, i * 95);
+    });
+  };
+
+  /* Round complete fanfare (short, warm) */
+  A.playComplete = function () {
+    if (!A.ctx || !A.unlocked) return;
+    var notes = [392, 493.88, 587.33, 783.99];
+    notes.forEach(function (f, i) {
+      setTimeout(function () {
+        if (!A.ctx) return;
+        tone({ type: 'triangle', f0: f, f1: f, dur: 0.6, gain: 0.15, attack: 0.02 });
+      }, i * 110);
+    });
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Charging tone — continuous, pressure reactive
+   * ------------------------------------------------------------------ */
+  A.startCharge = function (type) {
+    if (!A.ctx || !A.unlocked) return;
+    A.stopCharge();
+    var t = now();
+    var osc = A.ctx.createOscillator();
+    var sub = A.ctx.createOscillator();
+    var filt = A.ctx.createBiquadFilter();
+    var g = A.ctx.createGain();
+    var stretch = A.ctx.createBufferSource();
+
+    osc.type = type === 'cyst' ? 'triangle' : 'sawtooth';
+    sub.type = 'sine';
+    osc.frequency.setValueAtTime(70, t);
+    sub.frequency.setValueAtTime(45, t);
+
+    filt.type = 'lowpass';
+    filt.frequency.setValueAtTime(280, t);
+    filt.Q.value = 4;
+
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.10, t + 0.08);
+
+    var sg = A.ctx.createGain();
+    sg.gain.value = 0.05;
+    var sf = A.ctx.createBiquadFilter();
+    sf.type = 'bandpass';
+    sf.frequency.setValueAtTime(700, t);
+    sf.Q.value = 1.2;
+
+    osc.connect(filt); sub.connect(filt); filt.connect(g); g.connect(A.sfx);
+    stretch.buffer = A.noise; stretch.loop = true;
+    stretch.connect(sf); sf.connect(sg); sg.connect(A.sfx);
+
+    // wobble so the charge does not feel static
+    var lfo = A.ctx.createOscillator();
+    var lfoGain = A.ctx.createGain();
+    lfo.frequency.value = 7;
+    lfoGain.gain.value = 8;
+    lfo.connect(lfoGain); lfoGain.connect(filt.frequency);
+
+    osc.start(t); sub.start(t); stretch.start(t); lfo.start(t);
+    A._charge = { osc: osc, sub: sub, filt: filt, g: g, sg: sg, sf: sf, stretch: stretch, lfo: lfo, lfoGain: lfoGain };
+  };
+
+  A.updateCharge = function (pressure, type) {
+    var c = A._charge;
+    if (!c || !A.ctx) return;
+    var t = now();
+    var p = Math.max(0, Math.min(1, pressure));
+    var base = type === 'cyst' ? 55 : 70;
+    var f = base + p * (type === 'cyst' ? 140 : 260);
+    try {
+      c.osc.frequency.setTargetAtTime(f, t, 0.04);
+      c.sub.frequency.setTargetAtTime(base * 0.7, t, 0.05);
+      c.filt.frequency.setTargetAtTime(280 + p * 2400, t, 0.05);
+      c.sf.frequency.setTargetAtTime(600 + p * 900, t, 0.05);
+      c.g.gain.setTargetAtTime(0.05 + p * 0.13, t, 0.05);
+      c.sg.gain.setTargetAtTime(0.02 + p * 0.07, t, 0.06);
+    } catch (e) { /* ignore */ }
+  };
+
+  A.stopCharge = function () {
+    var c = A._charge;
+    if (!c) return;
+    A._charge = null;
+    try {
+      var t = now();
+      c.g.gain.cancelScheduledValues(t);
+      c.g.gain.setTargetAtTime(0.0001, t, 0.03);
+      c.sg.gain.setTargetAtTime(0.0001, t, 0.03);
+      c.osc.stop(t + 0.2);
+      c.sub.stop(t + 0.2);
+      c.stretch.stop(t + 0.2);
+      c.lfo.stop(t + 0.2);
+    } catch (e) { /* ignore */ }
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Music bed — soft evolving pad
+   * ------------------------------------------------------------------ */
+  var CHORDS = [
+    [110.00, 164.81, 261.63],  // Am
+    [87.31, 130.81, 174.61],   // F
+    [130.81, 196.00, 261.63],  // C
+    [98.00, 146.83, 196.00]    // G
+  ];
+
+  A.startMusic = function (bright) {
+    if (!A.ctx || !A.unlocked || A._musicNodes) return;
+    var ctx = A.ctx;
+    var t = now();
+    var out = ctx.createGain();
+    out.gain.setValueAtTime(0.0001, t);
+    out.gain.exponentialRampToValueAtTime(bright ? 0.16 : 0.11, t + 2.0);
+    var filt = ctx.createBiquadFilter();
+    filt.type = 'lowpass';
+    filt.frequency.value = bright ? 1500 : 1000;
+    out.connect(filt); filt.connect(A.music);
+
+    var lfo = ctx.createOscillator();
+    var lfoGain = ctx.createGain();
+    lfo.frequency.value = 0.08;
+    lfoGain.gain.value = bright ? 0.05 : 0.035;
+    lfo.connect(lfoGain); lfoGain.connect(out.gain);
+    lfo.start(t);
+
+    var voices = [];
+    var chord = CHORDS[0];
+    chord.forEach(function (f, i) {
+      var o = ctx.createOscillator();
+      var og = ctx.createGain();
+      o.type = i === 0 ? 'sine' : 'triangle';
+      o.frequency.value = f;
+      o.detune.value = (i - 1) * 5;
+      og.gain.value = i === 0 ? 0.5 : 0.28;
+      o.connect(og); og.connect(out);
+      o.start(t);
+      voices.push({ osc: o, gain: og });
+    });
+
+    A._musicNodes = { out: out, filt: filt, lfo: lfo, lfoGain: lfoGain, voices: voices, chordIndex: 0 };
+
+    var step = function () {
+      if (!A._musicNodes) return;
+      var m = A._musicNodes;
+      m.chordIndex = (m.chordIndex + 1) % CHORDS.length;
+      var next = CHORDS[m.chordIndex];
+      m.voices.forEach(function (v, i) {
+        try { v.osc.frequency.setTargetAtTime(next[i], now(), 1.6); } catch (e) { /* ignore */ }
+      });
+    };
+    A._musicTimer = setInterval(step, 7600);
+  };
+
+  A.stopMusic = function () {
+    if (A._musicTimer) { clearInterval(A._musicTimer); A._musicTimer = null; }
+    var m = A._musicNodes;
+    if (!m) return;
+    A._musicNodes = null;
+    try {
+      var t = now();
+      m.out.gain.cancelScheduledValues(t);
+      m.out.gain.setTargetAtTime(0.0001, t, 0.4);
+      m.voices.forEach(function (v) { v.osc.stop(t + 1.6); });
+      m.lfo.stop(t + 1.6);
+    } catch (e) { /* ignore */ }
+  };
+
+  A.setMusicBright = function (bright) {
+    if (!A._musicNodes || !A.ctx) return;
+    try {
+      A._musicNodes.filt.frequency.setTargetAtTime(bright ? 1500 : 1000, now(), 0.5);
+    } catch (e) { /* ignore */ }
+  };
+
+  BNP.audio = A;
+})(window);

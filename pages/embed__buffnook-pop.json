@@ -1,0 +1,21 @@
+{
+  "id": "p_2h255g4r3o3d2i",
+  "site_id": "s_062c213t13486i",
+  "kind": "page",
+  "path": "/embed/buffnook-pop",
+  "title": "BuffNook Pop — Play",
+  "description": "",
+  "template": "embed-buffnook-pop.html",
+  "content": {
+    "bare": true
+  },
+  "body": "",
+  "game_id": "",
+  "status": "ready",
+  "published_at": 1795154331331,
+  "created_at": 1795154078166,
+  "updated_at": 1795155087477,
+  "noindex": true,
+  "tool": "",
+  "content_updated_at": 0
+}

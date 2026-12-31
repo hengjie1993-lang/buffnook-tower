@@ -1,0 +1,72 @@
+{
+  "id": "p_0z3f343b0l4n26",
+  "site_id": "s_062c213t13486i",
+  "kind": "game",
+  "path": "/pimple-popping-game",
+  "title": "Popping Game – Play Free in Your Browser | BuffNook",
+  "description": "Play a free popping game in your browser: hold, release in the green window, clean up. Pop pimples, blackheads and cysts — three buffs, a daily face.",
+  "template": "home.html",
+  "content": {
+    "h1": "Popping Game",
+    "hero_sub": "A free popping game in your browser — pop pimples, blackheads and cysts, then clean up. No download, no signup.",
+    "cover_alt": "BuffNook Pop gameplay — a cartoon face in a browser popping game",
+    "cover_meta": "3 pimple types · 3 buffs · Chill / Timed / Daily",
+    "langs": {
+      "en": "/pimple-popping-game",
+      "xdefault": "/pimple-popping-game",
+      "zh": "/zh/pimple-popping-game"
+    },
+    "body_html": "<section class=\"sec sec-head\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">BuffNook Pop</span><h2>A popping game where timing beats tapping.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">BuffNook Pop is a free popping game you play in the browser. You press and hold a pimple, watch the pressure meter climb, and release inside the green window for a Perfect pop. Then you clean the face and apply a repair patch — the part most popping games skip. No download, no signup, no account. Choose Chill, Timed or the daily challenge and start in one click.</p>\n  <div class=\"prose\" style=\"margin-top:18px;\">\n    <h3>The official browser game — no app, no APK</h3>\n    <p>This is the official home of BuffNook Pop: <strong>buffnook.com</strong>, made by the independent BuffNook team. It runs in Chrome, Edge, Safari and Firefox on desktop and phone. There is no separate Android or iOS app, no installer and no extension to add. Progress, settings and achievements are saved in your browser only.</p>\n    <ul>\n      <li><strong>Controls:</strong> mouse, touch or keyboard — hold to press, drag outward on blackheads, release to pop.</li>\n      <li><strong>Modes:</strong> Chill with no timer, Timed with 60 seconds, and a Daily challenge seeded by UTC date.</li>\n      <li><strong>Art style:</strong> cartoon faces and soft colours, no gore or realistic skin damage.</li>\n      <li><strong>Cost:</strong> free to play, no account and no in-game purchases.</li>\n    </ul>\n  </div>\n      </div>\n    </section>\n\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">One game, several names</span><h2>Popping game, pimple popping game, zit game — same thing.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">People arrive here looking for slightly different things. A popping game usually means the relaxing, oddly satisfying kind of arcade game where you clear a surface and watch the result. A pimple popping game points at the same idea but leans on the medical-cartoon side of it, and a zit game is what most people type when they only want a quick round. This page is all three: one cartoon face, three pimple types and a scoring rule that rewards timing rather than how fast you can tap.</p>\n  <p class=\"prose\">What separates this one from the endless video compilations is that there is a real skill in it. Every pop is a hold-and-release against a pressure meter, and the aftercare step — brush the leftover marks, then place the repair patch — means a round is only over when the face is clean. If you came for the satisfying part, you get that too: the pop sound, the residue and the patch are all animated rather than skipped.</p>\n      </div>\n    </section>\n\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">How to play</span><h2>Hold, watch the meter, release, clean up.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">Every round follows the same four steps. There is no texture pack to learn and nothing to configure before the first pop.</p>\n  <div class=\"howto-grid\">\n    <div class=\"howto\"><h3>1. Hold a pimple</h3><p>Press and hold anywhere on a pimple. Pressure builds while you hold, the skin rises and the spot turns red. On a phone the play area locks so a long press never scrolls the page.</p></div>\n    <div class=\"howto\"><h3>2. Watch the pressure meter</h3><p>The bar under the canvas has a blue early zone, a green best window and a red over-pressure zone. Release while the needle is in green for a Perfect pop and a rising combo.</p></div>\n    <div class=\"howto\"><h3>3. Release at the right time</h3><p>Early releases are small and score little. Holding past red over-pressures the pimple, breaks your combo and shows a cartoon ouch — no wounds or gore.</p></div>\n    <div class=\"howto\"><h3>4. Clean up and patch</h3><p>Drag over leftover marks with the brush, then tap the repair patch to finish. Only after the aftercare step does the round settle and score.</p></div>\n  </div>\n  <p class=\"prose\">Three pimple types need three techniques: whiteheads are a straight press and release; blackheads need an outward drag away from the face centre, and a quick flick extracts more; cysts take three layered Perfect releases, the last one being the big pop. Arrow keys move a crosshair and Space charges the pimple under it if you prefer the keyboard.</p>\n      </div>\n    </section>\n\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">Buffs</span><h2>Three buffs, each with a real trade-off.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">You pick a buff before a round starts, and another choice appears every few pops. None of them is always correct — they change how you time the next release.</p>\n  <div class=\"buff-strip\">\n    <article class=\"buff-mini good\"><span class=\"glyph\">WARM</span><h3>Warm Compress</h3><p>The green window widens by 14% on both sides. Easier to hit, harder to tell an early release from a good one.</p></article>\n    <article class=\"buff-mini good\"><span class=\"glyph\">ICE</span><h3>Ice Pack</h3><p>Pressure builds 35% slower for finer control, at the cost of slower rounds — costly in Timed mode.</p></article>\n    <article class=\"buff-mini risk\"><span class=\"glyph\">STEADY</span><h3>Steady Hand</h3><p>Over-pressures no longer break your combo, but the score multiplier never goes past x2.</p></article>\n  </div>\n      </div>\n    </section>\n\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">Modes</span><h2>Chill, Timed and one shared daily face.</h2></div>\n      <div class=\"sec-body\"><div class=\"prose\">\n    <p><strong>Chill</strong> has no clock and no failure state — clear one face, clean it, stay as long as you like. <strong>Timed</strong> gives you 60 seconds; every combo raises your multiplier and each cleared face rolls a new one. <strong>Daily</strong> gives everyone the same face, seeded by the UTC date. Your first finished run that day becomes your official score and is locked; later runs are practice only.</p>\n    <p>The daily challenge resets at 00:00 UTC. The HUD shows the exact countdown to the next reset. Nothing is uploaded and there is no server-side leaderboard or account — settings, best scores and achievements live in your browser under the key <code>buffnook.pop.save</code>.</p>\n  </div>\n      </div>\n    </section>\n\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">Tips</span><h2>Four habits that score more Perfects.</h2></div>\n      <div class=\"sec-body\"><div class=\"card-grid\">\n    <div class=\"card\"><div class=\"card-num\">01</div><h3>Release on the way up</h3><p>The best window is short. Most missed Perfects are releases a fraction of a second too late, so aim to let go as the needle rises into green.</p></div>\n    <div class=\"card\"><div class=\"card-num\">02</div><h3>Pull blackheads outward</h3><p>Drag away from the centre of the face, not sideways. A quick flick extracts more cleanly than a slow pull.</p></div>\n    <div class=\"card\"><div class=\"card-num\">03</div><h3>Treat cysts as three pops</h3><p>Each clean release removes one layer. Save your steadiest timing for the final layer, which is the loud one.</p></div>\n    <div class=\"card\"><div class=\"card-num\">04</div><h3>Take Warm Compress in Timed</h3><p>When seconds are scarce, the wider window is worth more than a higher score cap.</p></div>\n  </div>\n  <p class=\"prose\">For the longer breakdown, including which buff pairs work best in each mode, see the <a href=\"/pimple-popping-tips\">pimple popping tips guide</a>.</p>\n      </div>\n    </section>\n\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">More games</span><h2>Try another BuffNook browser game.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\"><a href=\"/\">BuffNook Tower</a> is our stacking game — twelve blocks on a tilted seesaw, five buffs and a daily challenge. Same house style, no download, same free-to-play rule.</p>\n      </div>\n    </section>\n\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">Troubleshooting</span><h2>If the game will not load.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">Most issues are cached data, a script blocker or muted browser audio. <a href=\"/buffnook-pop-wont-load\">See the five fixes that work</a>, in the order that resolves them.</p>\n      </div>\n    </section>\n\n<section class=\"sec\">\n  <div class=\"sec-lead\"><span class=\"eyebrow\">A note on safety</span><h2>Cartoon game, not skincare advice.</h2></div>\n      <div class=\"sec-body\"><p class=\"prose\">Do not squeeze real pimples — it can cause scarring or infection. If you have skin concerns, talk to a dermatologist. BuffNook Pop is an original cartoon game and is not affiliated with any medical or skincare product.</p>\n      </div>\n    </section>",
+    "faq": [
+      {
+        "q": "Is this popping game free? Do I need to download anything?",
+        "a": "Yes, it is free and there is nothing to download. BuffNook Pop runs entirely in your browser from this page, with no installer, no app store and no account. On a phone you can add the page to your home screen if you like, but that is optional."
+      },
+      {
+        "q": "Is this a pimple popping game or a zit game?",
+        "a": "Both names work. The game is a cartoon popping game built around pimples, blackheads and cysts, so people search for it as a popping game, a pimple popping game or a zit game — and land on the same page."
+      },
+      {
+        "q": "Can I play on my phone?",
+        "a": "Yes. The game is built mobile first: press and hold a pimple to build pressure, drag outward for blackheads, and release to pop. The play area is locked so the page never scrolls while you are holding a pimple, and the main action button sits under the canvas where your thumb already is."
+      },
+      {
+        "q": "How do I get a Perfect pop?",
+        "a": "Watch the pressure meter at the bottom. The green band is the best window: release while the needle is inside it and the pop is Perfect. Release too early and you get a small, low scoring pop you can retry. Hold past the red band and you over-press, which breaks your combo."
+      },
+      {
+        "q": "What is the difference between whiteheads, blackheads and cysts?",
+        "a": "Whiteheads are a straight press and release. Blackheads need a press plus an outward drag, and a faster flick gives a cleaner extraction. Cysts are layered: each Perfect release takes off one layer, and the final release is the big satisfying pop."
+      },
+      {
+        "q": "What do the buffs do?",
+        "a": "Warm Compress widens the perfect window but makes it harder to tell an early release from a good one. Ice Pack slows the pressure build so you keep control, at the cost of slower rounds. Steady Hand forgives over-pressures but caps your score multiplier at x2."
+      },
+      {
+        "q": "When does the daily challenge reset?",
+        "a": "At 00:00 UTC, so everyone in the world gets the same face on the same day. The timer in the HUD shows exactly how long until the next reset."
+      },
+      {
+        "q": "Does it save my progress?",
+        "a": "Yes. Your settings, best scores, achievements and the daily official score are stored in your browser's local storage under the key buffnook.pop.save. Nothing is uploaded and no account is needed."
+      },
+      {
+        "q": "Is there an Android or iOS app?",
+        "a": "No. BuffNook Pop is an official BuffNook browser game played at buffnook.com. There is no separate app, and we do not publish it on third party game portals, so this page is the only place to play the full game."
+      },
+      {
+        "q": "Is it safe for kids?",
+        "a": "The artwork is cartoon style with no gore, no wounds and no realistic skin damage. It is a casual arcade game made for everyone, though younger players should always have a parent nearby with any game on the internet."
+      }
+    ]
+  },
+  "body": "",
+  "game_id": "g_641z6r044e2437",
+  "status": "ready",
+  "published_at": 1795154331331,
+  "created_at": 1795154157606,
+  "updated_at": 1795188318873,
+  "noindex": false,
+  "tool": "",
+  "content_updated_at": 0
+}

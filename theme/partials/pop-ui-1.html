@@ -1,0 +1,282 @@
+/*!
+ * BuffNook Pop — ui.js
+ * DOM layer: HUD, mode menu, buff picker, results, settings, share card.
+ * Every user-facing string comes from the i18n dictionary, so the whole UI
+ * re-renders in the host site's language when it changes.
+ */
+(function (global) {
+  'use strict';
+
+  var BNP = global.BNP || (global.BNP = {});
+  var art = BNP.art;
+  var T = function (key, params, fallback) { return BNP.i18n.t(key, params, fallback); };
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function UI(opts) {
+    this.root = opts.root;
+    this.overlay = opts.overlay;
+    this.game = null;
+    this.shareUrl = opts.shareUrl || 'https://buffnook.com/games/pimple-popping-game';
+    this.refs = {
+      score: document.getElementById('bnp-score'),
+      combo: document.getElementById('bnp-combo'),
+      timer: document.getElementById('bnp-timer'),
+      modeBadge: document.getElementById('bnp-mode-badge'),
+      needle: document.getElementById('bnp-needle'),
+      pressure: document.getElementById('bnp-pressure'),
+      pressureLabel: document.getElementById('bnp-pressure-label'),
+      buffChip: document.getElementById('bnp-buff-chip'),
+      satisfy: document.getElementById('bnp-satisfy-fill'),
+      hold: document.getElementById('bnp-hold'),
+      stage: document.getElementById('bnp-stage'),
+      toast: document.getElementById('bnp-toast'),
+      zoneEarly: document.getElementById('bnp-zone-early'),
+      zonePerfect: document.getElementById('bnp-zone-perfect'),
+      zoneOver: document.getElementById('bnp-zone-over')
+    };
+    this.lastScore = -1;
+    this.lastCombo = '';
+    this.lastTimer = '';
+    this.lastNeedle = -1;
+    this.lastBuff = '';
+    this.lastZoneKey = '';
+    this._screen = null;
+    this.bind();
+    this.applyStaticLabels();
+  }
+
+  /* Text that lives directly in the HTML markup. */
+  UI.prototype.applyStaticLabels = function () {
+    var r = this.refs;
+    if (r.hold) r.hold.textContent = T('hud.hold');
+    if (r.pressureLabel) r.pressureLabel.textContent = T('pressure.idle');
+    var pause = document.getElementById('bnp-pause-btn');
+    if (pause) pause.setAttribute('aria-label', T('hud.pause'));
+    if (this.root) this.root.setAttribute('data-bnp-lang', BNP.i18n.lang);
+  };
+
+  UI.prototype.bind = function () {
+    var self = this;
+
+    // first interaction anywhere unlocks the audio context
+    function unlock() {
+      if (BNP.audio.unlock()) {
+        document.removeEventListener('pointerdown', unlock, true);
+        document.removeEventListener('keydown', unlock, true);
+      }
+    }
+    document.addEventListener('pointerdown', unlock, true);
+    document.addEventListener('keydown', unlock, true);
+
+    // hold button charges the current target (one-handed mobile play)
+    var hold = this.refs.hold;
+    if (hold) {
+      hold.addEventListener('pointerdown', function (e) {
+        e.preventDefault();
+        if (!self.game || self.game.state !== 'playing') return;
+        var target = self.game.currentTarget();
+        if (target) self.game.beginCharge(target);
+      });
+      hold.addEventListener('pointerup', function (e) {
+        e.preventDefault();
+        if (self.game && self.game.charging) self.game.endCharge();
+      });
+      hold.addEventListener('pointercancel', function () {
+        if (self.game && self.game.charging) self.game.endCharge();
+      });
+      hold.addEventListener('keydown', function (e) {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          if (!self.game || self.game.state !== 'playing') return;
+          var t = self.game.currentTarget();
+          if (t) self.game.beginCharge(t);
+        }
+      });
+      hold.addEventListener('keyup', function (e) {
+        if (e.key === ' ' || e.key === 'Enter') {
+          e.preventDefault();
+          if (self.game && self.game.charging) self.game.endCharge();
+        }
+      });
+    }
+
+    document.addEventListener('bnp:achievement', function (e) {
+      self.toast(T('toast.achievement', {
+        title: T('ach.' + e.detail.id + '.title', null, e.detail.title),
+        desc: T('ach.' + e.detail.id + '.desc', null, e.detail.desc)
+      }));
+    });
+
+    document.addEventListener('bnp:setting', function (e) {
+      BNP.audio.applyVolumes();
+      if (self.game) {
+        self.game.soft = !!BNP.settings.softVisuals;
+        self.game.reduce = !!BNP.settings.reducedMotion;
+      }
+    });
+
+    // follow the host site's language
+    if (BNP.i18n && BNP.i18n.onChange) {
+      BNP.i18n.onChange(function () { self.relocalize(); });
+    }
+  };
+
+  /* Re-render whatever is on screen after a language switch. */
+  UI.prototype.relocalize = function () {
+    this.lastCombo = '';
+    this.lastBuff = '';
+    this.lastZoneKey = '';
+    this.lastNeedle = -1;
+    this.lastTimer = '';
+    if (this.refs.pressure) this.refs.pressure.dataset.zone = '';
+    this.applyStaticLabels();
+    var s = this._screen;
+    if (!s) return;
+    switch (s.type) {
+      case 'menu': this.showMenu(); break;
+      case 'buff': this.showBuffPicker(s.buffs); break;
+      case 'results': this.showResults(s.res); break;
+      case 'pause': this.showPause(); break;
+      case 'settings': this.showSettings(); break;
+    }
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Per-frame HUD sync
+   * ------------------------------------------------------------------ */
+  UI.prototype.update = function (game) {
+    var r = this.refs;
+    if (r.score && game.score !== this.lastScore) {
+      r.score.textContent = BNP.formatScore(game.score);
+      this.lastScore = game.score;
+    }
+    var mult = game.multiplier();
+    var comboTxt = T('hud.combo', { n: game.combo, m: mult.toFixed(2) });
+    if (r.combo && comboTxt !== this.lastCombo) {
+      r.combo.textContent = comboTxt;
+      r.combo.classList.toggle('is-hot', game.combo >= 3);
+      this.lastCombo = comboTxt;
+    }
+    if (r.timer) {
+      if (game.mode === 'timed') {
+        var t = Math.max(0, Math.ceil(game.timeLeft));
+        var txt = '0:' + String(t).padStart(2, '0');
+        if (txt !== this.lastTimer) { r.timer.textContent = txt; this.lastTimer = txt; }
+        r.timer.classList.toggle('is-low', game.timeLeft <= 10);
+      } else if (game.mode === 'daily') {
+        var reset = T('menu.daily.reset', { time: BNP.timeUntilNextUtc() });
+        if (reset !== this.lastTimer) { r.timer.textContent = reset; this.lastTimer = reset; }
+      } else {
+        if (this.lastTimer !== '') { r.timer.textContent = ''; this.lastTimer = ''; }
+      }
+    }
+    if (r.satisfy) {
+      r.satisfy.style.width = Math.round(game.satisfaction) + '%';
+    }
+    // pressure needle
+    var p = game.charging;
+    var pct = p ? p.pressure * 100 : 0;
+    if (Math.abs(pct - this.lastNeedle) > 0.4) {
+      if (r.needle) r.needle.style.left = pct + '%';
+      this.lastNeedle = pct;
+    }
+    if (r.pressure) {
+      var zone = p ? p.zone : 'idle';
+      var pkey = zone + '|' + (game.state === 'aftercare' ? 'ac' : '');
+      if (r.pressure.dataset.zone !== pkey) {
+        r.pressure.dataset.zone = pkey;
+        if (r.pressureLabel) {
+          r.pressureLabel.textContent =
+            zone === 'perfect' ? T('pressure.perfect') :
+              zone === 'over' ? T('pressure.over') :
+                zone === 'early' ? T('pressure.early') :
+                  game.state === 'aftercare' ? T('pressure.aftercare') :
+                    T('pressure.idle');
+        }
+      }
+    }
+    if (r.buffChip) {
+      var b = game.buff ? BNP.BUFFS[game.buff] : null;
+      var key = b ? b.id : 'none';
+      if (this.lastBuff !== key) {
+        r.buffChip.textContent = b ? (b.icon + ' ' + T('buff.' + b.id, null, b.name)) : T('hud.nobuff');
+        r.buffChip.classList.toggle('is-active', !!b);
+        this.lastBuff = key;
+      }
+    }
+
+    // the meter zones follow the active buff (Warm Compress widens the window)
+    var eff = game.buffEffect();
+    var zkey = eff.early.toFixed(3) + '|' + eff.perfect.toFixed(3);
+    if (this.lastZoneKey !== zkey) {
+      this.lastZoneKey = zkey;
+      if (r.zoneEarly && r.zonePerfect && r.zoneOver) {
+        var earlyW = Math.max(0, eff.early) * 100;
+        var perfectW = Math.max(0, eff.perfect - eff.early) * 100;
+        r.zoneEarly.style.width = earlyW + '%';
+        r.zonePerfect.style.left = earlyW + '%';
+        r.zonePerfect.style.width = perfectW + '%';
+        r.zoneOver.style.left = (earlyW + perfectW) + '%';
+        r.zoneOver.style.width = Math.max(0, 100 - earlyW - perfectW) + '%';
+      }
+    }
+
+    if (r.hold) {
+      var canHold = game.state === 'playing';
+      if (r.hold.disabled !== !canHold) r.hold.disabled = !canHold;
+    }
+  };
+
+  /* ------------------------------------------------------------------ *
+   * Overlay plumbing
+   * ------------------------------------------------------------------ */
+  UI.prototype.hideOverlay = function () {
+    this.overlay.classList.remove('is-open');
+    this.overlay.innerHTML = '';
+    this.overlay.setAttribute('aria-hidden', 'true');
+    this.root.classList.remove('is-overlay');
+    this._screen = null;
+  };
+
+  UI.prototype.showOverlay = function (html, opts) {
+    opts = opts || {};
+    this.overlay.innerHTML = html;
+    this.overlay.classList.add('is-open');
+    this.overlay.setAttribute('aria-hidden', 'false');
+    this.root.classList.add('is-overlay');
+    var self = this;
+    this.overlay.querySelectorAll('[data-action]').forEach(function (el) {
+      el.addEventListener('click', function (e) {
+        var action = el.getAttribute('data-action');
+        var arg = el.getAttribute('data-arg');
+        self.handle(action, arg, e);
+      });
+    });
+    var first = this.overlay.querySelector('button');
+    if (first && opts.focus !== false && !BNP.reducedMotion()) {
+      try { first.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    }
+  };
+
+  UI.prototype.handle = function (action, arg, ev) {
+    var g = this.game;
+    switch (action) {
+      case 'mode':
+        BNP.track('mode_selected', { mode: arg });
+        // close first: startMode may open the buff picker right after
+        this.hideOverlay();
+        if (g) { g._bhPerfect = 0; g._cystDone = 0; g.startMode(arg, arg === 'daily' ? BNP.utcSeed() : null); }
+        break;
+      case 'buff':
+        if (g) g.pickBuff(arg);
+        this.hideOverlay();
+        break;
+      case 'replay':
+        this.hideOverlay();
+        if (g) { g.replay(); }
+        break;

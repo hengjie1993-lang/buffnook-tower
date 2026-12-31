@@ -1,0 +1,26 @@
+{
+  "id": "p_5k3j3e582m4l2w",
+  "site_id": "s_062c213t13486i",
+  "kind": "page",
+  "path": "/zh/contact",
+  "title": "联系 · BuffNook 高塔",
+  "description": "联系 BuffNook 团队：反馈游戏问题、提交建议或商务合作。我们欢迎关于物理堆塔游戏的任何意见与想法。",
+  "template": "page.html",
+  "content": {
+    "body_html": "<header class=\"page-h1\"><h1 data-i18n=\"contact.h1\">联系</h1></header>\n  \n    <section class=\"sec sec-head\">\n      <h2 data-i18n=\"contact.title1\">问题、反馈、或就打个招呼。</h2>\n      <p class=\"prose\" data-i18n=\"contact.body1\">BuffNook Tower 是一个小型独立项目。每封邮件我们都会读，能回就回。一般几天内会有答复。</p>\n    </section>\n\n    <section class=\"sec\">\n      <span class=\"eyebrow\" data-i18n=\"contact.eyebrow.email\">邮箱</span>\n      <h3><a class=\"mail-link\" href=\"mailto:hello@buffnook.com\">hello<span>@</span>buffnook.com</a></h3>\n      <p class=\"prose\" data-i18n=\"contact.email.desc\">Bug 报告、功能建议、媒体或合作问题。任何与游戏相关的事。</p>\n    </section>\n\n    <section class=\"sec\">\n      <span class=\"eyebrow\" data-i18n=\"contact.eyebrow.response\">预期</span>\n      <p class=\"prose\" data-i18n=\"contact.response.body\">我们是很小的团队。每封都会读，但没法每封都回。如果一周内没收到回复，可以再发一次。</p>\n    </section>\n\n    <section class=\"sec\">\n      <span class=\"eyebrow\">写信之前</span>\n      <h2>这几个问题，先在这里找答案。</h2>\n      <details>\n        <summary>报告 Bug 要附哪些信息？</summary>\n        <p class=\"prose\">请写明你用的设备（电脑还是手机）、浏览器、游戏卡在哪一步，以及能不能稳定重现。有截图更好。这样我们能更快定位问题。</p>\n      </details>\n      <details>\n        <summary>进度不见了，能帮我找回吗？</summary>\n        <p class=\"prose\">进度和成绩只存在你自己浏览器的 localStorage 里，我们没有服务器存档。清除浏览器数据、换设备或用无痕窗口打开，都会看到一份全新的进度，这种丢失我们没法从后台恢复。</p>\n      </details>\n      <details>\n        <summary>商务合作、广告或媒体采访找谁？</summary>\n        <p class=\"prose\">同样发到上面的邮箱，标题写清楚是合作还是采访即可。我们只做与 BuffNook Tower 这款游戏直接相关的合作。</p>\n      </details>\n    </section>",
+    "langs": {
+      "en": "/contact",
+      "zh": "/zh/contact",
+      "xdefault": "/contact"
+    }
+  },
+  "body": "",
+  "game_id": "",
+  "status": "ready",
+  "published_at": 1795057881827,
+  "created_at": 1795056659685,
+  "updated_at": 1795136972502,
+  "noindex": false,
+  "tool": "",
+  "content_updated_at": 0
+}

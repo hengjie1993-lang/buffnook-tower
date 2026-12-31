@@ -1,0 +1,118 @@
+/*!
+ * BuffNook Pop — main.js
+ * Boots the game + UI, wires events, handles resize and the daily streak.
+ */
+(function (global) {
+  'use strict';
+
+  var BNP = global.BNP || (global.BNP = {});
+
+  var instances = [];
+
+  /**
+   * Boot a game instance into a container.
+   * @param {object} opts
+   *   container  element that holds the canvas + hud (position: relative)
+   *   shareUrl   canonical URL used by the share sheet
+   *   showMenu   open the mode menu immediately (default true)
+   */
+  BNP.boot = function (opts) {
+    opts = opts || {};
+    var container = opts.container;
+    if (!container) return null;
+
+    var canvas = container.querySelector('[data-bnp-canvas]') || document.getElementById('bnp-canvas');
+    var overlay = container.querySelector('[data-bnp-overlay]') || document.getElementById('bnp-overlay');
+    if (!canvas) return null;
+
+    var ui = new BNP.UI({
+      root: container,
+      overlay: overlay,
+      shareUrl: opts.shareUrl || 'https://buffnook.com/games/pimple-popping-game'
+    });
+
+    var game = new BNP.Game({
+      canvas: canvas,
+      container: container.querySelector('[data-bnp-stage]') || canvas.parentElement,
+      ui: ui
+    });
+    game.bindKeyboard();
+    ui.game = game;
+
+    game.on('bufoffer', function (buffs) { ui.showBuffPicker(buffs); });
+    // The game owns its state: the picker must close whenever a buff is taken,
+    // even when pickBuff() is called programmatically (embedding, autoplay).
+    game.on('buff', function () { ui.hideOverlay(); });
+    game.on('results', function (res) {
+      game.lastResult = res;
+      ui.showResults(res);
+    });
+    game.on('state', function (state) {
+      container.setAttribute('data-bnp-state', state);
+      if (state === 'idle') ui.showMenu();
+    });
+
+    var resizeTimer = null;
+    global.addEventListener('resize', function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () { game.resize(); }, 80);
+    });
+    global.addEventListener('orientationchange', function () {
+      setTimeout(function () { game.resize(); }, 220);
+    });
+
+    var pauseBtn = container.querySelector('#bnp-pause-btn');
+    if (pauseBtn) {
+      pauseBtn.addEventListener('click', function () {
+        if (game.state === 'playing') { game.pause(); ui.showPause(); }
+      });
+    }
+
+    instances.push(game);
+    BNP.current = game;
+
+    // follow the host site's language (html lang, events, postMessage, storage)
+    if (BNP.i18n && BNP.i18n.watch) BNP.i18n.watch();
+
+    // daily streak bookkeeping
+    var streak = BNP.noteVisit();
+    if (streak >= 3) BNP.unlockAchievement('streak_3');
+
+    if (opts.showMenu !== false) {
+      game.state = 'idle';
+      ui.showMenu();
+    }
+    return game;
+  };
+
+  BNP.destroyAll = function () {
+    instances.forEach(function (g) { g.destroy(); });
+    instances.length = 0;
+  };
+
+  /* Auto-boot on DOM ready for the standalone/embeddable page.
+     Query params: ?mode=chill|timed|daily&autostart=1 */
+  function autoBoot() {
+    var host = document.getElementById('bnp-app');
+    if (!host || host.getAttribute('data-bnp-auto') === 'off') return;
+
+    var params = new URLSearchParams(location.search);
+    var mode = params.get('mode');
+    var auto = params.get('autostart') === '1';
+
+    var game = BNP.boot({ container: host, showMenu: !auto && !mode });
+    if (!game) return;
+
+    if (mode && ['chill', 'timed', 'daily'].indexOf(mode) !== -1) {
+      game._bhPerfect = 0;
+      game._cystDone = 0;
+      game.startMode(mode, mode === 'daily' ? BNP.utcSeed() : null);
+    }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', autoBoot);
+  } else {
+    autoBoot();
+  }
+})(window);

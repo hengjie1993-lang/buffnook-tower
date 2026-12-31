@@ -1,0 +1,26 @@
+{
+  "id": "p_566v496e112f5e",
+  "site_id": "s_062c213t13486i",
+  "kind": "page",
+  "path": "/contact",
+  "title": "Contact · BuffNook Tower",
+  "description": "Get in touch with the BuffNook Tower team. Bug reports, feedback, press inquiries.",
+  "template": "page.html",
+  "content": {
+    "body_html": "<header class=\"page-h1\"><h1 data-i18n=\"contact.h1\">Contact</h1></header>\n  \n    <section class=\"sec sec-head\">\n      <h2 data-i18n=\"contact.title1\">Questions, feedback, or just saying hi.</h2>\n      <p class=\"prose\" data-i18n=\"contact.body1\">BuffNook Tower is a small independent project. We read every message and reply when we can. Expect a response within a few days.</p>\n    </section>\n\n    <section class=\"sec\">\n      <span class=\"eyebrow\" data-i18n=\"contact.eyebrow.email\">Email</span>\n      <h3><a class=\"mail-link\" href=\"mailto:hello@buffnook.com\">hello<span>@</span>buffnook.com</a></h3>\n      <p class=\"prose\" data-i18n=\"contact.email.desc\">Bug reports, feature ideas, press or partnership questions. Anything game-related.</p>\n    </section>\n\n    <section class=\"sec\">\n      <span class=\"eyebrow\" data-i18n=\"contact.eyebrow.response\">What to expect</span>\n      <p class=\"prose\" data-i18n=\"contact.response.body\">We're a tiny team. We read everything but can't reply to every email. If we don't get back within a week, feel free to send a follow-up.</p>\n    </section>\n  ",
+    "langs": {
+      "en": "/contact",
+      "zh": "/zh/contact",
+      "xdefault": "/contact"
+    }
+  },
+  "body": "",
+  "game_id": "",
+  "status": "ready",
+  "published_at": 1795057881827,
+  "created_at": 1795056649056,
+  "updated_at": 1795136933868,
+  "noindex": false,
+  "tool": "",
+  "content_updated_at": 0
+}

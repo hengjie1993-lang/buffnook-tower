@@ -1,0 +1,452 @@
+[
+  {
+    "version": 77,
+    "note": "给正式站换一身新外观：顶栏方块堆品牌标 + 橙牌 + 圆角墨线外框，首页八角票据主框、halftone 标题横条、状态栏五色彩块与 UTC 倒计时、键帽与贴纸入口、右栏票据卡和广告位，补上深浅切换。34 页正文、标题、描述、游戏、评论、广告和域名都没动。",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 839830,
+    "created_at": 1798695490181,
+    "changes": "改了模板 / 样式",
+    "release": "ymp0z6og"
+  },
+  {
+    "version": 76,
+    "note": "票据风视觉换皮：style.css 的 :root tokens 与组件层改为暖纸 #F4EFE6 / 墨线 #1A1918 / 2px 描边 / 4px 4px 0 硬质偏移阴影 / halftone / tabular-nums；layout.html 引入 Fraunces 展示字体。34 条双语页面正文、标题、描述、游戏与评论功能均未改动。",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 827864,
+    "created_at": 1798680524773,
+    "changes": "改了模板 / 样式",
+    "release": "n90v9qg8"
+  },
+  {
+    "version": 75,
+    "note": "修复语言切换链接 /zh/ → /zh 规范地址（layout.html 3 处 + 5 个中文页正文 8 处），消除 301",
+    "actor": "token:t_634j0k4d2u4k1n",
+    "bytes": 827691,
+    "created_at": 1796886852754,
+    "changes": "改了 /zh/buffnook-tower-wont-load、/zh/games、/zh/games-like-buffnook-tower 等 5 个；改了模板 / 样式",
+    "release": "rxtiglst"
+  },
+  {
+    "version": 74,
+    "note": "修复中英文切换：FAQ/评论区固定文案（标题、placeholder、按钮）跟随语言",
+    "actor": "token:t_634j0k4d2u4k1n",
+    "bytes": 873945,
+    "created_at": 1796798998668,
+    "changes": "改了模板 / 样式",
+    "release": "giqbzidb"
+  },
+  {
+    "version": 73,
+    "note": "FAQ 与评论区并入全站两栏排版（左标题右内容）",
+    "actor": "token:t_634j0k4d2u4k1n",
+    "bytes": 872618,
+    "created_at": 1796798542753,
+    "changes": "内容没变（重新发布）",
+    "release": "vq8etqdn"
+  },
+  {
+    "version": 72,
+    "note": "FAQ 与评论区并入全站两栏排版（左标题右内容）",
+    "actor": "token:t_634j0k4d2u4k1n",
+    "bytes": 872618,
+    "created_at": 1796798529309,
+    "changes": "改了模板 / 样式；改了设置",
+    "release": "mn9y0s5l"
+  },
+  {
+    "version": 71,
+    "note": "重做社交分享图（brand_set share_svg）：修复图文重叠、副标题低对比度、与 X 叠加标题重复；layout.html 补引 Inter/JetBrains Mono 字体，消除 design_font_not_loaded 警告",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 875255,
+    "created_at": 1795424885798,
+    "changes": "改了模板 / 样式；改了设置 / 游戏 / 在线工具 / 跳转 / 实验",
+    "release": "2s4qnq62"
+  },
+  {
+    "version": 70,
+    "note": "修复中文页点关于跳回英文的语言保持 bug；Pop 中文页更多游戏内链改中文；移除 Google Fonts 外部请求改系统字体栈提速。PVUV/rt.js 未动。",
+    "actor": "token:t_634j0k4d2u4k1n",
+    "bytes": 874968,
+    "created_at": 1795397236719,
+    "changes": "改了 /zh/pimple-popping-game；改了模板 / 样式；改了设置 / 游戏 / 在线工具 / 跳转 / 实验",
+    "release": "37c31ie9"
+  },
+  {
+    "version": 69,
+    "note": "全站排版优化：矢量高清封面；首页及22页正文改为左标题右正文两栏；修复中文页文字重叠。文案关键词未改。",
+    "actor": "token:t_634j0k4d2u4k1n",
+    "bytes": 826015,
+    "created_at": 1795249497578,
+    "changes": "",
+    "release": "xz5bjhet"
+  },
+  {
+    "version": 68,
+    "note": "首页导航 logo 与页脚品牌名从 BuffNook Tower 改为 BuffNook（新素材 buffnook-logo-word，layout.html 同步）",
+    "actor": "token:t_634j0k4d2u4k1n",
+    "bytes": 814670,
+    "created_at": 1795183609293,
+    "changes": "",
+    "release": "0nqv3cam"
+  },
+  {
+    "version": 67,
+    "note": "排版终版修正：正文栏68ch在视口真正居中，解决贴左右侧空一大片；标题字重800→700/600收敛；段落间距加大；eyebrow收敛。未动文案",
+    "actor": "token:t_634j0k4d2u4k1n",
+    "bytes": 814677,
+    "created_at": 1795183165602,
+    "changes": "",
+    "release": "2896lbhz"
+  },
+  {
+    "version": 66,
+    "note": "英文排版重构：删除 H2 上方三色小条、统一标题字阶(大中小拉开)、正文提亮到主文字色、去掉区块重复分隔线、卡片统一实底、步骤编号收敛、链接只留主色、手机标题不再被压到19px；未动任何标题/描述/H1/正文文案",
+    "actor": "token:t_634j0k4d2u4k1n",
+    "bytes": 813578,
+    "created_at": 1795182837134,
+    "changes": "",
+    "release": "a2k5hwhd"
+  },
+  {
+    "version": 65,
+    "note": "处理引擎 5 条待办：导航回退 Games/About/中文 三项、副标题提亮到 14px 亮色、/games 新增「按玩法找」专题入口+首页内链；落地页 same-game 说明确认已生效；容器居中原为误报标 wontfix",
+    "actor": "token:t_634j0k4d2u4k1n",
+    "bytes": 809572,
+    "created_at": 1795182334144,
+    "changes": "",
+    "release": "t0id3gpv"
+  },
+  {
+    "version": 64,
+    "note": "",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 808754,
+    "created_at": 1795180295729,
+    "changes": "",
+    "release": "31utimm1"
+  },
+  {
+    "version": 63,
+    "note": "",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 807738,
+    "created_at": 1795180181528,
+    "changes": "",
+    "release": "mt60eqi1"
+  },
+  {
+    "version": 62,
+    "note": "处理 5 条引擎待办：/games 标题补全+正文扩写、导航加两个意图页入口、pop 页改打 popping game 主词、新建两个中文意图页并补齐语言切换与 hreflang",
+    "actor": "token:t_634j0k4d2u4k1n",
+    "bytes": 803318,
+    "created_at": 1795179695087,
+    "changes": "",
+    "release": "d22zlgik"
+  },
+  {
+    "version": 61,
+    "note": "",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 803318,
+    "created_at": 1795178120498,
+    "changes": "",
+    "release": "wcn2vdzq"
+  },
+  {
+    "version": 60,
+    "note": "",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 803418,
+    "created_at": 1795178099193,
+    "changes": "",
+    "release": "euterq6v"
+  },
+  {
+    "version": 59,
+    "note": "修复挤痘痘结算页「文字交叠 + 底部被遮盖」：结算面板 overflow:hidden 改为 overflow-x:hidden/overflow-y:auto 并加 overscroll-behavior:contain；退出按钮由面板内 absolute 移到 overlay 层固定（白底药丸、宽窄屏均不压徽章、面板滚动时不消失、语言切换跟随）；徽章行全局留白；矮 16:9 iframe 紧凑排版让结算内容一屏完整显示；embed 页按 ?lang 纠正 html lang；gameVer 56→60 绕开缓存。真实宿主 iframe 下桌面/矮窗/手机/中英四环境、4 徽章最严苛场景验证，0 JS 错误，菜单/设置/暂停无回归。",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 791130,
+    "created_at": 1795167412206,
+    "changes": "",
+    "release": "768scddu"
+  },
+  {
+    "version": 58,
+    "note": "同步挤痘痘小游戏 Pop 最新版：新增结算秀（拟声词/称号徽章/渐变大字分数/破纪录进度条/Play again CTA），新增柔和画面静态模式与 rounds 统计及中英结算文案；JS/CSS 按引擎规则拆为 partials 内联；修复窄屏下结算徽章与「返回上一步」退出按钮重叠；gameVer 54→56 绕开 embed 缓存。真实浏览器验证 desktop+mobile 0 JS 错误。",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 788635,
+    "created_at": 1795166050954,
+    "changes": "",
+    "release": "f4pqcq7d"
+  },
+  {
+    "version": 57,
+    "note": "后台手动发布",
+    "actor": "admin",
+    "bytes": 775741,
+    "created_at": 1795164386406,
+    "changes": "",
+    "release": "z0g9fv1g"
+  },
+  {
+    "version": 56,
+    "note": "后台手动发布",
+    "actor": "admin",
+    "bytes": 775741,
+    "created_at": 1795160688771,
+    "changes": "",
+    "release": "drdurjh9"
+  },
+  {
+    "version": 55,
+    "note": "后台手动发布",
+    "actor": "admin",
+    "bytes": 775741,
+    "created_at": 1795160675042,
+    "changes": "",
+    "release": "bpulrkyx"
+  },
+  {
+    "version": 54,
+    "note": "退出按钮改为返回上一步（站内来路退回上一页，直接打开才回游戏列表）；中文游戏列表页补游戏卡片、修正跳英文页的链接、补 html lang 纠正脚本",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 775741,
+    "created_at": 1795159465025,
+    "changes": "",
+    "release": "48lu9hdc"
+  },
+  {
+    "version": 53,
+    "note": "游戏 iframe 加版本号 v=52 绕过 60 秒缓存，确保退出按钮立即生效",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 774382,
+    "created_at": 1795158869252,
+    "changes": "",
+    "release": "edg253dp"
+  },
+  {
+    "version": 52,
+    "note": "退出按钮改为面板右上角绝对定位，避免菜单出现内部滚动条或遮挡模式卡片",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 774301,
+    "created_at": 1795158675628,
+    "changes": "",
+    "release": "nbxvns7z"
+  },
+  {
+    "version": 51,
+    "note": "游戏内新增退出入口：菜单/暂停/结算面板加「返回游戏列表」按钮，Esc 也可退出；父页面接收 gf:navigate 跳到当前语言游戏列表",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 774012,
+    "created_at": 1795158492288,
+    "changes": "",
+    "release": "6u495yh9"
+  },
+  {
+    "version": 50,
+    "note": "修复中文页游戏仍是英文：播放器入口在点击 Play 前就写入 lang 参数；Tower 游戏读取 ?lang 并兼容站点 postMessage；已加载 iframe 在重载后补发语言通知",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 771146,
+    "created_at": 1795158028350,
+    "changes": "",
+    "release": "6kv1nfw3"
+  },
+  {
+    "version": 49,
+    "note": "中文页 UI 文案本地化：home.html 的 Play/Loading/Like/Share/Fullscreen/FAQ/Community/评论表单等加可选 content.ui_* 覆盖字段（英文页无这些字段，保持原文案），中文游戏页填入中文文案。",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 769785,
+    "created_at": 1795157408584,
+    "changes": "",
+    "release": "d2gaoa3m"
+  },
+  {
+    "version": 48,
+    "note": "修复语言切换时游戏 iframe 未跟随：swap() 会移动 iframe 导致重载、postMessage 丢失，改为在 sync() 里同时校正 iframe src 的 lang 参数（/embed/ 页），中英双向切换后游戏 UI 真正跟随。",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 768365,
+    "created_at": 1795157308580,
+    "changes": "",
+    "release": "ro9ahv7t"
+  },
+  {
+    "version": 47,
+    "note": "接入 BuffNook Pop 中文版：新增 /zh/pimple-popping-game（kind=game，iframe 首屏 ?embed=1&lang=zh）、/zh/pimple-popping-tips、/zh/buffnook-pop-wont-load、/zh/games 四个中文页；4 个英文页 langs 加 zh 双向互指；layout pairs 加 4 组映射并让导航 Games 跟随语言；home.html 的 data-gf-src 支持 content.iframe_url 覆盖。修中文页一处死链。体检 0 error。",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 768012,
+    "created_at": 1795157158451,
+    "changes": "",
+    "release": "8zyvvc85"
+  },
+  {
+    "version": 46,
+    "note": "补齐移动端：游戏模式菜单在窄屏改三卡横排、压缩间距但字号守住12px底线，避免竖排撑爆16:9容器。结合上一版桌面弹窗覆盖全iframe，实测桌面900/760/650与手机390/360/430视口弹窗均零溢出。体检0 error，warning回到既有3条32处。",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 753845,
+    "created_at": 1795156574271,
+    "changes": "",
+    "release": "s4jqpdds"
+  },
+  {
+    "version": 45,
+    "note": "修复 BuffNook Pop 弹窗在 16:9 容器里被裁：embed-buffnook-pop.html 加嵌入适配样式，overlay 覆盖整个 iframe（原先只盖 447px 画面区），并压缩模式菜单内部间距；实测 900/760/650 视口弹窗零溢出，容器保持首屏内。播放器容器与 TDH 未动。",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 753127,
+    "created_at": 1795156384810,
+    "changes": "",
+    "release": "430ns6nh"
+  },
+  {
+    "version": 44,
+    "note": "/games 游戏卡片版式修正：related-grid 改 2 列，去掉固定 width/height 属性让 16:9 封面正常显示（此前 4 列窄容器 + 固定高把封面挤成竖条）。",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 752664,
+    "created_at": 1795155719576,
+    "changes": "",
+    "release": "xs5go3t7"
+  },
+  {
+    "version": 43,
+    "note": "/games 页面加回游戏封面卡片：用引擎 related-grid 样式展示 BuffNook Tower 与 BuffNook Pop 两张封面图+名称+简介+可点链接。此前提取正文时清洗掉 class，导致页面退化为纯文字、看不到游戏。标题描述未动。",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 752658,
+    "created_at": 1795155638076,
+    "changes": "",
+    "release": "xajeel8z"
+  },
+  {
+    "version": 42,
+    "note": "修复 /embed/buffnook-pop 重复导航：补 content.bare=true，让 layout.html 跳过顶部导航与页脚（与 Tower embed 页一致）。仅此一处改动。",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 751718,
+    "created_at": 1795155096866,
+    "changes": "",
+    "release": "2lekrpal"
+  },
+  {
+    "version": 41,
+    "note": "后台手动发布",
+    "actor": "admin",
+    "bytes": 751707,
+    "created_at": 1795154684260,
+    "changes": "",
+    "release": "ojxje5fm"
+  },
+  {
+    "version": 40,
+    "note": "补语言同步：切换中英时向站内 iframe 游戏（BuffNook Pop）postMessage 通知语言；/games 标题再精简。修 /buffnook-pop-wont-load 死链与描述超长。体检 0 error。",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 751423,
+    "created_at": 1795154412479,
+    "changes": "",
+    "release": "ew599zgy"
+  },
+  {
+    "version": 39,
+    "note": "新增第二款游戏 BuffNook Pop：内联游戏源码到 embed-buffnook-pop.html + noindex /embed 页 + 录入游戏；新建 /pimple-popping-game 游戏内页、/pimple-popping-tips、/buffnook-pop-wont-load、/games 内容页；首页与导航加游戏入口（TDH 未动）；home.html 封面 alt/meta 改为可配置。",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 751195,
+    "created_at": 1795154331331,
+    "changes": "",
+    "release": "w8rsykd8"
+  },
+  {
+    "version": 38,
+    "note": "后台手动发布",
+    "actor": "admin",
+    "bytes": 568522,
+    "created_at": 1795153753457,
+    "changes": "",
+    "release": "bvvbdqgc"
+  },
+  {
+    "version": 37,
+    "note": "接入 GameMonetize ads.txt：settings.ads_txt 写入 2 条已授权 AdSense 发布商声明（DIRECT），平台模板中未启用的 60 条以 # 注释原样保留，审核通过后按需取消注释。页面/主题未改。",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 568522,
+    "created_at": 1795140639987,
+    "changes": "",
+    "release": "frcqzfed"
+  },
+  {
+    "version": 36,
+    "note": "",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 565266,
+    "created_at": 1795138948388,
+    "changes": "",
+    "release": "5hahhgvr"
+  },
+  {
+    "version": 35,
+    "note": "",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 565000,
+    "created_at": 1795138927685,
+    "changes": "",
+    "release": "zp4l4zx2"
+  },
+  {
+    "version": 34,
+    "note": "",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 559865,
+    "created_at": 1795138109777,
+    "changes": "",
+    "release": "n5yhfs86"
+  },
+  {
+    "version": 33,
+    "note": "",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 559761,
+    "created_at": 1795137299777,
+    "changes": "",
+    "release": "lsr3taiz"
+  },
+  {
+    "version": 32,
+    "note": "",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 542615,
+    "created_at": 1795136115899,
+    "changes": "",
+    "release": "hlbljjwg"
+  },
+  {
+    "version": 31,
+    "note": "后台手动发布",
+    "actor": "admin",
+    "bytes": 542566,
+    "created_at": 1795135485427,
+    "changes": "",
+    "release": "fg4e4xlf"
+  },
+  {
+    "version": 30,
+    "note": "首页排版优化：正文容器与游戏同宽居中、字号按字阶放大、区块加分隔与 56px 节奏、技巧区改编号列表去重复、手机汉堡回右上角",
+    "actor": "token:t_634j0k4d2u4k1n",
+    "bytes": 542566,
+    "created_at": 1795081180413,
+    "changes": "",
+    "release": "kbe16dvh"
+  },
+  {
+    "version": 29,
+    "note": "按首页 logo 重做 favicon/主屏图标：三层错位方块（绿/橙/米白），去掉原 BN 三角图标",
+    "actor": "token:t_634j0k4d2u4k1n",
+    "bytes": 540305,
+    "created_at": 1795080630090,
+    "changes": "",
+    "release": "ixuenmn3"
+  },
+  {
+    "version": 28,
+    "note": "同步中文首页官方事实/手机玩法/排障/FAQ；新增 /buffnook-tower-wont-load 与 /games-like-buffnook-tower；首页补开发者署名；/tips 加内链",
+    "actor": "token:t_634j0k4d2u4k1n",
+    "bytes": 540305,
+    "created_at": 1795080423074,
+    "changes": "",
+    "release": "1ssywgb6"
+  }
+]

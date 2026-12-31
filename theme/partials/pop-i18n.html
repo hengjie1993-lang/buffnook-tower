@@ -1,0 +1,446 @@
+/*!
+ * BuffNook Pop — i18n.js
+ * Bilingual layer (English / 简体中文).
+ *
+ * The game follows the host site's language. It picks it up from, in order:
+ *   1. ?lang=zh in the URL            (best for iframe embeds)
+ *   2. window.BNP_LANG                (explicit override set by the site)
+ *   3. <html lang="zh-CN">            (same-document language toggle)
+ *   4. a /zh/ path segment            (route-based bilingual site)
+ *   5. localStorage: lang / locale / site-lang
+ *   6. navigator.language             (fallback)
+ *
+ * It also stays in sync after boot:
+ *   - MutationObserver on <html lang>
+ *   - window "storage" event
+ *   - custom events: bnp:lang, langchange, i18n:change, localechange
+ *   - postMessage from a parent frame: { type: 'bnp:lang', lang: 'zh' }
+ *
+ * Manual API (call this from your site's language button):
+ *   BNP.setLang('zh');            // or 'en'
+ *   BNP.i18n.setLang('zh');
+ */
+(function (global) {
+  'use strict';
+
+  var BNP = global.BNP || (global.BNP = {});
+
+  var DICT = {
+    en: {
+      'menu.title': 'BuffNook Pop',
+      'menu.sub': 'Hold to build pressure, release at the right moment, then clean up.',
+      'menu.mode.chill': 'Chill',
+      'menu.mode.chill.desc': 'No timer, no pressure. Clear one face and relax.',
+      'menu.mode.timed': 'Timed',
+      'menu.mode.timed.desc': '60 seconds. Chase the combo multiplier.',
+      'menu.mode.daily': 'Daily',
+      'menu.mode.daily.desc': 'Same face for everyone, resets at 00:00 UTC.',
+      'menu.daily.open': 'Your first finished run today becomes the <strong>official</strong> score.',
+      'menu.daily.locked': 'Official score locked in: <strong>{score}</strong>. Practice is unlimited.',
+      'menu.daily.reset': 'Resets in {time} UTC',
+      'menu.stat.best': 'Best',
+      'menu.stat.combo': 'Best combo',
+      'menu.stat.perfects': 'Perfects',
+      'menu.achievements': 'Achievements ({n}/6)',
+      'menu.settings': 'Settings',
+
+      'buff.pick': 'Pick a buff',
+      'buff.sub': 'Every buff has an upside and a downside. Choose the one that fits how you play.',
+      'buff.warm': 'Warm Compress',
+      'buff.warm.desc': 'The best window is 14% wider on both sides.',
+      'buff.warm.trade': 'Easier to hit, but harder to tell early from perfect.',
+      'buff.ice': 'Ice Pack',
+      'buff.ice.desc': 'Pressure builds 35% slower, so you keep control.',
+      'buff.ice.trade': 'Every pop takes longer — costly in Timed mode.',
+      'buff.steady': 'Steady Hand',
+      'buff.steady.desc': 'Over-pressure is forgiven, but the score caps at x2.',
+      'buff.steady.trade': 'Safe, but you can never reach the top multiplier.',
+
+      'results.rank.ultra': 'Ultra satisfying',
+      'results.rank.very': 'Very satisfying',
+      'results.rank.some': 'Satisfying',
+      'results.rank.low': 'Getting there',
+      'results.rank.none': 'Keep practising',
+      'results.official': 'OFFICIAL SCORE — locked in for today',
+      'results.practice': 'Practice run — official score stays {score}',
+      'results.mode.chill': 'Chill',
+      'results.mode.timed': 'Timed',
+      'results.mode.daily': 'Daily Challenge',
+      'results.seed': 'SEED',
+      'results.stat.perfect': 'Perfect',
+      'results.stat.rate': 'Perfect rate',
+      'results.stat.combo': 'Best combo',
+      'results.stat.satisfaction': 'Satisfaction',
+      'results.replay': 'Play again',
+      'results.nextface': 'Next face',
+      'results.share': 'Share result',
+      'results.menu': 'Main menu',
+      'results.download': 'Download result card',
+      'results.copy': 'Copy game link',
+
+      /* --- results show: titles, badges, onomatopoeia, record progress --- */
+      'results.title.legend': 'Pimple Legend',
+      'results.title.ultra': 'Chief of Dermatology',
+      'results.title.very': 'Rock-steady hands',
+      'results.title.some': 'Solid technique',
+      'results.title.low': 'Warming up',
+      'results.title.none': 'First try',
+      'results.badge.record': 'New record',
+      'results.badge.spotless': 'Spotless',
+      'results.badge.combo': 'Combo machine',
+      'results.badge.perfect': 'All perfect',
+      'results.sfx.clear': 'ALL CLEAR!',
+      'results.sfx.pop': 'POP!',
+      'results.sfx.time': "TIME'S UP!",
+      'results.score.label': 'Score',
+      'results.facts': 'Popped {n} · Round {r}',
+      'results.streak': '{n}-day streak',
+      'results.record.new': 'NEW RECORD!',
+      'results.record.close': '{n} points to beat your best',
+      'results.record.first': 'First round — set the pace',
+      'results.record.hint': 'One more round breaks your record',
+
+      'pause.title': 'Paused',
+      'pause.resume': 'Resume',
+      'pause.quit': 'Quit round',
+
+      'settings.title': 'Settings',
+      'settings.sfx': 'Sound effects',
+      'settings.music': 'Music',
+      'settings.vibrate': 'Vibration',
+      'settings.motion': 'Reduced motion',
+      'settings.soft': 'Soft visuals',
+      'settings.note': 'Soft visuals softens the skin palette and removes the harsh red warning tones.',
+      'settings.done': 'Done',
+
+      'hud.nobuff': 'No buff',
+      'hud.combo': 'combo {n}  x{m}',
+      'hud.hold': 'HOLD',
+      'hud.pause': 'Pause',
+
+      'pressure.idle': 'Hold a pimple to build pressure',
+      'pressure.early': 'Keep holding…',
+      'pressure.perfect': 'Release now — Perfect window!',
+      'pressure.over': 'Too much! Let go!',
+      'pressure.aftercare': 'Clean the marks, then tap the patch',
+
+      'game.tooearly': 'Too early',
+      'game.clean': 'Clean!',
+      'game.notout': 'Not out yet',
+      'game.layer': 'Layer out ({n})',
+      'game.notready': 'Not ready',
+      'game.deeppop': 'Deep pop!',
+      'game.ouch': 'Ouch!',
+      'game.cleanup': 'Clean up first',
+      'game.tappatch': 'Tap the patch',
+      'game.allclear': 'All clear!',
+
+      'toast.achievement': '🏅 {title} — {desc}',
+      'toast.copied': 'Game link copied — paste it anywhere!',
+      'toast.copyfail': 'Copy failed — the link is {url}',
+      'toast.copytheurl': 'Copy the link: {url}',
+
+      'share.text': 'I scored {score} in BuffNook Pop ({mode})!',
+
+      'ach.first_perfect.title': 'First Pop',
+      'ach.first_perfect.desc': 'Land your very first Perfect pop.',
+      'ach.combo_10.title': 'Combo Machine',
+      'ach.combo_10.desc': 'Reach a 10 pop combo.',
+      'ach.face_clear.title': 'Spotless',
+      'ach.face_clear.desc': 'Clear an entire face.',
+      'ach.blackhead_master.title': 'Blackhead Master',
+      'ach.blackhead_master.desc': 'Land 5 Perfect blackheads in one round.',
+      'ach.cyst_handler.title': 'Cyst Handler',
+      'ach.cyst_handler.desc': 'Finish 3 cysts in one round.',
+      'ach.streak_3.title': 'Three Day Streak',
+      'ach.streak_3.desc': 'Come back three days in a row.'
+    },
+
+    zh: {
+      'menu.title': 'BuffNook Pop 挤痘痘',
+      'menu.sub': '按住蓄压，在最佳时机松手，最后把皮肤收拾干净。',
+      'menu.mode.chill': '休闲',
+      'menu.mode.chill.desc': '没有计时，没有失败。清完一张脸就收工。',
+      'menu.mode.timed': '计时',
+      'menu.mode.timed.desc': '60 秒。冲连击倍率。',
+      'menu.mode.daily': '每日',
+      'menu.mode.daily.desc': '全球同一张脸，00:00 UTC 刷新。',
+      'menu.daily.open': '今天第一局完成的成绩就是<strong>官方分</strong>。',
+      'menu.daily.locked': '官方分已锁定：<strong>{score}</strong>，之后都算练习局。',
+      'menu.daily.reset': '{time} UTC 后刷新',
+      'menu.stat.best': '最高分',
+      'menu.stat.combo': '最高连击',
+      'menu.stat.perfects': 'Perfect 数',
+      'menu.achievements': '成就（{n}/6）',
+      'menu.settings': '设置',
+
+      'buff.pick': '选一个 Buff',
+      'buff.sub': '每个 Buff 都有好处也有代价，挑一个适合你手感的。',
+      'buff.warm': '热敷',
+      'buff.warm.desc': '最佳区间两侧各加宽 14%。',
+      'buff.warm.trade': '更容易命中，但也更难分辨“太早”和“刚好”。',
+      'buff.ice': '冰敷',
+      'buff.ice.desc': '压力上升慢 35%，控制感更强。',
+      'buff.ice.trade': '每一颗都更慢——计时模式里很吃亏。',
+      'buff.steady': '稳手',
+      'buff.steady.desc': '过度按压会被原谅，但分数上限只有 x2。',
+      'buff.steady.trade': '安全，但永远堆不到最高倍率。',
+
+      'results.rank.ultra': '极度解压',
+      'results.rank.very': '非常解压',
+      'results.rank.some': '挺解压',
+      'results.rank.low': '还差点意思',
+      'results.rank.none': '再练练',
+      'results.official': '官方成绩 — 今天已锁定',
+      'results.practice': '练习局 — 官方分保持 {score}',
+      'results.mode.chill': '休闲',
+      'results.mode.timed': '计时',
+      'results.mode.daily': '每日挑战',
+      'results.seed': '种子',
+      'results.stat.perfect': 'Perfect',
+      'results.stat.rate': 'Perfect 率',
+      'results.stat.combo': '最高连击',
+      'results.stat.satisfaction': '爽感值',
+      'results.replay': '再来一局',
+      'results.nextface': '换下一张脸',
+      'results.share': '分享成绩',
+      'results.menu': '返回主菜单',
+      'results.download': '下载成绩卡',
+      'results.copy': '复制游戏链接',
+
+      /* --- 结算秀：称号 / 徽章 / 拟声词 / 破纪录进度 --- */
+      'results.title.legend': '神级挤痘师',
+      'results.title.ultra': '科室主任',
+      'results.title.very': '手稳如山',
+      'results.title.some': '手法在线',
+      'results.title.low': '还在热身',
+      'results.title.none': '初次上手',
+      'results.badge.record': '破纪录',
+      'results.badge.spotless': '清脸达人',
+      'results.badge.combo': '连击狂人',
+      'results.badge.perfect': '全程 Perfect',
+      'results.sfx.clear': '清光光！',
+      'results.sfx.pop': '啵！',
+      'results.sfx.time': '时间到！',
+      'results.score.label': '本局得分',
+      'results.facts': '挤爆 {n} 颗 · 第 {r} 局',
+      'results.streak': '连续第 {n} 天',
+      'results.record.new': '新纪录！',
+      'results.record.close': '还差 {n} 分破纪录',
+      'results.record.first': '首局出手 · 定个基调',
+      'results.record.hint': '再来一局就能刷新纪录',
+
+      'pause.title': '已暂停',
+      'pause.resume': '继续',
+      'pause.quit': '退出本局',
+
+      'settings.title': '设置',
+      'settings.sfx': '音效',
+      'settings.music': '音乐',
+      'settings.vibrate': '震动',
+      'settings.motion': '减少动效',
+      'settings.soft': '柔和画面',
+      'settings.note': '柔和画面会淡化肤色、去掉刺眼的红色警示。',
+      'settings.done': '完成',
+
+      'hud.nobuff': '无 Buff',
+      'hud.combo': '连击 {n}  x{m}',
+      'hud.hold': '按住',
+      'hud.pause': '暂停',
+
+      'pressure.idle': '按住一颗痘痘开始蓄压',
+      'pressure.early': '继续按住…',
+      'pressure.perfect': '现在松手！Perfect 窗口',
+      'pressure.over': '按过头了，快松手！',
+      'pressure.aftercare': '先清掉残留，再点修复贴',
+
+      'game.tooearly': '太早了',
+      'game.clean': '干净利落！',
+      'game.notout': '还没挤出来',
+      'game.layer': '剥掉一层（剩 {n}）',
+      'game.notready': '还没到时候',
+      'game.deeppop': '深层爆开！',
+      'game.ouch': '哎哟！',
+      'game.cleanup': '先清理干净',
+      'game.tappatch': '点一下修复贴',
+      'game.allclear': '全部搞定！',
+
+      'toast.achievement': '🏅 {title} — {desc}',
+      'toast.copied': '链接已复制，粘贴到任何地方吧！',
+      'toast.copyfail': '复制失败，链接是 {url}',
+      'toast.copytheurl': '手动复制链接：{url}',
+
+      'share.text': '我在 BuffNook Pop（{mode}）拿了 {score} 分！',
+
+      'ach.first_perfect.title': '第一颗 Perfect',
+      'ach.first_perfect.desc': '拿到你的第一个 Perfect。',
+      'ach.combo_10.title': '连击机器',
+      'ach.combo_10.desc': '达成 10 连击。',
+      'ach.face_clear.title': '清脸达人',
+      'ach.face_clear.desc': '清空一整张脸。',
+      'ach.blackhead_master.title': '黑头大师',
+      'ach.blackhead_master.desc': '一局里挤掉 5 颗 Perfect 黑头。',
+      'ach.cyst_handler.title': '囊肿处理者',
+      'ach.cyst_handler.desc': '一局里处理完 3 颗囊肿。',
+      'ach.streak_3.title': '连续三天',
+      'ach.streak_3.desc': '连续三天回来玩。'
+    }
+  };
+
+  var LANGS = ['en', 'zh'];
+  var current = 'en';
+  var listeners = [];
+  var locked = false;           // true when the host set the language explicitly
+  var applied = false;
+
+  function normalize(lang) {
+    if (!lang) return null;
+    var l = String(lang).toLowerCase().replace(/_/g, '-');
+    if (l.indexOf('zh') === 0) return 'zh';
+    if (l.indexOf('en') === 0) return 'en';
+    return null;
+  }
+
+  function fmt(str, params) {
+    if (!params) return str;
+    return String(str).replace(/\{(\w+)\}/g, function (m, k) {
+      return params[k] != null ? params[k] : m;
+    });
+  }
+
+  var I18N = {
+    langs: LANGS.slice(),
+    get lang() { return current; },
+
+    /** Translate a key. Falls back to English, then to the supplied default. */
+    t: function (key, params, fallback) {
+      var d = DICT[current] || DICT.en;
+      var s = (d && d[key] != null) ? d[key]
+        : (DICT.en[key] != null ? DICT.en[key] : null);
+      if (s == null) s = (fallback != null ? fallback : key);
+      return fmt(s, params);
+    },
+
+    /** Change the language and notify the UI. */
+    setLang: function (lang, opts) {
+      opts = opts || {};
+      var n = normalize(lang);
+      if (!n) return current;
+      if (opts.lock) locked = true;
+      if (n === current && applied) return current;
+      current = n;
+      applied = true;
+      // NOTE: we deliberately do NOT touch <html lang> — that attribute belongs
+      // to the host site and rewriting it could break its SEO / hreflang setup.
+      // The active game language is exposed as data-bnp-lang on the game root.
+      listeners.forEach(function (fn) {
+        try { fn(current); } catch (e) { console.error(e); }
+      });
+      try {
+        document.dispatchEvent(new CustomEvent('bnp:langchange', { detail: { lang: current } }));
+      } catch (e) { /* ignore */ }
+      return current;
+    },
+
+    onChange: function (fn) {
+      if (typeof fn === 'function') listeners.push(fn);
+      return function () {
+        var i = listeners.indexOf(fn);
+        if (i >= 0) listeners.splice(i, 1);
+      };
+    },
+
+    /** Force the language and stop auto-detection from overriding it. */
+    lock: function (lang) { return I18N.setLang(lang, { lock: true }); },
+
+    detect: function () {
+      var candidates = [];
+
+      try {
+        var q = new URLSearchParams(location.search).get('lang');
+        if (q) candidates.push(q);
+      } catch (e) { /* ignore */ }
+
+      if (global.BNP_LANG) candidates.push(global.BNP_LANG);
+
+      try {
+        var htmlLang = document.documentElement.getAttribute('lang');
+        if (htmlLang) candidates.push(htmlLang);
+      } catch (e) { /* ignore */ }
+
+      try {
+        if (/\/zh(\/|$|\?)/i.test(location.pathname)) candidates.push('zh');
+      } catch (e) { /* ignore */ }
+
+      try {
+        ['lang', 'locale', 'site-lang', 'preferred-language'].forEach(function (k) {
+          var v = global.localStorage.getItem(k);
+          if (v) candidates.push(v);
+        });
+      } catch (e) { /* ignore */ }
+
+      try {
+        if (navigator.language) candidates.push(navigator.language);
+      } catch (e) { /* ignore */ }
+
+      for (var i = 0; i < candidates.length; i++) {
+        var n = normalize(candidates[i]);
+        if (n) return n;
+      }
+      return 'en';
+    },
+
+    /** Wire the live-follow sources. Called once at boot. */
+    watch: function () {
+      // 1) <html lang> attribute changes (same-document language toggle)
+      try {
+        var mo = new MutationObserver(function () {
+          if (locked) return;
+          var l = document.documentElement.getAttribute('lang');
+          if (l) I18N.setLang(l);
+        });
+        mo.observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+      } catch (e) { /* ignore */ }
+
+      // 2) localStorage changed in another tab
+      try {
+        global.addEventListener('storage', function (e) {
+          if (locked) return;
+          if (!e.key) { I18N.setLang(I18N.detect()); return; }
+          if (['lang', 'locale', 'site-lang', 'preferred-language'].indexOf(e.key) >= 0) {
+            if (e.newValue) I18N.setLang(e.newValue);
+          }
+        });
+      } catch (e) { /* ignore */ }
+
+      // 3) custom events fired by the host site
+      ['bnp:lang', 'langchange', 'i18n:change', 'localechange'].forEach(function (name) {
+        try {
+          document.addEventListener(name, function (e) {
+            var lang = (e.detail && (e.detail.lang || e.detail.locale || e.detail.language))
+              || e.lang || global.BNP_LANG;
+            I18N.setLang(lang);
+          });
+        } catch (err) { /* ignore */ }
+      });
+
+      // 4) parent frame tells the embedded game (iframe case)
+      try {
+        global.addEventListener('message', function (e) {
+          var d = e.data;
+          if (!d || typeof d !== 'object') return;
+          if (d.type === 'bnp:lang' || d.type === 'setlang') {
+            I18N.setLang(d.lang || d.locale);
+          }
+        });
+      } catch (e) { /* ignore */ }
+    }
+  };
+
+  BNP.i18n = I18N;
+  BNP.setLang = function (lang) { return I18N.setLang(lang); };
+
+  // first detection happens as early as possible
+  I18N.setLang(I18N.detect());
+
+})(window);

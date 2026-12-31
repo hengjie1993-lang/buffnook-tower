@@ -1,0 +1,3394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BuffNook Tower — a 2.5D physics stacking game</title>
+<meta name="description" content="Stack 12 blocks, use five physics buffs, and bank your height before the tower falls. A daily UTC challenge and an endless sandbox.">
+<meta name="theme-color" content="#1B1714">
+<style>/* ============================================================
+   BuffNook Tower - site + game UI
+   ============================================================ */
+:root {
+  --bg-0: #1B1714;
+  --bg-1: #26201B;
+  --bg-2: #2F2721;
+  --line: #3E342C;
+  --line-soft: rgba(237, 230, 218, 0.10);
+  --ink: #EDE6DA;
+  --ink-dim: #B3A99A;
+  --amber: #E8963A;
+  --amber-deep: #8A4A12;
+  --lime: #C6E03A;
+  --slate: #38BDF8;
+  --warn: #E8745E;
+  --radius: 14px;
+  --topbar: 58px;
+  --font: "Inter", "Avenir Next", "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: "JetBrains Mono", "SF Mono", ui-monospace, Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  background: var(--bg-0);
+  color: var(--ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+button { font: inherit; color: inherit; }
+a { color: inherit; text-decoration: none; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+body.lang-en .lang-zh { display: none !important; }
+body.lang-zh .lang-en { display: none !important; }
+
+/* ---------- 顶栏 ---------- */
+.topbar {
+  height: var(--topbar);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 18px;
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: rgba(24, 20, 17, 0.88);
+  border-bottom: 1px solid var(--line-soft);
+  backdrop-filter: blur(14px);
+}
+.brand { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
+.brand-mark { display: block; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
+.brand-text { font-size: 15px; letter-spacing: .02em; font-weight: 600; }
+.brand-text b { font-weight: 800; }
+
+.mode-switch {
+  display: flex;
+  gap: 3px;
+  padding: 3px;
+  margin-left: 6px;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.025);
+  flex-shrink: 0;
+}
+.mode-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 13px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-dim);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .01em;
+  cursor: pointer;
+  transition: color .16s, background .16s, border-color .16s;
+}
+.mode-pill:hover { color: var(--ink); }
+.mode-pill.active {
+  color: var(--bg-0);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.mode-pill.active svg { color: var(--bg-0); }
+
+.topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.icon-btn {
+  height: 32px;
+  min-width: 32px;
+  padding: 0 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  background: transparent;
+  color: var(--ink-dim);
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 600;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.icon-btn:hover { color: var(--ink); border-color: var(--line); background: rgba(255,255,255,.03); }
+.icon-btn .slash { display: none; }
+.icon-btn.off .slash { display: block; }
+.icon-btn.off .wave { display: none; }
+
+/* ---------- 工作台 ---------- */
+.workbench {
+  height: calc(100dvh - var(--topbar));
+  min-height: 600px;
+  padding: 0 18px;
+  display: flex;
+  flex-direction: column;
+}
+.statbar {
+  /* 固定在画布边框外的正上方：不 sticky，绝不覆盖画布顶部的待放积木 */
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  width: fit-content;
+  max-width: calc(100% - 24px);
+  margin: 9px auto 9px;
+  padding: 6px 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  color: var(--ink-dim);
+  font-variant-numeric: tabular-nums;
+  background: rgba(24, 20, 17, 0.88);
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.30);
+  backdrop-filter: blur(8px);
+}
+.stat { display: flex; align-items: baseline; gap: 7px; }
+.s-label { font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; opacity: .62; }
+.s-value { font-family: var(--mono); font-size: 13px; font-weight: 600; color: var(--ink); letter-spacing: -.01em; }
+.s-sep { width: 1px; height: 12px; background: var(--line-soft); }
+/* 数据条合并进顶栏：与模式切换、静音/暂停同一行 */
+.topbar .statbar {
+  flex: 1 1 auto;
+  width: auto;
+  max-width: none;
+  margin: 0 4px;
+  padding: 0 10px;
+  justify-content: center;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 360px;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: #16120F;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+#game { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
+
+/* 下一块预览卡 */
+.next-card {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  z-index: 3;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 236px;
+  padding: 9px 12px 9px 8px;
+  border: 1px solid rgba(237, 230, 218, 0.13);
+  border-radius: 12px;
+  background: rgba(27, 23, 20, 0.82);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+  pointer-events: none;
+}
+#next-canvas { width: 56px; height: 44px; display: block; flex: 0 0 auto; margin-top: 2px; }
+.next-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
+.next-label { font-size: 8px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-dim); opacity: .72; }
+.next-name { font-size: 13px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
+.next-buff { font-size: 10px; color: var(--ink-dim); line-height: 1.35; }
+.next-buff.has-buff { color: var(--amber); }
+.next-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px solid var(--line-soft);
+  min-width: 0;
+}
+.next-line-label { font-size: 8px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim); opacity: .6; white-space: nowrap; }
+.next-next { font-size: 10px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.next-next.has-buff { color: var(--lime); }
+
+/* ---------- 控制栏 ---------- */
+.controls {
+  width: 100%;
+  max-width: 1100px;
+  margin: 10px auto 0;
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+}
+.keycap {
+  position: relative;
+  height: 52px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: linear-gradient(180deg, #322A23, #241E19);
+  box-shadow: 0 3px 0 #100D0B, inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  color: var(--ink);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-weight: 700;
+  transition: transform .06s ease, box-shadow .06s ease, filter .15s;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.keycap:hover { filter: brightness(1.08); }
+.keycap:active { transform: translateY(3px); box-shadow: 0 0 0 #100D0B, inset 0 1px 0 rgba(255, 255, 255, 0.07); }
+.keycap:disabled { cursor: default; filter: none; }
+.keycap.rot { width: 64px; flex: 0 0 64px; flex-direction: column; gap: 0; }
+.keycap.rot .k-icon { font-size: 21px; line-height: 1; font-weight: 400; }
+.keycap.rot .k-sub { font-family: var(--mono); font-size: 8px; color: var(--ink-dim); letter-spacing: .02em; }
+.keycap.drop {
+  flex: 1;
+  background: var(--amber);
+  border-color: #F3A64B;
+  color: #1B1714;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .01em;
+  box-shadow: 0 3px 0 var(--amber-deep), inset 0 1px 0 rgba(255, 255, 255, 0.32);
+}
+.keycap.drop .k-icon { font-size: 19px; font-weight: 800; }
+.keycap.drop:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--amber-deep), inset 0 1px 0 rgba(255,255,255,.2); }
+.keycap.drop:disabled { background: #2B241E; color: var(--ink-dim); border-color: var(--line); box-shadow: 0 3px 0 #171310; transform: none; }
+.keycap.lock {
+  width: 118px;
+  flex: 0 0 118px;
+  flex-direction: column;
+  gap: 0;
+  font-size: 12px;
+  color: var(--ink-dim);
+  background: rgba(255, 255, 255, 0.02);
+  box-shadow: 0 3px 0 #100D0B, inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+.keycap.lock .lock-title { display: flex; align-items: center; gap: 5px; font-weight: 700; }
+.keycap.lock .lock-sub { display: none; font-family: var(--mono); font-size: 9px; opacity: .72; margin-top: 1px; }
+.keycap.lock.ready {
+  color: var(--lime);
+  border-color: rgba(198, 224, 58, 0.75);
+  background: rgba(198, 224, 58, 0.07);
+  box-shadow: 0 3px 0 rgba(138, 158, 34, 0.5), inset 0 0 0 1px rgba(198, 224, 58, 0.18), 0 0 18px rgba(198, 224, 58, 0.10);
+}
+.keycap.lock.ready .lock-sub { display: block; }
+.keycap.lock:disabled { opacity: 1; }
+
+.keys {
+  margin: 8px auto 12px;
+  font-size: 10px;
+  letter-spacing: .03em;
+  color: var(--ink-dim);
+  opacity: .5;
+  text-align: center;
+}
+
+/* ---------- 覆盖层 ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(14, 11, 9, 0.72);
+  backdrop-filter: blur(4px);
+  animation: fade .18s ease;
+}
+.overlay[hidden] { display: none; }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.panel {
+  width: min(386px, 100%);
+  max-height: 100%;
+  overflow: auto;
+  background: var(--bg-1);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 22px 22px 18px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+.panel h2 { margin: 6px 0 4px; font-size: 23px; letter-spacing: -.01em; }
+.p-kicker { font-size: 9px; letter-spacing: .22em; color: var(--amber); font-weight: 700; }
+.p-sub { margin: 0 0 14px; color: var(--ink-dim); font-size: 12px; line-height: 1.55; }
+.p-modes { display: grid; gap: 8px; margin: 12px 0 10px; }
+.p-mode {
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg-2);
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+.p-mode:hover { border-color: var(--amber); background: #352C24; }
+.p-mode b { display: block; font-size: 14px; margin-bottom: 3px; }
+.p-mode small { display: block; font-size: 10.5px; color: var(--ink-dim); line-height: 1.45; }
+.p-btn {
+  width: 100%;
+  margin-top: 8px;
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.p-btn:hover { border-color: var(--ink-dim); }
+.p-btn.primary { background: var(--amber); border-color: var(--amber); color: var(--bg-0); font-weight: 800; }
+.p-btn.lime { border-color: rgba(198, 224, 58, 0.5); color: var(--lime); }
+.p-meta { margin-top: 10px; font-size: 10px; line-height: 1.6; color: var(--ink-dim); font-variant-numeric: tabular-nums; }
+.p-big { font-family: var(--mono); font-size: 46px; font-weight: 700; letter-spacing: -.03em; color: var(--amber); margin: 2px 0 8px; }
+.p-stat { display: flex; justify-content: space-between; gap: 14px; padding: 5px 0; border-bottom: 1px dashed var(--line-soft); font-size: 12px; }
+.p-stat span:first-child { color: var(--ink-dim); }
+.p-stat span:last-child { font-variant-numeric: tabular-nums; text-align: right; }
+.panel .p-buffs { font-size: 12px; color: var(--ink-dim); line-height: 1.6; margin-top: 8px; }
+.panel a { color: var(--amber); }
+
+/* 结算面板右上角关闭按钮 */
+.p-close {
+  appearance: none;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  border: 1px solid rgba(237, 230, 218, 0.18);
+  border-radius: 8px;
+  background: rgba(24, 20, 17, 0.5);
+  color: var(--ink-dim);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background .15s, color .15s, transform .1s;
+}
+.p-close:hover { background: rgba(237, 230, 218, 0.16); color: var(--ink); }
+.p-close:active { transform: scale(0.92); }
+
+/* panel 是 absolute/relative 定位容器，让 .p-close 的 absolute 能钉在它右上角 */
+.panel { position: relative; }
+
+/* 矮屏（横屏手机）：结算面板改双列，数据在左、按钮在右，保证一屏看全 */
+@media (max-height: 640px) and (min-width: 640px) {
+  .overlay { padding: 10px; }
+  .panel {
+    width: min(700px, 100%);
+    max-height: 100%;
+    padding: 12px 16px;
+    display: grid;
+    grid-auto-flow: row dense;
+    grid-template-columns: minmax(0, 1fr) 214px;
+    column-gap: 20px;
+    align-items: start;
+    overflow: auto;
+  }
+  .panel > .p-kicker,
+  .panel > .p-big,
+  .panel > .p-stat,
+  .panel > .p-meta,
+  .panel > .p-buffs,
+  .panel > h2,
+  .panel > .p-sub { grid-column: 1; }
+  .panel > .p-btn,
+  .panel > .p-modes { grid-column: 2; }
+  .panel > .p-big { font-size: 32px; margin: 0 0 4px; }
+  .panel > .p-stat { padding: 3px 0; }
+  .panel > .p-btn { height: 34px; margin-top: 6px; }
+}
+
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translate(-50%, 8px);
+  background: rgba(27, 23, 20, 0.94);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  font-size: 12px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .16s, transform .16s;
+  z-index: 6;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- 内容区 ---------- */
+.site-content {
+  border-top: 1px solid var(--line-soft);
+  margin-top: 54px;
+  padding: 72px 20px 24px;
+  background:
+    radial-gradient(1100px 420px at 50% 0%, rgba(232, 150, 58, 0.055), transparent 70%),
+    var(--bg-0);
+}
+.wrap { width: 100%; max-width: 1020px; margin: 0 auto; }
+.sec-head { max-width: 760px; }
+.sec-head.sub { margin-top: 64px; }
+.eyebrow { font-size: 10px; letter-spacing: .24em; color: var(--amber); font-weight: 700; }
+.sec-head h2 { margin: 8px 0 10px; font-size: clamp(24px, 3.2vw, 34px); letter-spacing: -.02em; line-height: 1.15; }
+.sec-lead { margin: 0; color: var(--ink-dim); font-size: 14px; line-height: 1.7; max-width: 680px; }
+
+.rule-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 30px; }
+.rule {
+  padding: 20px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.022);
+}
+.rule .num { font-family: var(--mono); font-size: 11px; color: var(--amber); }
+.rule h3 { margin: 9px 0 7px; font-size: 15px; }
+.rule p { margin: 0; color: var(--ink-dim); font-size: 12.5px; line-height: 1.65; }
+
+.buff-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 30px; }
+.buff-card {
+  position: relative;
+  padding: 18px 16px 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.022);
+}
+.buff-glyph {
+  display: inline-flex;
+  width: 32px; height: 32px;
+  align-items: center; justify-content: center;
+  border-radius: 9px;
+  font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 700;
+  border: 1px solid currentColor;
+}
+.buff-card h3 { margin: 11px 0 6px; font-size: 14px; }
+.buff-card p { margin: 0 0 10px; font-size: 11.5px; line-height: 1.6; color: var(--ink-dim); }
+.buff-card.glue .buff-glyph { color: var(--lime); }
+.buff-card.lead .buff-glyph { color: #CFC6B8; }
+.buff-card.float .buff-glyph { color: var(--slate); }
+.buff-card.ice .buff-glyph { color: #CBD2D2; }
+.buff-card.expand .buff-glyph { color: var(--amber); }
+.buff-tag { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim); opacity: .65; }
+
+.faq { margin-top: 24px; border-top: 1px solid var(--line-soft); }
+.faq details { border-bottom: 1px solid var(--line-soft); }
+.faq summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 16px 30px 16px 0;
+  position: relative;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after {
+  content: '+';
+  position: absolute; right: 4px; top: 50%;
+  transform: translateY(-50%);
+  color: var(--amber);
+  font-size: 18px;
+  font-weight: 400;
+}
+.faq details[open] summary::after { content: '−'; }
+.faq p { margin: 0 0 18px; max-width: 720px; color: var(--ink-dim); font-size: 12.5px; line-height: 1.7; }
+
+/* ---------- 页脚 ---------- */
+.site-footer {
+  border-top: 1px solid var(--line-soft);
+  padding: 26px 20px 34px;
+}
+.footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.footer-brand { display: flex; align-items: baseline; gap: 10px; font-size: 13px; }
+.footer-brand b { font-weight: 800; }
+.footer-brand small { color: var(--ink-dim); font-size: 11px; opacity: .7; }
+.footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
+.footer-links a { font-size: 11.5px; color: var(--ink-dim); transition: color .15s; }
+.footer-links a:hover { color: var(--ink); }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 900px) {
+  .buff-grid { grid-template-columns: repeat(2, 1fr); }
+  .rule-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 720px) {
+  :root { --topbar: 54px; }
+  .topbar { padding: 0 12px; gap: 8px; }
+  .brand-text { display: none; }
+  .mode-switch { margin-left: 0; }
+  .mode-pill { height: 28px; padding: 0 10px; font-size: 11px; }
+  .mode-pill svg { display: none; }
+  .topbar-actions { gap: 4px; }
+  .icon-btn { height: 30px; min-width: 30px; padding: 0 7px; }
+  .workbench { height: auto; min-height: calc(100dvh - var(--topbar)); padding: 0 10px; }
+  .statbar { gap: 6px; padding: 5px 12px; margin: 7px auto 7px; flex-wrap: nowrap; }
+  .stat { gap: 3px; }
+  .s-label { font-size: 8px; letter-spacing: .04em; }
+  .s-value { font-size: 11px; }
+  .s-sep { height: 10px; }
+  .stage { height: 56vh; min-height: 320px; border-radius: 13px; }
+  .next-card { left: 8px; top: 8px; width: clamp(112px, 36vw, 142px); padding: 5px 7px 5px 5px; gap: 6px; border-radius: 10px; }
+  #next-canvas { width: 34px; height: 28px; margin-top: 1px; }
+  .next-label { font-size: 7px; letter-spacing: .1em; }
+  .next-name { font-size: 10.5px; }
+  .next-buff { font-size: 8px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .next-line { gap: 4px; margin-top: 3px; padding-top: 3px; }
+  .next-line-label { display: none; }
+  .next-next { font-size: 8.5px; }
+  .controls { gap: 6px; margin-top: 8px; }
+  .keycap { height: 50px; border-radius: 11px; }
+  .keycap.rot { width: 52px; flex: 0 0 52px; }
+  .keycap.lock { width: 102px; flex: 0 0 102px; font-size: 11px; }
+  .keycap.drop { font-size: 12.5px; }
+  .keys { display: none; }
+  .site-content { margin-top: 34px; padding: 52px 16px 16px; }
+  .sec-head.sub { margin-top: 46px; }
+  .buff-grid { grid-template-columns: 1fr; }
+  .footer-inner { flex-direction: column; align-items: flex-start; }
+  .p-big { font-size: 40px; }
+}
+@media (max-height: 690px) and (min-width: 721px) {
+  .workbench { height: calc(100dvh - var(--topbar)); min-height: 0; }
+  .statbar { margin: 6px auto 6px; }
+  .stage { min-height: 0; }
+  .keycap { height: 46px; }
+  .keys { display: none; }
+}
+@media (max-height: 560px) {
+  .workbench { height: calc(100dvh - var(--topbar)); min-height: 0; }
+  .stage { height: auto; min-height: 0; }
+  .keys { display: none; }
+  .keycap { height: 44px; }
+  .next-card { transform: scale(.88); transform-origin: top left; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* ---------- Embed mode (iframe 嵌入站点外壳时) ---------- */
+html.embed-mode { --topbar: 48px; }
+.embed-mode .site-content,
+.embed-mode .site-footer { display: none !important; }
+
+/* 顶栏在 embed 下只保留一行：Daily/Sandbox + 数据条 + 静音/暂停 */
+.embed-mode .topbar {
+  display: flex !important;
+  height: var(--topbar);
+  padding: 0 10px;
+  gap: 8px;
+}
+.embed-mode .topbar .brand { display: none !important; }
+.embed-mode .topbar-actions { display: flex !important; }
+.embed-mode .topbar-actions .lang-btn { display: none !important; }
+.embed-mode .mode-switch { margin-left: 0; }
+
+/* 主菜单 overlay 在 embed-mode 下也隐藏（游戏自动开局），但结算 overlay 始终可见 */
+.embed-mode .overlay.menu { display: none !important; }
+.embed-mode .overlay { /* 结算面板保持可见 */ }
+
+.embed-mode .site {
+  height: 100dvh;
+  max-width: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* 关键：workbench 必须给顶栏让位，否则底部控制栏会被裁掉 */
+.embed-mode .workbench {
+  flex: 1 1 auto;
+  height: auto !important;
+  min-height: 0;
+  padding: 8px 10px 10px;
+  gap: 8px;
+  justify-content: flex-start;
+}
+.embed-mode .stage { flex: 1 1 auto; height: auto; min-height: 0; }
+.embed-mode .controls { flex: 0 0 auto; margin-top: 0; }
+.embed-mode .keys { display: none; }
+.embed-mode body { overflow: hidden; }
+
+/* 窄屏：顶栏允许折成两行，控制栏始终留在画布下方 */
+@media (max-width: 760px) {
+  .embed-mode .topbar {
+    height: auto;
+    min-height: 44px;
+    padding: 5px 8px;
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .embed-mode .topbar .statbar {
+    order: 3;
+    flex: 1 0 100%;
+    justify-content: space-between;
+    margin: 0;
+    padding: 0 2px;
+  }
+  .embed-mode .topbar .s-label { font-size: 9px; letter-spacing: .06em; }
+}
+</style>
+</head>
+<body>
+<script>
+// Embed mode: ?embed=1 in URL hides topbar/footer/content for iframe embedding
+(function(){
+  try {
+    var params = new URLSearchParams(location.search);
+    if (params.get('embed') === '1' || window.top !== window.self && params.get('embed') !== '0') {
+      document.documentElement.classList.add('embed-mode');
+    }
+  } catch(e){}
+})();
+</script>
+<div class="site">
+
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="BuffNook Tower">
+      <svg class="brand-mark" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+        <rect x="3" y="17" width="12" height="6" rx="1.4" fill="#EDE6DA"/>
+        <path d="M15 17h3v6h-3z" fill="#B7AC9C"/>
+        <rect x="6.5" y="10.5" width="12" height="6" rx="1.4" fill="#E8963A"/>
+        <path d="M18.5 10.5h3v6h-3z" fill="#A35F1F"/>
+        <rect x="10" y="4" width="12" height="6" rx="1.4" fill="#C6E03A"/>
+        <path d="M22 4h3v6h-3z" fill="#8A9E22"/>
+        <rect x="3" y="17" width="12" height="1" fill="rgba(255,255,255,.55)"/>
+        <rect x="6.5" y="10.5" width="12" height="1" fill="rgba(255,255,255,.55)"/>
+        <rect x="10" y="4" width="12" height="1" fill="rgba(255,255,255,.55)"/>
+      </svg>
+      <span class="brand-text">BuffNook <b>Tower</b></span>
+    </a>
+
+    <nav class="mode-switch" aria-label="Game mode">
+      <button class="mode-pill" id="mode-daily" data-mode="daily" type="button">
+        <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="11" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M2 6.5h12M5.5 1.8v3M10.5 1.8v3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span id="t-mode-daily">Daily</span>
+      </button>
+      <button class="mode-pill" id="mode-sandbox" data-mode="sandbox" type="button">
+        <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M2.2 8c0-2.4 1.6-4 3.4-4 1.7 0 2.6 1.1 3.4 2.1.8 1 1.5 1.9 2.9 1.9 1.2 0 2-1 2-2s-.8-2-2-2c-1.4 0-2.1 1-2.9 2M13.8 8c0 2.4-1.6 4-3.4 4-1.7 0-2.6-1.1-3.4-2.1-.8-1-1.5-1.9-2.9-1.9-1.2 0-2 1-2 2s.8 2 2 2c1.4 0 2.1-1 2.9-2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span id="t-mode-sandbox">Sandbox</span>
+      </button>
+    </nav>
+
+    <div class="statbar" role="group" aria-label="Run stats">
+      <div class="stat"><span class="s-label" id="t-height">Height</span><b class="s-value" id="hud-height">0 cm</b></div>
+      <i class="s-sep" aria-hidden="true"></i>
+      <div class="stat"><span class="s-label" id="t-best">Best</span><b class="s-value" id="hud-best">0 cm</b></div>
+      <i class="s-sep" aria-hidden="true"></i>
+      <div class="stat"><span class="s-label" id="t-blocks">Blocks</span><b class="s-value" id="hud-count">0/12</b></div>
+      <i class="s-sep" aria-hidden="true"></i>
+      <div class="stat"><span class="s-label" id="t-streak">Streak</span><b class="s-value" id="hud-streak">0 d</b></div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="icon-btn" id="btn-sound" type="button" aria-label="Sound">
+        <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 7.5h3l4-3.2v11.4l-4-3.2H3z" fill="currentColor"/><path class="wave" d="M13 6.7a4.6 4.6 0 0 1 0 6.6M15.4 4.6a8 8 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path class="slash" d="M3.5 3.5l13 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+      <button class="icon-btn lang-btn" id="btn-lang" type="button" aria-label="Language">中文</button>
+      <button class="icon-btn" id="btn-pause" type="button" aria-label="Pause">Ⅱ</button>
+    </div>
+  </header>
+
+  <main class="workbench" id="top">
+    <div class="stage" id="canvas-wrap">
+      <canvas id="game" aria-label="BuffNook Tower game area"></canvas>
+
+      <div class="next-card" id="next-card">
+        <canvas id="next-canvas" aria-hidden="true"></canvas>
+        <div class="next-body">
+          <span class="next-label" id="t-next">Now dropping</span>
+          <b class="next-name" id="next-name">Beam</b>
+          <span class="next-buff" id="next-buff">Plain block</span>
+          <div class="next-line">
+            <span class="next-line-label" id="t-nextline">Next up</span>
+            <b class="next-next" id="next-next-name">—</b>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="overlay" id="overlay"><div class="panel" id="panel"></div></div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <div class="controls">
+      <button class="keycap rot" id="btn-rotL" type="button" aria-label="Rotate left">
+        <span class="k-icon">↺</span><span class="k-sub">-15°</span>
+      </button>
+      <button class="keycap drop" id="btn-drop" type="button">
+        <span class="k-icon">↓</span><span id="t-tapdrop">Tap to drop</span>
+      </button>
+      <button class="keycap rot" id="btn-rotR" type="button" aria-label="Rotate right">
+        <span class="k-icon">↻</span><span class="k-sub">+15°</span>
+      </button>
+      <button class="keycap lock" id="btn-lock" type="button" disabled>
+        <span class="lock-title"><span aria-hidden="true">🔒</span> <span id="t-lock">Bank it</span></span>
+        <span class="lock-sub" id="lock-sub"></span>
+      </button>
+    </div>
+    <p class="keys" id="t-keys">← → aim · Q E rotate · Space drop · L bank · P pause</p>
+  </main>
+
+  <section class="site-content" id="about">
+    <div class="wrap">
+      <header class="sec-head">
+        <span class="eyebrow">THE GAME</span>
+        <h2 class="lang-en">Build high. Know when to stop.</h2>
+        <h2 class="lang-zh">盖得高，更要懂得收手。</h2>
+        <p class="sec-lead lang-en">BuffNook Tower is a precision stacking toy: twelve blocks, real rigid-body physics and five unpredictable buffs. Drop, balance, then bank your height before the tower gives up.</p>
+        <p class="sec-lead lang-zh">BuffNook Tower 是一款讲究手感的物理堆塔小游戏：12 块积木、真实的刚体物理、5 种不可预测的 Buff。瞄准、落下、找平衡，然后在塔倒之前封顶结算。</p>
+      </header>
+
+      <div class="rule-grid">
+        <article class="rule">
+          <span class="num">01</span>
+          <h3 class="lang-en">Aim & drop</h3><h3 class="lang-zh">瞄准，落下</h3>
+          <p class="lang-en">Drag anywhere on the bench to move the block. Tap the orange key or press Space to release it. Rotate in 15° steps with ↺ ↻, Q or E. Every block lands on a seesaw beam: weight off the pivot tips it, so spread blocks left and right and keep counterweighting to hold it level.</p>
+          <p class="lang-zh">在台面上拖动即可移动积木，点橙色键帽或按空格落下。用 ↺ ↻、Q / E 以 15° 为单位旋转。积木落在跷跷板横梁上：偏离支点就会倾斜，把积木分散摆在左右两侧不断配重，才能保持横梁水平。</p>
+        </article>
+        <article class="rule">
+          <span class="num">02</span>
+          <h3 class="lang-en">Bank the height</h3><h3 class="lang-zh">及时封顶</h3>
+          <p class="lang-en">After three blocks you may bank it. The tower must stay still for 1.5 seconds. If it collapses while confirming you keep 50%; a collapse before banking scores 40%.</p>
+          <p class="lang-zh">放下 3 块后即可封顶，塔需静止 1.5 秒。确认期间坠塌按 50% 计分，未封顶直接坠塌按 40% 计分。</p>
+        </article>
+        <article class="rule">
+          <span class="num">03</span>
+          <h3 class="lang-en">Daily & sandbox</h3><h3 class="lang-zh">每日与沙盒</h3>
+          <p class="lang-en">The daily run gives everyone the same 12 blocks, reset at 00:00 UTC. Your first finished run is your official score; replays are practice. Sandbox has no block limit.</p>
+          <p class="lang-zh">每日挑战全球同图，UTC 00:00 刷新。当天第一把完成的对局记为正式分，之后重玩为练习局。沙盒模式不限块数。</p>
+        </article>
+      </div>
+
+      <header class="sec-head sub">
+        <span class="eyebrow">BUFF CODEX</span>
+        <h2 class="lang-en">Five physics buffs. Three help, two hurt.</h2>
+        <h2 class="lang-zh">五种物理 Buff，三种帮忙，两种捣乱。</h2>
+        <p class="sec-lead lang-en">Buffs arrive attached to a block: the first block is always plain, then every second block carries one — six per run. Read the preview card before you commit.</p>
+        <p class="sec-lead lang-zh">Buff 会附着在积木上：第 1 块永远是普通积木，之后每隔一块必带 Buff——一局共 6 个。落手前先看左上角预览卡，同一块积木可能救塔，也可能终结本局。</p>
+      </header>
+
+      <div class="buff-grid">
+        <article class="buff-card glue">
+          <span class="buff-glyph">G</span>
+          <h3 class="lang-en">Sticky Glue</h3><h3 class="lang-zh">强力胶</h3>
+          <p class="lang-en">Welds to the block it lands on and draws glowing gold welds at the contact point. The joint never lets go — perfect for awkward overhangs.</p>
+          <p class="lang-zh">落地立刻焊死下方积木，并在接触点画出金色发光焊点。连接永不脱开，适合处理难放的悬挑。</p>
+          <span class="buff-tag lang-en">Favorable</span><span class="buff-tag lang-zh">增益</span>
+        </article>
+        <article class="buff-card lead">
+          <span class="buff-glyph">Pb</span>
+          <h3 class="lang-en">Heavy Lead</h3><h3 class="lang-zh">3× 铅块</h3>
+          <p class="lang-en">Three times denser, four rivets and a steel-gray shell. It slams the beam down on its side.</p>
+          <p class="lang-zh">密度 3 倍，铁灰铆钉外壳。落在一侧就把跷跷板狠狠压沉，是配重博弈的关键。</p>
+          <span class="buff-tag lang-en">Favorable</span><span class="buff-tag lang-zh">增益</span>
+        </article>
+        <article class="buff-card float">
+          <span class="buff-glyph">He</span>
+          <h3 class="lang-en">Helium Float</h3><h3 class="lang-zh">反重力浮块</h3>
+          <p class="lang-en">Eighty percent lighter, translucent cyan with up arrows, lifted by a constant upward force. It hates being buried.</p>
+          <p class="lang-zh">半透青蓝配向上箭头，重量仅 20% 并持续上浮。它非常讨厌被埋在下面。</p>
+          <span class="buff-tag lang-en">Favorable</span><span class="buff-tag lang-zh">增益</span>
+        </article>
+        <article class="buff-card ice">
+          <span class="buff-glyph">*</span>
+          <h3 class="lang-en">Ice Block</h3><h3 class="lang-zh">滑溜冰块</h3>
+          <p class="lang-en">Ice-blue gloss stripes and almost zero friction. It will slide, spin and take the tower with it.</p>
+          <p class="lang-zh">冰蓝高光斜条纹，摩擦系数接近零。它会滑动、打转，并带着整座塔一起走。</p>
+          <span class="buff-tag lang-en">Risky</span><span class="buff-tag lang-zh">风险</span>
+        </article>
+        <article class="buff-card expand">
+          <span class="buff-glyph">+</span>
+          <h3 class="lang-en">Expand</h3><h3 class="lang-zh">膨胀块</h3>
+          <p class="lang-en">Acid-lime with outward arrows. Swells 35% about 0.8 s after it lands — a wide cap, or a slow-motion explosion.</p>
+          <p class="lang-zh">酸柠绿配向外扩张箭头。落地约 0.8 秒后肉眼可见地膨胀 35%——可以当宽帽檐，也可能变成慢动作爆炸。</p>
+          <span class="buff-tag lang-en">Risky</span><span class="buff-tag lang-zh">风险</span>
+        </article>
+      </div>
+
+      <header class="sec-head sub">
+        <span class="eyebrow">FAQ</span>
+        <h2 class="lang-en">Good to know</h2><h2 class="lang-zh">常见问题</h2>
+      </header>
+      <div class="faq">
+        <details>
+          <summary><span class="lang-en">When does the daily reset?</span><span class="lang-zh">每日挑战什么时候刷新？</span></summary>
+          <p class="lang-en">Every day at 00:00 UTC. The main menu shows a countdown and your local reset time. Everyone gets the same twelve blocks and buffs for that UTC date.</p>
+          <p class="lang-zh">每天 UTC 00:00 刷新，主菜单会显示倒计时和对应的本地时间。同一 UTC 日期内，所有玩家的 12 块积木与 Buff 完全一致。</p>
+        </details>
+        <details>
+          <summary><span class="lang-en">Why did my run score less than its height?</span><span class="lang-zh">为什么得分比塔高少？</span></summary>
+          <p class="lang-en">Banking while stable scores 100% of the height. A collapse during the 1.5-second confirmation keeps 50%. Falling before you bank keeps 40% of the last stable height.</p>
+          <p class="lang-zh">稳定封顶得 100% 高度分；1.5 秒确认期间坠塌保留 50%；未封顶坠塌只保留最后稳定高度的 40%。</p>
+        </details>
+        <details>
+          <summary><span class="lang-en">What is the difference between official and practice?</span><span class="lang-zh">正式分和练习分有什么区别？</span></summary>
+          <p class="lang-en">Only your first completed daily run counts as the official score. Later runs are practice: they are saved separately and never overwrite the official result.</p>
+          <p class="lang-zh">当天第一把完成的每日对局记为正式分。之后重玩属于练习局，单独记录，不会覆盖正式成绩。</p>
+        </details>
+        <details>
+          <summary><span class="lang-en">Is my progress stored online?</span><span class="lang-zh">进度存在云端吗？</span></summary>
+          <p class="lang-en">No. Everything is stored locally in your browser. Clearing site data or using private mode will erase your bests and streak. Sound is off by default.</p>
+          <p class="lang-zh">不。所有进度只保存在本机浏览器中。清除站点数据或使用无痕模式会丢失成绩与连签。游戏默认静音。</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-brand">
+        <span>BuffNook <b>Tower</b></span>
+        <small>© 2026 BuffNook</small>
+      </div>
+      <nav class="footer-links">
+        <a href="/about" target="_blank" rel="noopener">About</a>
+        <a href="/privacy" target="_blank" rel="noopener">Privacy</a>
+        <a href="/terms" target="_blank" rel="noopener">Terms</a>
+        <a href="/disclaimer" target="_blank" rel="noopener">Disclaimer</a>
+        <a href="/contact" target="_blank" rel="noopener">Contact</a>
+      </nav>
+    </div>
+  </footer>
+
+  <div class="sr-only" id="live" aria-live="polite"></div>
+</div>
+<script>{{> partials/tower-planck0 }}{{> partials/tower-planck1 }}</script>
+<script>/* ============================================================
+   BuffNook Tower - core
+   常量 / PRNG / 序列生成 / 形状库 / Buff 库 / i18n
+   纯数据层：不引用 DOM，不引用 window，不使用 Math.random。
+   ============================================================ */
+
+const RULES_VERSION = 1;
+const STEP = 1 / 120;          // 固定物理步长（秒）
+const MAX_FRAME = 0.1;         // 单帧最多追赶时间
+const MAX_STEPS = 8;           // 单帧最多追赶步数
+const PX_PER_M = 50;           // 1 米 = 50 逻辑像素
+const VISIBLE_W_M = 16;        // 可见宽度（米）
+const BASE_W_M = 3;            // 底座宽度（米）
+const DAILY_COUNT = 12;        // 每日挑战积木数
+
+// 跷跷板支点（Seesaw Pedestal）
+const BEAM_HALF_W = 2.4;       // 横梁半长（米）
+const BEAM_THICK = 0.26;       // 横梁厚度（米）
+const PIVOT_Y = -BEAM_THICK / 2; // 转轴中心（横梁顶面 = 0）
+const TILT_LIMIT = 9 * Math.PI / 180; // 最大倾斜角 ±9°（再大高塔必倒，手感过虐）
+const BEAM_SPRING = 168;       // 支点回正力矩（N·m/rad）：比初版软，偏心重量能真实压歪横梁，但不会一碰就压到限位
+const PLINTH_TOP = -0.94;      // 实验台基座顶面
+
+// 天空里程碑线
+const MILESTONES = [
+  { cm: 80, en: 'Coffee Mug', zh: '咖啡杯' },
+  { cm: 160, en: 'Office Cat', zh: '办公猫' },
+  { cm: 250, en: 'Bicycle', zh: '自行车' },
+  { cm: 380, en: 'Giraffe', zh: '长颈鹿' },
+  { cm: 550, en: 'Street Lamp', zh: '路灯' },
+  { cm: 750, en: 'Double-decker', zh: '双层巴士' },
+  { cm: 1000, en: 'Office Block', zh: '办公楼' }
+];
+
+const COLORS = {
+  bg0: '#1B1714', bg1: '#26201B', ink: '#EDE6DA', inkDim: '#B3A99A',
+  amber: '#E8963A', lime: '#C6E03A', warn: '#E8745E',
+  lead: '#6E6A63', ice: '#CBD2D2', float: '#A9C7D6',
+  line: '#4A4038', shadow: '#100D0B'
+};
+
+// 积木轮换配色：暖骨白 / 琥珀橙 / 酸柠绿 / 哑光石板蓝
+const BLOCK_PALETTE = ['#EDE6DA', '#E8963A', '#C6E03A', '#38BDF8'];
+
+/* ---------- 32 位纯整数 PRNG（跨引擎一致） ---------- */
+function xmur3(str) {
+  let h = 1779033703 ^ str.length;
+  for (let i = 0; i < str.length; i++) {
+    h = Math.imul(h ^ str.charCodeAt(i), 3432918353);
+    h = (h << 13) | (h >>> 19);
+  }
+  return function () {
+    h = Math.imul(h ^ (h >>> 16), 2246822507);
+    h = Math.imul(h ^ (h >>> 13), 3266489909);
+    return (h ^= h >>> 16) >>> 0;
+  };
+}
+
+function sfc32(a, b, c, d) {
+  return function () {
+    a >>>= 0; b >>>= 0; c >>>= 0; d >>>= 0;
+    let t = (a + b) | 0;
+    a = b ^ (b >>> 9);
+    b = (c + (c << 3)) | 0;
+    c = (c << 21) | (c >>> 11);
+    d = (d + 1) | 0;
+    t = (t + d) | 0;
+    c = (c + t) | 0;
+    return (t >>> 0) / 4294967296;
+  };
+}
+
+function streams(seedKey) {
+  const base = 'buffnook-tower|r' + RULES_VERSION + '|' + seedKey;
+  const mk = (tag) => {
+    const s = xmur3(base + '|' + tag);
+    return sfc32(s(), s(), s(), s());
+  };
+  return { shape: mk('shape'), buff: mk('buff'), gap: mk('gap'), spin: mk('spin'), x: mk('x'), tilt: mk('tilt') };
+}
+
+function pickWeighted(rng, items) {
+  let total = 0;
+  for (const it of items) total += it.weight;
+  let r = rng() * total;
+  for (const it of items) { r -= it.weight; if (r <= 0) return it; }
+  return items[items.length - 1];
+}
+
+/* ---------- 形状库（单位：米，坐标相对几何中心） ---------- */
+// outline: 渲染外轮廓（可凹）；parts: 物理凸多边形分解
+const SHAPES = [
+  {
+    id: 'S1', en: 'Beam', zh: '长条', weight: 15, rotationStep: 30, tone: 'ink',
+    outline: [[-1.45,-0.4],[1.45,-0.4],[1.6,-0.25],[1.6,0.25],[1.45,0.4],[-1.45,0.4],[-1.6,0.25],[-1.6,-0.25]],
+    parts: [[[-1.45,-0.4],[1.45,-0.4],[1.6,-0.25],[1.6,0.25],[1.45,0.4],[-1.45,0.4],[-1.6,0.25],[-1.6,-0.25]]]
+  },
+  {
+    id: 'S2', en: 'Trapezoid', zh: '梯形', weight: 13, rotationStep: 30, tone: 'amber',
+    outline: [[-1.4,-0.5],[1.4,-0.5],[0.95,0.5],[-0.95,0.5]],
+    parts: [[[-1.4,-0.5],[1.4,-0.5],[0.95,0.5],[-0.95,0.5]]]
+  },
+  {
+    id: 'S3', en: 'Wedge', zh: '楔块', weight: 13, rotationStep: 15, tone: 'ink',
+    outline: [[-1.15,-0.75],[1.15,-0.75],[0,0.85]],
+    parts: [[[-1.15,-0.75],[1.15,-0.75],[0,0.85]]]
+  },
+  {
+    id: 'S4', en: 'Hex', zh: '六棱', weight: 7, rotationStep: 60, tone: 'lime',
+    outline: [[-0.74,-0.85],[0.74,-0.85],[1.48,0],[0.74,0.85],[-0.74,0.85],[-1.48,0]],
+    parts: [[[-0.74,-0.85],[0.74,-0.85],[1.48,0],[0.74,0.85],[-0.74,0.85],[-1.48,0]]]
+  },
+  {
+    id: 'S5', en: 'Capsule', zh: '胶囊', weight: 8, rotationStep: 15, tone: 'amber',
+    outline: [[-0.95,-0.45],[0.95,-0.45],[1.2,-0.2],[1.2,0.2],[0.95,0.45],[-0.95,0.45],[-1.2,0.2],[-1.2,-0.2]],
+    parts: [[[-0.95,-0.45],[0.95,-0.45],[1.2,-0.2],[1.2,0.2],[0.95,0.45],[-0.95,0.45],[-1.2,0.2],[-1.2,-0.2]]]
+  },
+  {
+    id: 'S6', en: 'Bridge', zh: '拱桥', weight: 7, rotationStep: 15, tone: 'ink',
+    outline: [[-1.55,-0.8],[-0.85,-0.8],[-0.85,0.3],[0.85,0.3],[0.85,-0.8],[1.55,-0.8],[1.55,0.8],[-1.55,0.8]],
+    parts: [
+      [[-1.55,-0.8],[-0.85,-0.8],[-0.85,0.3],[-1.55,0.3]],
+      [[0.85,-0.8],[1.55,-0.8],[1.55,0.3],[0.85,0.3]],
+      [[-1.55,0.3],[1.55,0.3],[1.55,0.8],[-1.55,0.8]]
+    ]
+  },
+  {
+    id: 'S7', en: 'Dome', zh: '半圆', weight: 7, rotationStep: 15, tone: 'lime',
+    outline: [[-1.2,0],[1.2,0],[1.05,0.5],[0.68,0.95],[0,1.15],[-0.68,0.95],[-1.05,0.5]],
+    parts: [[[-1.2,0],[1.2,0],[1.05,0.5],[0.68,0.95],[0,1.15],[-0.68,0.95],[-1.05,0.5]]]
+  },
+  {
+    id: 'S8', en: 'Kite', zh: '风筝', weight: 6, rotationStep: 15, tone: 'amber',
+    outline: [[0,0.95],[1.2,0.1],[0,-0.75],[-0.78,0.22]],
+    parts: [[[0,0.95],[1.2,0.1],[0,-0.75],[-0.78,0.22]]]
+  },
+  {
+    // 直角楔形：右侧竖直、左侧斜切，重心明显偏右
+    id: 'S9', en: 'Right Wedge', zh: '直角楔形', weight: 12, rotationStep: 15, tone: 'ink',
+    outline: [[-1.05,-0.55],[0.95,-0.55],[0.95,0.52],[-0.15,0.52]],
+    parts: [[[-1.05,-0.55],[0.95,-0.55],[0.95,0.52],[-0.15,0.52]]]
+  },
+  {
+    // 斜梯形：上下底错位，天然不对称
+    id: 'S10', en: 'Skew Trapezoid', zh: '斜梯形', weight: 12, rotationStep: 15, tone: 'amber',
+    outline: [[-1.05,-0.5],[0.55,-0.5],[0.95,0.55],[-0.75,0.55]],
+    parts: [[[-1.05,-0.5],[0.55,-0.5],[0.95,0.55],[-0.75,0.55]]]
+  }
+];
+
+// 积木整体缩小（×0.62）：为跷跷板两侧留出充足的配重摆放空间
+const SHAPE_SCALE = 0.62;
+for (const s of SHAPES) {
+  s.outline = s.outline.map(([x, y]) => [x * SHAPE_SCALE, y * SHAPE_SCALE]);
+  s.parts = s.parts.map((poly) => poly.map(([x, y]) => [x * SHAPE_SCALE, y * SHAPE_SCALE]));
+  s.halfW = Math.max(...s.outline.map((v) => Math.abs(v[0])));
+  s.halfH = Math.max(...s.outline.map((v) => Math.abs(v[1])));
+}
+
+const STABLE_SHAPES = SHAPES.filter((s) => s.id === 'S1' || s.id === 'S2' || s.id === 'S7');
+
+// 随机初始倾斜角池：小角度最常见，±45° 偶发制造紧张感
+const TILT_POOL = [15, 15, 15, 30, 30, -15, -15, -15, -30, -30, 45, -45];
+
+/* ---------- Buff 库 ---------- */
+// body：Buff 专属主体色（一眼分辨）；badge：积木上的醒目标签
+const BUFFS = {
+  glue:   { id: 'glue',   en: 'Sticky Glue', zh: '强力胶', glyph: 'G', favorable: true,  tone: 'lime',
+            body: '#E0A32E', edge: '#FFE7A6', badgeEn: 'GLUE', badgeZh: '粘合',
+            hintEn: 'Welds to the block it lands on', hintZh: '落地立即粘死下方积木' },
+  lead:   { id: 'lead',   en: 'Heavy Lead',  zh: '铅块', glyph: 'Pb', favorable: true, tone: 'lead',
+            body: '#5C5955', edge: '#8E8981', badgeEn: '3× LEAD', badgeZh: '3× 铅块',
+            hintEn: '3× denser — sinks the beam', hintZh: '3 倍重量，压沉跷跷板' },
+  float:  { id: 'float',  en: 'Helium Float',zh: '反重力浮块', glyph: 'He', favorable: true, tone: 'float',
+            body: '#8CD3E6', edge: '#E4F7FD', badgeEn: 'FLOAT', badgeZh: '浮块',
+            hintEn: 'Floats upward, 80% lighter', hintZh: '上浮 80%，轻到会飘' },
+  ice:    { id: 'ice',    en: 'Ice Block',   zh: '滑溜冰块', glyph: '*', favorable: false, tone: 'ice',
+            body: '#B4D4E4', edge: '#F0FBFF', badgeEn: 'ICE', badgeZh: '冰块',
+            hintEn: 'Near-zero friction — very slippery', hintZh: '几乎零摩擦，超滑' },
+  expand: { id: 'expand', en: 'Expand',      zh: '膨胀块', glyph: '+', favorable: false, tone: 'amber',
+            body: '#C6E03A', edge: '#EDF9A8', badgeEn: 'EXPAND', badgeZh: '膨胀',
+            hintEn: 'Swells 35% after 0.8 seconds', hintZh: '落地 0.8 秒后膨胀 35%' }
+};
+const BUFF_IDS = Object.keys(BUFFS);
+const FAVORABLE_BUFFS = BUFF_IDS.filter((id) => BUFFS[id].favorable);
+
+/* ---------- 序列生成（纯函数） ---------- */
+// Buff 节奏：第 1 块普通积木定基调，从第 2 块起每 2 块必带 Buff
+// item# 2,4,6,8,10,12 → 6 个 Buff，5 种全部登场 + 一个重复
+function generateSequence(seedKey, count, isDaily) {
+  const r = streams(seedKey);
+  const items = [];
+  const firstTwo = [STABLE_SHAPES[Math.floor(r.shape() * STABLE_SHAPES.length)],
+                    STABLE_SHAPES[Math.floor(r.shape() * STABLE_SHAPES.length)]];
+
+  // 洗牌后轮换，保证 6 个 Buff 槽位里 5 种都出现
+  const deck = BUFF_IDS.slice();
+  for (let i = deck.length - 1; i > 0; i--) {
+    const j = Math.floor(r.buff() * (i + 1)) % (i + 1);
+    const t = deck[i]; deck[i] = deck[j]; deck[j] = t;
+  }
+  const buffOrder = [];
+  while (buffOrder.length < 6) buffOrder.push(...deck);
+
+  for (let i = 0; i < count; i++) {
+    let shape;
+    if (i < 2) shape = firstTwo[i];
+    else {
+      let guard = 0;
+      do { shape = pickWeighted(r.shape, SHAPES); guard++; }
+      while (guard < 12 && items[i-1] && items[i-2] &&
+             items[i-1].shape === shape.id && items[i-2].shape === shape.id);
+    }
+
+    // 偶数序号（第 2、4、6… 块）带 Buff
+    let buff = null;
+    if (i >= 1 && i % 2 === 1) buff = buffOrder[Math.floor(i / 2) % buffOrder.length];
+
+    const step = shape.rotationStep;
+    // 第一块必须平放居中，保证开局稳定
+    const spin = i < 2 ? 0 : (step ? (Math.floor(r.spin() * (360 / step)) * step) : 0);
+    // 随机初始倾斜：从第 2 块起每块都带一个角度，逼玩家主动修正而不是一直点正中间
+    const tilt = i === 0 ? 0 : TILT_POOL[Math.floor(r.tilt() * TILT_POOL.length) % TILT_POOL.length];
+    const x = i === 0 ? 0 : (r.x() - 0.5) * 1.0; // 建议落点（提示用）
+    items.push({ shape: shape.id, buff, spin, tilt, x });
+  }
+
+  // 兜底：确保至少 3 个 Buff 且含有利型（防止 count 很小时节奏失效）
+  if (count >= 3) {
+    let n = items.filter((it) => it.buff).length;
+    for (let i = count - 1; i >= 2 && n < 3; i--) {
+      if (!items[i].buff) { items[i].buff = buffOrder[n % buffOrder.length]; n++; }
+    }
+    if (!items.some((it) => it.buff && BUFFS[it.buff].favorable)) {
+      const idx = items.findIndex((it) => it.buff);
+      items[idx >= 0 ? idx : count - 1].buff =
+        FAVORABLE_BUFFS[Math.floor(r.buff() * FAVORABLE_BUFFS.length) % FAVORABLE_BUFFS.length];
+    }
+  }
+  void isDaily;
+  return items;
+}
+
+function todayId() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+/* ---------- i18n ---------- */
+const I18N = {
+  en: {
+    title: 'BuffNook Tower', tagline: 'Build high. Know when to stop.',
+    daily: 'Daily', sandbox: 'Sandbox', dailyDesc: 'Same 12 blocks for everyone, UTC',
+    sandboxDesc: 'No limit. Bank your height anytime.',
+    next: 'Next', nextUp: 'Next block', plain: 'Plain block',
+    current: 'Now dropping', nextPreviewLine: 'Next up',
+    blocks: 'Blocks', height: 'Height', peak: 'Peak', score: 'Score',
+    best: 'Best', streak: 'Streak', days: 'd', attempts: 'tries',
+    lock: 'Bank it', locking: 'Holding...', lockHint: 'Stable 1.5s to bank',
+    guaranteed: 'Guaranteed', official: 'Official', practice: 'Practice',
+    officialScore: 'Official score', practiceBest: 'Practice best',
+    runOfficial: 'Official attempt', runPractice: 'Practice run',
+    rotateL: 'Rotate left', rotateR: 'Rotate right', pause: 'Pause', resume: 'Resume',
+    sound: 'Sound', lang: '语言', lowGfx: 'Eco mode', reset: 'Reset progress',
+    nowBank: 'If bank now', ifFall: 'If it falls', tapDrop: 'Tap to drop',
+    tapStart: 'Tap / click to drop', dragHint: 'Drag to aim, release to drop',
+    ended: 'Run over', locked: 'Banked', collapsed: 'Collapsed', completed: 'Completed',
+    playAgain: 'Play again', backMenu: 'Modes', shareText: 'Copy result',
+    shareImage: 'Save image', share: 'Share', copied: 'Copied',
+    restart: 'Retry', utcReset: 'Next set in', localTime: 'local',
+    tooSoon: 'Need 3 blocks to bank', unstable: 'Tower not steady',
+    buffsUsed: 'Buffs used', rules: 'rules', help: 'How to play',
+    muteHint: 'Sound is off by default', storageOff: 'Progress will not be saved in this mode.',
+    confirmReset: 'Erase all local progress?', keyHint: '← → aim · Q E rotate · Space drop · L bank · P pause',
+    goto: 'Play at buffnook.com', frameBlocked: 'This game must be played on buffnook.com',
+    reduced: 'Reduced motion', auto: 'Auto', on: 'On', off: 'Off',
+    buffNone: 'No buff', tabAim: 'Aim'
+  },
+  'zh-CN': {
+    title: 'BuffNook 高塔', tagline: '盖得高，更要懂得收手。',
+    daily: '每日挑战', sandbox: '沙盒', dailyDesc: '全球同图 12 块，按 UTC 刷新',
+    sandboxDesc: '不限块数，随时封顶结算。',
+    next: '下一块', nextUp: '下一块', plain: '普通积木',
+    current: '当前待放', nextPreviewLine: '下一块预告',
+    blocks: '块数', height: '高度', peak: '峰值', score: '得分',
+    best: '最佳', streak: '连签', days: '天', attempts: '次尝试',
+    lock: '封顶锁定', locking: '稳定中…', lockHint: '稳定 1.5 秒即结算',
+    guaranteed: '保底', official: '正式', practice: '练习',
+    officialScore: '正式分', practiceBest: '练习最佳',
+    runOfficial: '官方正式局', runPractice: '练习重玩',
+    rotateL: '左转', rotateR: '右转', pause: '暂停', resume: '继续',
+    sound: '音效', lang: 'Language', lowGfx: '省电画质', reset: '重置进度',
+    nowBank: '现在锁定', ifFall: '若坠塌', tapDrop: '点击放下',
+    tapStart: '点击放下积木', dragHint: '拖动瞄准，松手落下',
+    ended: '本局结束', locked: '封顶成功', collapsed: '塔坠塌了', completed: '放完全部',
+    playAgain: '再来一局', backMenu: '选模式', shareText: '复制战绩',
+    shareImage: '保存战绩图', share: '分享', copied: '已复制',
+    restart: '重试', utcReset: '距下次刷新', localTime: '本地',
+    tooSoon: '至少放 3 块才能锁定', unstable: '塔还不稳',
+    buffsUsed: '已用 Buff', rules: '规则', help: '玩法说明',
+    muteHint: '默认静音', storageOff: '此模式下进度不会保存。',
+    confirmReset: '确定清空全部本地进度？', keyHint: '← → 移动 · Q E 旋转 · 空格 放下 · L 锁定 · P 暂停',
+    goto: '前往 buffnook.com 游玩', frameBlocked: '请在 buffnook.com 游玩本游戏',
+    reduced: '减少动效', auto: '自动', on: '开', off: '关',
+    buffNone: '无 Buff', tabAim: '瞄准'
+  }
+};
+
+function buffName(id, lang) {
+  return BUFFS[id] ? (lang === 'zh-CN' ? BUFFS[id].zh : BUFFS[id].en) : '';
+}
+function buffHint(id, lang) {
+  return BUFFS[id] ? (lang === 'zh-CN' ? BUFFS[id].hintZh : BUFFS[id].hintEn) : '';
+}
+function shapeName(id, lang) {
+  const s = SHAPES.find((x) => x.id === id);
+  return s ? (lang === 'zh-CN' ? s.zh : s.en) : id;
+}
+</script>
+<script>/* ============================================================
+   BuffNook Tower - physics adapter (planck.js / Box2D)
+   固定步长由主循环保证；本层只封装世界、积木、Buff 与判定。
+   底座顶面 y=0，高度由此向上计算。单位：米。
+   ============================================================ */
+
+const RAD = Math.PI / 180;
+const BASE_TOP = 0;
+const FALL_LIMIT = 1.3;     // 支点下方 1.3 m（约 120px）即判定跌落，不允许躺在底部继续游戏
+const SIDE_LIMIT = 8;       // 水平越出 ±8 m 视为出界
+
+function shapeById(id) { return SHAPES.find((s) => s.id === id); }
+
+class TowerWorld {
+  constructor() {
+    this.world = new planck.World({ gravity: new planck.Vec2(0, -9.8), allowSleep: true });
+    // 中心支点（静态锚点，仅用于转动关节，无碰撞夹具）
+    this.anchor = this.world.createBody({ type: 'static', position: new planck.Vec2(0, PIVOT_Y) });
+    // 跷跷板横梁：绕中心支点倾斜，带阻尼与 ±16° 限位
+    this.beam = this.world.createBody({
+      type: 'dynamic',
+      position: new planck.Vec2(0, PIVOT_Y),
+      angularDamping: 3.2,
+      linearDamping: 1,
+      bullet: true
+    });
+    this.beam.createFixture(planck.Box(BEAM_HALF_W, BEAM_THICK / 2), {
+      density: 1.2, friction: 0.5, restitution: 0
+    });
+    this.hinge = this.world.createJoint(planck.RevoluteJoint({
+      enableLimit: true,
+      lowerAngle: -TILT_LIMIT,
+      upperAngle: TILT_LIMIT,
+      collideConnected: false
+    }, this.beam, this.anchor, new planck.Vec2(0, PIVOT_Y)));
+    this.blocks = [];
+    this.joints = [];
+    this.pendingGlue = [];
+    this.time = 0;
+    this.events = [];
+    this._welded = new Set();
+
+    this.world.on('begin-contact', (contact) => {
+      const fa = contact.getFixtureA(), fb = contact.getFixtureB();
+      const ba = fa.getBody(), bb = fb.getBody();
+      if (ba === this.beam || bb === this.beam) return;
+      const A = this.blocks.find((b) => b.body === ba);
+      const B = this.blocks.find((b) => b.body === bb);
+      if (!A || !B) return;
+      if ((A.buff === 'glue' && !A.glued) || (B.buff === 'glue' && !B.glued)) {
+        this.pendingGlue.push({ a: A, b: B });
+      }
+    });
+  }
+
+  addBlock(item, x, angleDeg, colorSlot) {
+    const shape = shapeById(item.shape);
+    const top = this.topY();
+    const y = top + 2.0; // 固定出生高度：塔顶上方 2 米
+    const buff = item.buff || null;
+    const body = this.world.createBody({
+      type: 'dynamic',
+      position: new planck.Vec2(x, y),
+      angle: (angleDeg || 0) * RAD,
+      bullet: true,
+      linearDamping: buff === 'float' ? 4 : 0,
+      angularDamping: buff === 'float' ? 6 : 0,
+      userData: null
+    });
+    const settings = {
+      density: buff === 'lead' ? 3 : 1,
+      friction: buff === 'ice' ? 0.08 : buff === 'lead' ? 0.8 : 0.62,
+      restitution: buff === 'ice' || buff === 'float' ? 0 : 0.04
+    };
+    const fixtures = [];
+    for (const part of shape.parts) {
+      const f = body.createFixture(
+        planck.Polygon(part.map((v) => new planck.Vec2(v[0], v[1]))),
+        Object.assign({}, settings, { userData: { shapeId: shape.id } })
+      );
+      fixtures.push(f);
+    }
+    const block = {
+      body, shape, buff, fixtures, settings, age: 0, glued: false,
+      colorSlot: typeof colorSlot === 'number' ? colorSlot : this.blocks.length % BLOCK_PALETTE.length,
+      expand: buff === 'expand'
+        ? { t: 0, delay: 0.8, duration: 0.6, total: 8, factor: 1.35, times: 0, done: false }
+        : null
+    };
+    body.setUserData(block);
+    this.blocks.push(block);
+    this.events.push({ type: 'blockPlaced', block });
+    return block;
+  }
+
+  removeLast() {
+    const b = this.blocks.pop();
+    if (!b) return;
+    for (let j = this.joints.length - 1; j >= 0; j--) {
+      if (this.joints[j].getBodyA() === b.body || this.joints[j].getBodyB() === b.body) {
+        this.world.destroyJoint(this.joints[j]);
+        this.joints.splice(j, 1);
+      }
+    }
+    this.world.destroyBody(b.body);
+  }
+
+  _applyGlue() {
+    if (!this.pendingGlue.length) return;
+    for (const { a, b } of this.pendingGlue) {
+      if (a.glued || b.glued) continue;
+      const pa = a.body.getPosition(), pb = b.body.getPosition();
+      // 焊点取两块质心中点（接触面附近），避免接触回调内建关节
+      const anchor = new planck.Vec2((pa.x + pb.x) / 2, (pa.y + pb.y) / 2);
+      const joint = this.world.createJoint(planck.WeldJoint({}, a.body, b.body, anchor));
+      this.joints.push(joint);
+      a.glued = true; b.glued = true;
+      // 焊点信息供渲染层画出金色连接线：只挂在较高的一块上，避免重复绘制
+      const upper = pa.y >= pb.y ? a : b;
+      upper.weld = { x: anchor.x, y: anchor.y };
+      this.events.push({ type: 'buffTriggered', buff: 'glue', block: b });
+    }
+    this.pendingGlue.length = 0;
+  }
+
+  _applyBuffs(dt) {
+    for (const b of this.blocks) {
+      b.age += dt;
+      if (b.age > 1.5 && b.body.isBullet()) b.body.setBullet(false);
+      if (b.buff === 'float') {
+        const m = b.body.getMass();
+        b.body.applyForceToCenter(new planck.Vec2(0, 9.8 * m * 0.8), true);
+      }
+      if (b.expand && !b.expand.done && b.body.isAwake() === false) {
+        const e = b.expand;
+        e.t += dt;
+        if (e.t >= e.delay && e.times < e.total) {
+          const interval = e.duration / e.total;
+          while (e.times < e.total && e.t >= e.delay + (e.times + 1) * interval) {
+            e.times++;
+            this._scaleBlock(b, 1 + (e.factor - 1) * (e.times / e.total));
+            if (e.times === 1) this.events.push({ type: 'buffTriggered', buff: 'expand', block: b });
+          }
+          if (e.times >= e.total) e.done = true;
+        }
+      }
+    }
+  }
+
+  _scaleBlock(block, factor) {
+    block.scale = factor;
+    const body = block.body;
+    const old = block.fixtures.slice();
+    block.fixtures.length = 0;
+    for (const f of old) {
+      const shape = f.getShape();
+      const verts = [];
+      for (let i = 0; i < shape.m_count; i++) {
+        const v = shape.m_vertices[i];
+        verts.push(new planck.Vec2(v.x * factor, v.y * factor));
+      }
+      body.destroyFixture(f);
+      const nf = body.createFixture(planck.Polygon(verts), Object.assign({}, block.settings));
+      block.fixtures.push(nf);
+    }
+  }
+
+  step(dt) {
+    this.events.length = 0;
+    this.time += dt;
+    this._applyBuffs(dt);
+    // 支点回正力矩：小偏差 → 小倾斜，大偏差才压到限位，手感更可读
+    if (this.beam) this.beam.applyTorque(-this.beam.getAngle() * BEAM_SPRING);
+    this.world.step(dt, 8, 3);
+    this._applyGlue();
+    this._cull();
+    return this.events;
+  }
+
+  // 坠落/出界的积木直接移除：跷跷板上滑落不再等于整局结束
+  _cull() {
+    for (let i = this.blocks.length - 1; i >= 0; i--) {
+      const b = this.blocks[i];
+      const p = b.body.getPosition();
+      if (p.y >= -FALL_LIMIT && Math.abs(p.x) <= SIDE_LIMIT) continue;
+      for (let j = this.joints.length - 1; j >= 0; j--) {
+        const jt = this.joints[j];
+        if (jt.getBodyA() === b.body || jt.getBodyB() === b.body) {
+          this.world.destroyJoint(jt);
+          this.joints.splice(j, 1);
+        }
+      }
+      this.world.destroyBody(b.body);
+      this.blocks.splice(i, 1);
+      this.events.push({ type: 'blockLost', block: b });
+    }
+  }
+
+  topY() {
+    let top = BASE_TOP;
+    for (const b of this.blocks) {
+      for (let f = b.body.getFixtureList(); f; f = f.getNext()) {
+        const shape = f.getShape();
+        for (let i = 0; i < shape.m_count; i++) {
+          const y = b.body.getWorldPoint(shape.m_vertices[i]).y;
+          if (y > top) top = y;
+        }
+      }
+    }
+    return top;
+  }
+
+  heightCm() { return Math.max(0, Math.round(this.topY() * 100)); }
+
+  stableNow() {
+    if (this.beam && Math.abs(this.beam.getAngularVelocity()) > 0.06) return false;
+    for (const b of this.blocks) {
+      if (b.body.isAwake()) {
+        const v = b.body.getLinearVelocity();
+        if (Math.abs(v.x) > 0.05 || Math.abs(v.y) > 0.05 || Math.abs(b.body.getAngularVelocity()) > 0.05) return false;
+      }
+    }
+    return true;
+  }
+
+  collapsed() {
+    for (const b of this.blocks) {
+      const p = b.body.getPosition();
+      if (p.y < -FALL_LIMIT || Math.abs(p.x) > SIDE_LIMIT) return true;
+    }
+    return false;
+  }
+
+  snapshots() {
+    return this.blocks.filter((b) => b.body.getPosition().y > -1).map((b) => {
+      const pts = [];
+      for (let f = b.body.getFixtureList(); f; f = f.getNext()) {
+        const shape = f.getShape();
+        for (let i = 0; i < shape.m_count; i++) {
+          const v = b.body.getWorldPoint(shape.m_vertices[i]);
+          pts.push({ x: v.x, y: v.y });
+        }
+      }
+      return { points: pts, buff: b.buff, tone: b.shape.tone, colorSlot: b.colorSlot };
+    });
+  }
+
+  wakeAll() {
+    if (this.beam) this.beam.setAwake(true);
+    for (const b of this.blocks) b.body.setAwake(true);
+  }
+}
+</script>
+<script>/* ============================================================
+   BuffNook Tower - Canvas 2D 2.5D renderer
+   哑光纯色积木 + 右下 30% 暗面挤出 + 顶部锐利棱线；
+   四色轮换、Buff 纹理、实验台底座、左侧刻度尺、最佳高度虚线、落点瞄准线。
+   ============================================================ */
+
+const EXTRUDE_M = 0.09; // 米：右下挤出深度（随积木缩小同步收窄）
+const VISIBLE_H_M = 9.5; // 竖向至少可见的米数（竖屏时保证积木不被缩得太小）
+const CAM_TOP_MARGIN_M = 3.0; // 塔顶上方必须留下的空间（待落块 2.0 m + 悬浮标签）
+const ZOOM_MIN = 0.55;        // 镜头最低拉远倍率：底座与整座塔尽量同框
+
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  r = Math.max(0, Math.min(255, Math.round(r * (1 + amt))));
+  g = Math.max(0, Math.min(255, Math.round(g * (1 + amt))));
+  b = Math.max(0, Math.min(255, Math.round(b * (1 + amt))));
+  return 'rgb(' + r + ',' + g + ',' + b + ')';
+}
+function rgba(hex, a) {
+  const n = parseInt(hex.slice(1), 16);
+  return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+}
+
+class Renderer {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d', { alpha: false });
+    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.lowGfx = false;
+    this.cameraY = 0;
+    this.cameraX = 0;
+    this.zoom = 1;
+    this.shake = 0;
+    this.sprites = new Map();
+    this.bgPattern = null;
+    this.shadowSprite = null;
+    this.floaters = [];
+    this.flash = null;
+    this.w = 0; this.h = 0;
+    this.resize();
+  }
+
+  resize() {
+    const rect = this.canvas.getBoundingClientRect();
+    this.w = Math.max(1, Math.round(rect.width));
+    this.h = Math.max(1, Math.round(rect.height));
+    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    this.canvas.width = Math.round(this.w * this.dpr);
+    this.canvas.height = Math.round(this.h * this.dpr);
+    this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    const ppu = Math.max(this.w / VISIBLE_W_M, this.h / VISIBLE_H_M);
+    this.scale = ppu / PX_PER_M;
+    // 底座从 y=0 向下延伸约 1.2m，按实际像素密度预留空间，确保跷跷板与基座完整可见
+    const need = 1.34 * ppu + 10;
+    this.groundScreenY = Math.round(this.h - Math.min(this.h * 0.42, Math.max(88, need)));
+    this.sprites.clear();
+    this.buildBackground();
+    this.buildShadow();
+  }
+
+  setLowGfx(v) { this.lowGfx = !!v; this.sprites.clear(); }
+
+  sx(x) { return this.w / 2 + (x - this.cameraX) * this.unit(); }
+  sy(y) { return this.groundScreenY - (y - this.cameraY) * this.unit(); }
+  screenToWorldX(px) { return (px - this.w / 2) / this.unit() + this.cameraX; }
+  // 当前每米像素数（含拉远缩放）
+  unit() { return PX_PER_M * this.scale * this.zoom; }
+
+  buildBackground() {
+    const c = document.createElement('canvas');
+    c.width = c.height = 96;
+    const cx = c.getContext('2d');
+    cx.fillStyle = COLORS.bg0;
+    cx.fillRect(0, 0, 96, 96);
+    let seed = 1337;
+    const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+    for (let i = 0; i < 900; i++) {
+      const a = 0.02 + rnd() * 0.035;
+      cx.fillStyle = 'rgba(237,230,218,' + a.toFixed(3) + ')';
+      cx.fillRect(Math.floor(rnd() * 96), Math.floor(rnd() * 96), 1, 1);
+    }
+    this.bgPattern = this.ctx.createPattern(c, 'repeat');
+  }
+
+  buildShadow() {
+    const c = document.createElement('canvas');
+    const s = Math.round(180 * this.dpr);
+    c.width = c.height = s;
+    const cx = c.getContext('2d');
+    const g = cx.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    g.addColorStop(0, 'rgba(0,0,0,0.55)');
+    g.addColorStop(0.55, 'rgba(0,0,0,0.18)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    cx.fillStyle = g;
+    cx.fillRect(0, 0, s, s);
+    this.shadowSprite = c;
+  }
+
+  spriteFor(shape, colorSlot, buff) {
+    const slot = ((colorSlot % BLOCK_PALETTE.length) + BLOCK_PALETTE.length) % BLOCK_PALETTE.length;
+    const key = shape.id + '|' + slot + '|' + (buff || 'n') + '|' + (this.lowGfx ? 'l' : 'h');
+    let s = this.sprites.get(key);
+    if (!s) {
+      const ppu = PX_PER_M * this.scale * this.dpr;
+      s = this.makeSprite(shape, BLOCK_PALETTE[slot], buff, ppu);
+      this.sprites.set(key, s);
+    }
+    return s;
+  }
+
+  makeSprite(shape, color, buff, ppu) {
+    const outline = shape.outline.map((v) => ({ x: v[0], y: -v[1] }));
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const v of outline) {
+      minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x);
+      minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
+    }
+    const ex = EXTRUDE_M * ppu;
+    const pad = 8;
+    const w = Math.ceil((maxX - minX) * ppu + ex + pad * 2);
+    const h = Math.ceil((maxY - minY) * ppu + ex + pad * 2);
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    const ox = -minX * ppu + pad;
+    const oy = -minY * ppu + pad;
+    const pts = outline.map((v) => ({ x: v.x * ppu + ox, y: v.y * ppu + oy }));
+    const off = (p) => ({ x: p.x + ex, y: p.y + ex });
+    const face = buff && BUFFS[buff] && BUFFS[buff].body ? BUFFS[buff].body : color;
+    const side = shade(face, -0.34);
+    const u = Math.max(1, this.dpr);
+
+    // 1) 右下挤出：偏移后的剪影 + 每条边的连接面，统一暗面实色
+    g.beginPath();
+    pts.forEach((p, i) => { const q = off(p); i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); });
+    g.closePath();
+    g.fillStyle = side;
+    g.fill();
+    g.beginPath();
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      const a2 = off(a), b2 = off(b);
+      g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.lineTo(b2.x, b2.y); g.lineTo(a2.x, a2.y);
+    }
+    g.fillStyle = side;
+    g.fill();
+
+    // 2) 正面：哑光纯色；浮块半透明，一眼看出“轻”
+    const trace = () => {
+      g.beginPath();
+      pts.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
+      g.closePath();
+    };
+    trace();
+    g.globalAlpha = buff === 'float' ? 0.78 : 1;
+    g.fillStyle = face;
+    g.fill();
+    g.globalAlpha = 1;
+
+    // 3) Buff 专属纹理（高辨识度）
+    if (buff) {
+      const bx = minX * ppu + ox, by = minY * ppu + oy;
+      const bw = (maxX - minX) * ppu, bh = (maxY - minY) * ppu;
+      g.save();
+      trace();
+      g.clip();
+      if (buff === 'lead') {
+        // 冷金属斜光 + 四角铆钉
+        const m = g.createLinearGradient(0, by, 0, by + bh);
+        m.addColorStop(0, 'rgba(255,255,255,0.20)');
+        m.addColorStop(0.42, 'rgba(255,255,255,0.02)');
+        m.addColorStop(1, 'rgba(0,0,0,0.28)');
+        g.fillStyle = m;
+        g.fillRect(bx - ex, by - ex, bw + ex * 2, bh + ex * 2);
+        const inset = Math.min(bw, bh) * 0.17;
+        for (const [rx, ry] of [[bx + inset, by + inset], [bx + bw - inset, by + inset],
+                                [bx + inset, by + bh - inset], [bx + bw - inset, by + bh - inset]]) {
+          g.fillStyle = 'rgba(12,11,10,0.9)';
+          g.beginPath(); g.arc(rx, ry, Math.max(2.1, 3 * u), 0, Math.PI * 2); g.fill();
+          g.fillStyle = 'rgba(236,230,220,0.92)';
+          g.beginPath(); g.arc(rx - 0.5 * u, ry - 0.5 * u, Math.max(1.1, 1.6 * u), 0, Math.PI * 2); g.fill();
+        }
+      } else if (buff === 'glue') {
+        // 琥珀金流光 + 胶滴
+        g.strokeStyle = 'rgba(255,224,150,0.55)';
+        g.lineWidth = Math.max(1.2, 1.4 * u);
+        const gap = Math.max(6, 8 * u);
+        for (let d = -h; d < w + h; d += gap) {
+          g.beginPath(); g.moveTo(d, 0); g.lineTo(d + h, h); g.stroke();
+        }
+        for (const t of [0.26, 0.52, 0.76]) {
+          g.fillStyle = 'rgba(255,240,190,0.55)';
+          g.beginPath(); g.arc(bx + bw * t, by + bh * 0.62, Math.max(1.4, 2.2 * u), 0, Math.PI * 2); g.fill();
+        }
+      } else if (buff === 'float') {
+        // 向上箭头纹样
+        g.strokeStyle = 'rgba(255,255,255,0.85)';
+        g.lineWidth = Math.max(1.8, 2.2 * u);
+        g.lineCap = 'round';
+        for (const t of [0.3, 0.62]) {
+          const ax = bx + bw * t, ay = by + bh * 0.72;
+          g.beginPath();
+          g.moveTo(ax - 5 * u, ay); g.lineTo(ax, ay - 7 * u); g.lineTo(ax + 5 * u, ay);
+          g.stroke();
+        }
+      } else if (buff === 'ice') {
+        // 冰蓝高光斜条纹
+        g.strokeStyle = 'rgba(255,255,255,0.62)';
+        g.lineWidth = Math.max(2, 3.2 * u);
+        for (let d = -h; d < w + h; d += Math.max(10, 13 * u)) {
+          g.beginPath(); g.moveTo(d, bh + by); g.lineTo(d + bh, by); g.stroke();
+        }
+      } else if (buff === 'expand') {
+        // 向外扩张箭头
+        g.strokeStyle = 'rgba(22,20,12,0.62)';
+        g.lineWidth = Math.max(1.8, 2.2 * u);
+        g.lineCap = 'round';
+        const cx0 = bx + bw / 2, cy0 = by + bh / 2;
+        const ar = Math.min(bw, bh) * 0.30;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const px0 = cx0 + dx * ar * 0.45, py0 = cy0 + dy * ar * 0.45;
+          const px1 = cx0 + dx * ar, py1 = cy0 + dy * ar;
+          g.beginPath(); g.moveTo(px0, py0); g.lineTo(px1, py1); g.stroke();
+          g.beginPath();
+          g.moveTo(px1 - dx * 3 * u - dy * 3 * u, py1 - dy * 3 * u - dx * 3 * u);
+          g.lineTo(px1, py1);
+          g.lineTo(px1 - dx * 3 * u + dy * 3 * u, py1 - dy * 3 * u + dx * 3 * u);
+          g.stroke();
+        }
+      }
+      g.restore();
+      // Buff 亮边
+      trace();
+      g.strokeStyle = rgba(BUFFS[buff].edge || COLORS[BUFFS[buff].tone] || COLORS.ink, 0.95);
+      g.lineWidth = Math.max(1.2, this.dpr);
+      g.stroke();
+    }
+
+    // 4) 顶部锐利高光棱线（只描朝上的边）
+    let cx = 0, cy = 0;
+    for (const p of pts) { cx += p.x; cy += p.y; }
+    cx /= pts.length; cy /= pts.length;
+    g.lineWidth = Math.max(1, this.dpr * 0.9);
+    g.strokeStyle = 'rgba(255,255,255,0.55)';
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const len = Math.hypot(dx, dy) || 1;
+      let nx = dy / len, ny = -dx / len;
+      const mx = (a.x + b.x) / 2 - cx, my = (a.y + b.y) / 2 - cy;
+      if (nx * mx + ny * my < 0) { nx = -nx; ny = -ny; }
+      if (ny < -0.32) {
+        g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+      }
+    }
+
+    // 5) 极细暗轮廓，避免积木漂浮
+    g.beginPath();
+    pts.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
+    g.closePath();
+    g.strokeStyle = 'rgba(12,10,8,0.28)';
+    g.lineWidth = Math.max(0.7, this.dpr * 0.6);
+    g.stroke();
+
+    return { canvas: c, ox, oy, w, h, ppu };
+  }
+
+  // 镜头目标：优先拉远缩放把"底座 + 整座塔 + 顶部落点"同框，实在放不下才轻微上移
+  cameraTarget(topY) {
+    const top = Math.max(0, topY);
+    const base = PX_PER_M * this.scale;
+    const usable = Math.max(140, this.groundScreenY - 22);
+    // 0.75：留出 25% 呼吸位，让 300 cm 左右开始平滑拉远，而不是硬顶到画布边缘
+    const need = (top + CAM_TOP_MARGIN_M) * base / 0.75;
+    const zoom = Math.max(ZOOM_MIN, Math.min(1, usable / need));
+    const fitM = usable / (base * zoom);
+    // 上移有硬上限：无论塔多高，跷跷板支点都钉在画布底端视野内
+    const maxCam = Math.max(0, (this.h - this.groundScreenY - 4) / (base * zoom));
+    const y = Math.min(maxCam, Math.max(0, top + CAM_TOP_MARGIN_M - fitM));
+    return { zoom, y };
+  }
+
+  updateCamera(topY, immediate, reducedMotion) {
+    const t = this.cameraTarget(topY);
+    if (immediate || reducedMotion) { this.zoom = t.zoom; this.cameraY = t.y; return; }
+    this.zoom += (t.zoom - this.zoom) * 0.09;
+    this.cameraY += (t.y - this.cameraY) * 0.08;
+  }
+
+  drawBlock(block, alpha, preview) {
+    const body = block.body;
+    let x = body.getPosition().x, y = body.getPosition().y, a = body.getAngle();
+    if (!preview && block.prev) {
+      x = block.prev.x + (x - block.prev.x) * alpha;
+      y = block.prev.y + (y - block.prev.y) * alpha;
+      let da = a - block.prev.a;
+      while (da > Math.PI) da -= Math.PI * 2;
+      while (da < -Math.PI) da += Math.PI * 2;
+      a = block.prev.a + da * alpha;
+    }
+    const sprite = this.spriteFor(block.shape, block.colorSlot || 0, block.buff);
+    if (!sprite) return;
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(this.sx(x), this.sy(y));
+    ctx.rotate(-a);
+    const scale = this.unit() / sprite.ppu;
+    const scaleFactor = block.scale || 1;
+    ctx.scale(scale * scaleFactor, scale * scaleFactor);
+    ctx.translate(-sprite.ox, -sprite.oy);
+    ctx.globalAlpha = preview ? 0.85 : 1;
+    ctx.drawImage(sprite.canvas, 0, 0);
+    ctx.restore();
+  }
+
+  // 落定后的 Buff 角标：只画在积木内部中心，绝不外溢戳进上方积木
+  drawBadgeInside(block) {
+    const b = BUFFS[block.buff];
+    if (!b) return;
+    const u = this.unit();
+    const sf = block.scale || 1;
+    const hw = (block.shape.halfW || 0.55) * sf * u;
+    const hh = (block.shape.halfH || 0.4) * sf * u;
+    const size = Math.min(18, Math.min(hw, hh) * 1.2);
+    if (size < 7) return; // 太小就只留材质纹理，避免糊成一团
+    const p = block.body.getPosition();
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(this.sx(p.x), this.sy(p.y));
+    ctx.globalAlpha = 0.94;
+    ctx.fillStyle = 'rgba(14,12,10,0.62)';
+    this.roundRect(-size / 2 - 1, -size / 2 - 1, size + 2, size + 2, size * 0.34);
+    ctx.fill();
+    ctx.fillStyle = block.buff === 'lead' ? '#E9E2D6' : (b.edge || b.body || COLORS.ink);
+    this.roundRect(-size / 2, -size / 2, size, size, size * 0.3);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = '#14110E';
+    ctx.font = '800 ' + Math.max(6, Math.round(size * 0.6)) + 'px ui-sans-serif, system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(b.glyph, 0, size * 0.04);
+    ctx.restore();
+  }
+
+  drawBadgeAt(px, py, buff) {
+    const b = BUFFS[buff];
+    if (!b) return;
+    const ctx = this.ctx;
+    const lang = this._lang || 'en';
+    const label = lang === 'zh-CN' ? b.badgeZh : b.badgeEn;
+
+    ctx.save();
+    ctx.font = '800 9px ui-sans-serif, system-ui, sans-serif';
+    const tw = ctx.measureText(label).width;
+    const bw = tw + 12, bh = 14, r = 7;
+    const fill = buff === 'lead' ? '#E9E2D6' : (b.body || COLORS[b.tone] || COLORS.ink);
+    const ink = '#14110E';
+    // 深色描边 + 阴影：叠在积木或天空背景上都清晰
+    ctx.shadowColor = 'rgba(0,0,0,0.45)';
+    ctx.shadowBlur = 4;
+    ctx.shadowOffsetY = 1;
+    ctx.fillStyle = 'rgba(14,12,10,0.9)';
+    this.roundRect(px - bw / 2 - 1.5, py - bh / 2 - 1.5, bw + 3, bh + 3, r + 1.5);
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.fillStyle = fill;
+    this.roundRect(px - bw / 2, py - bh / 2, bw, bh, r);
+    ctx.fill();
+    // 小连接线：把标签牢牢指向它所标注的积木
+    ctx.fillStyle = 'rgba(14,12,10,0.9)';
+    ctx.fillRect(px - 1, py + bh / 2, 2, 6);
+    ctx.fillStyle = ink;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(label, px, py + 0.5);
+    ctx.restore();
+  }
+
+  roundRect(x, y, w, h, r) {
+    const ctx = this.ctx;
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.lineTo(x + w - r, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+    ctx.lineTo(x + w, y + h - r);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    ctx.lineTo(x + r, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+    ctx.lineTo(x, y + r);
+    ctx.quadraticCurveTo(x, y, x + r, y);
+    ctx.closePath();
+  }
+
+  // 跷跷板实验台：中心支点 + 可倾斜横梁 + 厚重基座
+  drawBase(world) {
+    const ctx = this.ctx;
+    const ppu = this.unit();
+    const u = Math.max(1, this.scale);
+    const yGround = this.sy(0);
+    const yPlinth = this.sy(PLINTH_TOP);
+    const halfPlinth = 1.7;
+    const px1 = this.sx(-halfPlinth), px2 = this.sx(halfPlinth);
+    const plinthH = Math.max(8, 0.2 * ppu);
+
+    // 地面阴影
+    if (!this.lowGfx) {
+      const sw = (px2 - px1) * 1.4, sh = Math.max(16, 24 * u);
+      ctx.drawImage(this.shadowSprite, (px1 + px2) / 2 - sw / 2, yPlinth - sh * 0.35, sw, sh);
+    }
+
+    // 三角支点
+    ctx.fillStyle = '#2A221C';
+    ctx.beginPath();
+    ctx.moveTo(this.sx(-0.36), yPlinth);
+    ctx.lineTo(this.sx(0.36), yPlinth);
+    ctx.lineTo(this.sx(0), this.sy(PIVOT_Y));
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(232,150,58,0.5)';
+    ctx.lineWidth = 1.1;
+    ctx.stroke();
+    // 支点轴心
+    ctx.fillStyle = COLORS.amber;
+    ctx.beginPath();
+    ctx.arc(this.sx(0), this.sy(PIVOT_Y), Math.max(2, 2.6 * u), 0, Math.PI * 2);
+    ctx.fill();
+
+    // 基座台体
+    ctx.fillStyle = '#3A312A';
+    ctx.fillRect(px1, yPlinth, px2 - px1, plinthH * 0.46);
+    ctx.fillStyle = 'rgba(237,230,218,0.16)';
+    ctx.fillRect(px1, yPlinth, px2 - px1, Math.max(1, u));
+    ctx.fillStyle = '#211B17';
+    ctx.fillRect(px1, yPlinth + plinthH * 0.46, px2 - px1, plinthH * 0.7);
+    ctx.fillStyle = 'rgba(232,150,58,0.5)';
+    ctx.fillRect(px1, yPlinth + plinthH * 1.1, px2 - px1, Math.max(1, u));
+    // 斜切右面
+    ctx.fillStyle = '#1A1512';
+    ctx.beginPath();
+    ctx.moveTo(px2, yPlinth + plinthH * 0.46);
+    ctx.lineTo(px2 + 5 * u, yPlinth + plinthH * 0.46 + 3 * u);
+    ctx.lineTo(px2 + 5 * u, yPlinth + plinthH * 1.16);
+    ctx.lineTo(px2, yPlinth + plinthH * 1.16);
+    ctx.closePath();
+    ctx.fill();
+    // 支脚
+    const footW = Math.max(10, 14 * u), footH = Math.max(4, 6 * u);
+    for (const fx of [px1 + (px2 - px1) * 0.14, px1 + (px2 - px1) * 0.86 - footW]) {
+      ctx.fillStyle = '#171310';
+      ctx.fillRect(fx, yPlinth + plinthH * 1.16, footW, footH);
+    }
+    // 螺丝 + 铭牌
+    ctx.fillStyle = 'rgba(237,230,218,0.28)';
+    for (const fx of [px1 + 7 * u, px2 - 7 * u]) {
+      ctx.beginPath(); ctx.arc(fx, yPlinth + plinthH * 0.6, Math.max(1.2, 1.8 * u), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(237,230,218,0.24)';
+    ctx.font = '700 ' + Math.max(6, Math.round(7.2 * u)) + 'px ui-sans-serif, system-ui, sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('BUFFNOOK LAB · SEESAW', (px1 + px2) / 2, yPlinth + plinthH * 0.72);
+
+    // 横梁（跟随物理角度倾斜）
+    const bx = world && world.beam ? world.beam.getPosition().x : 0;
+    const by = world && world.beam ? world.beam.getPosition().y : PIVOT_Y;
+    const ba = world && world.beam ? world.beam.getAngle() : 0;
+    const bw = BEAM_HALF_W * 2 * ppu, bh = BEAM_THICK * ppu;
+    ctx.save();
+    ctx.translate(this.sx(bx), this.sy(by));
+    ctx.rotate(-ba);
+    // 右下厚度
+    ctx.fillStyle = '#171310';
+    ctx.fillRect(-bw / 2 + 2 * u, -bh / 2 + 3 * u, bw, bh);
+    // 梁身
+    ctx.fillStyle = '#463B31';
+    ctx.fillRect(-bw / 2, -bh / 2, bw, bh);
+    // 顶面高光
+    ctx.fillStyle = 'rgba(237,230,218,0.30)';
+    ctx.fillRect(-bw / 2, -bh / 2, bw, Math.max(1, u));
+    // 两端暗面
+    ctx.fillStyle = '#2C241E';
+    ctx.fillRect(-bw / 2, -bh / 2, Math.max(2, 4 * u), bh);
+    ctx.fillRect(bw / 2 - Math.max(2, 4 * u), -bh / 2, Math.max(2, 4 * u), bh);
+    // 中心刻度
+    ctx.fillStyle = COLORS.amber;
+    ctx.fillRect(-Math.max(1, u), -bh / 2, Math.max(2, 2 * u), bh);
+    ctx.fillStyle = 'rgba(237,230,218,0.35)';
+    ctx.fillRect(-Math.max(1, u), -bh / 2 - 2 * u, Math.max(2, 2 * u), Math.max(1, u));
+    // 配重刻度：每 0.5m 一格，帮助玩家目测左右力矩
+    ctx.strokeStyle = 'rgba(237,230,218,0.22)';
+    ctx.lineWidth = Math.max(1, u);
+    for (const d of [-2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2]) {
+      const tx = (d / BEAM_HALF_W) * (bw / 2);
+      const th = bh * (Math.abs(d) % 1 === 0 ? 0.46 : 0.28);
+      ctx.beginPath(); ctx.moveTo(tx, -bh / 2); ctx.lineTo(tx, -bh / 2 + th); ctx.stroke();
+    }
+    ctx.restore();
+
+    // 深渊
+    const bottom = yPlinth + plinthH * 1.16 + footH;
+    const g = ctx.createLinearGradient(0, bottom, 0, this.h);
+    g.addColorStop(0, 'rgba(16,13,11,0.6)');
+    g.addColorStop(1, COLORS.shadow);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, bottom, this.w, this.h);
+  }
+
+  // 天空里程碑线
+  drawMilestones(game) {
+    const got = game.milestones || new Set();
+    const ctx = this.ctx;
+    const now = performance.now();
+    ctx.save();
+    for (const m of MILESTONES) {
+      const y = this.sy(m.cm / 100);
+      if (y < 20 || y > this.h - 4) continue;
+      const on = got.has(m.cm);
+      let glow = 0;
+      if (this.flash && this.flash.cm === m.cm) {
+        const t = (now - this.flash.at) / 650;
+        if (t >= 0) glow = Math.max(0, 1 - t);
+      }
+      ctx.setLineDash(on || glow > 0 ? [] : [2, 7]);
+      ctx.strokeStyle = on ? 'rgba(198,224,58,0.52)' : (glow > 0 ? 'rgba(198,224,58,' + (0.45 + glow * 0.5).toFixed(2) + ')' : 'rgba(237,230,218,0.16)');
+      ctx.lineWidth = on || glow > 0 ? 1.6 : 1;
+      ctx.beginPath(); ctx.moveTo(54, y + 0.5); ctx.lineTo(this.w - 12, y + 0.5); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = on ? COLORS.lime : 'rgba(237,230,218,0.26)';
+      ctx.beginPath(); ctx.arc(54, y, on || glow > 0 ? 3 : 2, 0, Math.PI * 2); ctx.fill();
+      if (glow > 0) {
+        ctx.globalAlpha = glow * 0.5;
+        ctx.fillStyle = COLORS.lime;
+        ctx.fillRect(54, y - 3, this.w - 66, 7);
+        ctx.globalAlpha = 1;
+      }
+    }
+    ctx.restore();
+  }
+
+  // 里程碑标签单独一层：永远画在预览块之上，避免被遮挡
+  drawMilestoneLabels(game) {
+    const got = game.milestones || new Set();
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.font = '700 9px ui-monospace, "SF Mono", Consolas, monospace';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'bottom';
+    for (const m of MILESTONES) {
+      const y = this.sy(m.cm / 100);
+      if (y < 20 || y > this.h - 4) continue;
+      const flashing = this.flash && this.flash.cm === m.cm && performance.now() - this.flash.at < 650;
+      const on = got.has(m.cm) || flashing;
+      ctx.fillStyle = on ? COLORS.lime : 'rgba(179,169,154,0.58)';
+      const name = game.lang === 'zh-CN' ? m.zh : m.en;
+      ctx.fillText(m.cm + ' cm · ' + name, this.w - 12, y - 3);
+    }
+    ctx.restore();
+  }
+
+  // 粘合焊点：接缝处一道金色连接线
+  drawWeld(block) {
+    const w = block.weld;
+    if (!w) return;
+    const ctx = this.ctx;
+    const len = Math.max(16, 0.66 * this.unit());
+    ctx.save();
+    ctx.translate(this.sx(w.x), this.sy(w.y));
+    ctx.rotate(-block.body.getAngle());
+    // 柔和金色光晕，让焊点在混乱堆叠里一眼可见
+    if (!this.lowGfx) {
+      const glowR = Math.max(14, 0.34 * this.unit());
+      const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, glowR);
+      rg.addColorStop(0, 'rgba(255,214,120,0.42)');
+      rg.addColorStop(1, 'rgba(255,214,120,0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.arc(0, 0, glowR, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowColor = 'rgba(240,180,70,0.95)';
+      ctx.shadowBlur = 12;
+    }
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(240,186,76,0.98)';
+    ctx.lineWidth = Math.max(3, 3.1 * this.dpr);
+    ctx.beginPath(); ctx.moveTo(-len / 2, 0); ctx.lineTo(len / 2, 0); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(255,246,220,1)';
+    ctx.lineWidth = Math.max(1.2, 1.4 * this.dpr);
+    ctx.beginPath(); ctx.moveTo(-len / 2, 0); ctx.lineTo(len / 2, 0); ctx.stroke();
+    // 几道交叉的焊丝，形成“焊死”的视觉
+    ctx.strokeStyle = 'rgba(255,205,105,0.92)';
+    ctx.lineWidth = Math.max(1.4, 1.8 * this.dpr);
+    for (const s of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(-len * 0.30, s * len * 0.10);
+      ctx.quadraticCurveTo(0, s * len * 0.30, len * 0.30, s * len * 0.10);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#FFF3C8';
+    for (const t of [-0.4, -0.13, 0.13, 0.4]) {
+      ctx.beginPath();
+      ctx.arc(len * t, 0, Math.max(1.8, 2.4 * this.dpr), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  addFloater(x, y, text) {
+    this.floaters.push({ x, y, text, at: performance.now() });
+    if (this.floaters.length > 6) this.floaters.shift();
+  }
+
+  flashMilestone(cm) { this.flash = { cm, at: performance.now() }; }
+
+  busy() {
+    const now = performance.now();
+    if (this.floaters.some((f) => now - f.at < 1150)) return true;
+    return !!(this.flash && now - this.flash.at < 680);
+  }
+
+  drawFloaters() {
+    const now = performance.now();
+    const ctx = this.ctx;
+    this.floaters = this.floaters.filter((f) => now - f.at < 1150);
+    for (const f of this.floaters) {
+      const t = (now - f.at) / 1150;
+      const x = this.sx(f.x);
+      const y = this.sy(f.y) - 14 - 26 * t;
+      ctx.save();
+      ctx.globalAlpha = (1 - t) * (1 - t);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.font = '800 13px ui-sans-serif, system-ui, sans-serif';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(16,13,11,0.55)';
+      ctx.strokeText(f.text, x, y);
+      ctx.fillStyle = COLORS.lime;
+      ctx.fillText(f.text, x, y);
+      ctx.restore();
+    }
+  }
+
+  // 左侧精密刻度尺
+  drawRuler() {
+    const ctx = this.ctx;
+    const u = Math.max(1, this.scale);
+    const xLine = Math.round(38 + 6 * u);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(237,230,218,0.10)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(xLine + 0.5, 0); ctx.lineTo(xLine + 0.5, this.h); ctx.stroke();
+
+    const topM = this.cameraY + (this.groundScreenY / this.unit());
+    const maxCm = Math.min(2400, Math.ceil(topM * 100 / 10) * 10);
+    ctx.font = '600 9px ui-monospace, "SF Mono", Consolas, monospace';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    for (let cm = 0; cm <= maxCm; cm += 10) {
+      const y = this.sy(cm / 100);
+      if (y < -6 || y > this.h + 6) continue;
+      const major = cm % 50 === 0;
+      const len = major ? 11 * u : (cm % 20 === 0 ? 6 * u : 3 * u);
+      ctx.strokeStyle = major ? 'rgba(237,230,218,0.34)' : 'rgba(237,230,218,0.15)';
+      ctx.beginPath();
+      ctx.moveTo(xLine - len, Math.round(y) + 0.5);
+      ctx.lineTo(xLine, Math.round(y) + 0.5);
+      ctx.stroke();
+      if (major && y > 76) {
+        ctx.fillStyle = 'rgba(179,169,154,0.62)';
+        ctx.fillText(String(cm), xLine - len - 5, y);
+      }
+    }
+    ctx.fillStyle = 'rgba(179,169,154,0.5)';
+    ctx.font = '600 8px ui-monospace, Consolas, monospace';
+    ctx.fillText('cm', xLine - 2, Math.max(8, this.sy(0) + 16));
+    ctx.restore();
+  }
+
+  // 个人最佳高度虚线
+  drawBestLine(cm) {
+    if (!cm || cm < 1) return;
+    const ctx = this.ctx;
+    const y = this.sy(cm / 100);
+    if (y < 14 || y > this.h - 8) return;
+    ctx.save();
+    ctx.setLineDash([2, 5]);
+    ctx.strokeStyle = 'rgba(198,224,58,0.34)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(52, y + 0.5); ctx.lineTo(this.w - 12, y + 0.5); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = 'rgba(198,224,58,0.7)';
+    ctx.font = '700 9px ui-monospace, Consolas, monospace';
+    ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
+    ctx.fillText('PB ' + Math.round(cm) + ' cm', this.w - 12, y - 3);
+    ctx.restore();
+  }
+
+  // 落点瞄准虚线（跟随跷跷板横梁表面）
+  drawGuide(targetX, topY, preview, world) {
+    const ctx = this.ctx;
+    const x = this.sx(targetX);
+    let surfaceY = 0;
+    if (world && world.beam) {
+      const bp = world.beam.getPosition();
+      const ba = world.beam.getAngle();
+      const rel = targetX - bp.x;
+      if (Math.abs(rel) <= BEAM_HALF_W) {
+        surfaceY = bp.y + rel * Math.sin(ba) + (BEAM_THICK / 2) * Math.cos(ba);
+      }
+    }
+    const bottom = this.sy(surfaceY);
+    if (bottom < 0) return;
+    const start = this.sy(topY + 1.25 + (preview ? preview.screenOffsetY / this.unit() : 0));
+    const y1 = Math.min(this.h, Math.max(0, start));
+    const y2 = Math.min(this.h, bottom);
+    ctx.save();
+    const g = ctx.createLinearGradient(0, y1, 0, y2);
+    g.addColorStop(0, 'rgba(237,230,218,0.16)');
+    g.addColorStop(0.45, 'rgba(237,230,218,0.52)');
+    g.addColorStop(1, 'rgba(232,150,58,0.92)');
+    ctx.strokeStyle = g;
+    ctx.lineWidth = 1.6;
+    ctx.setLineDash([4, 5]);
+    ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y2); ctx.stroke();
+    ctx.setLineDash([]);
+    // 横梁上的落点高亮（随梁面倾斜）
+    if (world && world.beam) {
+      ctx.save();
+      ctx.translate(x, y2);
+      ctx.rotate(-world.beam.getAngle());
+      ctx.fillStyle = 'rgba(232,150,58,0.95)';
+      ctx.fillRect(-12, -2.5, 24, 3);
+      ctx.fillStyle = 'rgba(237,230,218,0.9)';
+      ctx.fillRect(-4, -1.5, 8, 2);
+      ctx.restore();
+    }
+    // 落点标记
+    ctx.strokeStyle = 'rgba(237,230,218,0.6)';
+    ctx.lineWidth = 1.4;
+    const m = Math.max(5, 6 * this.scale);
+    ctx.beginPath();
+    ctx.moveTo(x - m, y2 - m); ctx.lineTo(x, y2); ctx.lineTo(x + m, y2 - m);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(232,150,58,0.9)';
+    ctx.beginPath(); ctx.arc(x, y2, 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  drawPreview(previewBlock, topY) {
+    if (!previewBlock) return;
+    const ctx = this.ctx;
+    const y = topY + 2.0; // 与 addBlock 的出生高度一致，预览块落在哪就生成在哪
+    const x = previewBlock.x;
+    ctx.save();
+    if (previewBlock.screenOffsetY) ctx.translate(0, previewBlock.screenOffsetY);
+    // 待落块柔光晕：让预览在暗背景里一眼可见
+    const cx = this.sx(x), cy = this.sy(y);
+    const halo = Math.max(18, 0.85 * this.unit());
+    const hg = ctx.createRadialGradient(cx, cy, 0, cx, cy, halo);
+    hg.addColorStop(0, 'rgba(232,150,58,0.20)');
+    hg.addColorStop(1, 'rgba(232,150,58,0)');
+    ctx.fillStyle = hg;
+    ctx.beginPath(); ctx.arc(cx, cy, halo, 0, Math.PI * 2); ctx.fill();
+    this.drawBlock({
+      body: { getPosition: () => ({ x, y }), getAngle: () => previewBlock.angle },
+      shape: previewBlock.shape, buff: previewBlock.buff, colorSlot: previewBlock.colorSlot, prev: null
+    }, 1, true);
+    if (previewBlock.buff) {
+      const sc = this.unit();
+      const hy = (previewBlock.shape.halfH || 0.45) * sc;
+      this.drawBadgeAt(cx, cy - hy - Math.max(9, 0.12 * sc), previewBlock.buff);
+    }
+    ctx.restore();
+  }
+
+  // 下一块预览小窗
+  paintNext(canvas, shape, colorSlot, buff) {
+    const rect = canvas.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.max(1, Math.round(rect.width || 64));
+    const h = Math.max(1, Math.round(rect.height || 48));
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const sprite = this.spriteFor(shape, colorSlot, buff);
+    const pad = 6;
+    const fit = Math.min((w - pad * 2) / sprite.canvas.width, (h - pad * 2) / sprite.canvas.height);
+    const dw = sprite.canvas.width * fit, dh = sprite.canvas.height * fit;
+    ctx.drawImage(sprite.canvas, (w - dw) / 2, (h - dh) / 2, dw, dh);
+  }
+
+  render(game, alpha) {
+    const ctx = this.ctx;
+    this._lang = game.lang;
+    ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    ctx.fillStyle = this.bgPattern || COLORS.bg0;
+    ctx.fillRect(0, 0, this.w, this.h);
+
+    // 顶部暖光 + 四周暗角
+    const g = ctx.createLinearGradient(0, 0, 0, this.h * 0.5);
+    g.addColorStop(0, 'rgba(232,150,58,0.055)');
+    g.addColorStop(1, 'rgba(232,150,58,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, this.w, this.h * 0.5);
+    const vg = ctx.createRadialGradient(this.w / 2, this.h * 0.45, this.h * 0.2, this.w / 2, this.h * 0.5, this.h * 0.95);
+    vg.addColorStop(0, 'rgba(0,0,0,0)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.36)');
+    ctx.fillStyle = vg; ctx.fillRect(0, 0, this.w, this.h);
+
+    this.drawMilestones(game);
+    if (this.shake > 0) {
+      const mag = this.shake * 6;
+      ctx.translate((Math.sin(this.shake * 47) * mag), (Math.cos(this.shake * 39) * mag * 0.5));
+    }
+    this.drawBase(game.world);
+    this.drawRuler();
+    this.drawBestLine(game.bestCm ? game.bestCm() : 0);
+
+    const world = game.world;
+    if (world) {
+      for (const b of world.blocks) {
+        this.drawBlock(b, alpha, false);
+        if (b.weld) this.drawWeld(b);
+        // 角标画在积木内部，跟随绘制顺序，不会飘到上一块积木身上
+        if (b.buff) this.drawBadgeInside(b);
+      }
+      if (game.state === 'AIMING' && game.preview) {
+        this.drawGuide(game.preview.x, world.topY(), game.preview, world);
+        this.drawPreview(game.preview, world.topY());
+      }
+      this.drawMilestoneLabels(game);
+    }
+    this.drawFloaters();
+  }
+}
+</script>
+<script>/* ============================================================
+   BuffNook Tower - game logic / UI / input / storage / share
+   ============================================================ */
+
+/* ---------- 存档 ---------- */
+const SAVE_KEY = 'buffnook.tower.save';
+function defaultSave() {
+  return {
+    v: 1,
+    settings: { sound: false, lang: 'en', motion: 'auto', lowGfx: false, touchDrop: 'release' },
+    sandbox: { bestHeightCm: 0, runs: 0 },
+    daily: {},
+    streak: { current: 0, longest: 0, lastDay: null }
+  };
+}
+function clampNum(n, lo, hi, fallback) {
+  return (typeof n === 'number' && isFinite(n) && n >= lo && n <= hi) ? n : fallback;
+}
+function validDay(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+
+class SaveStore {
+  constructor() {
+    this.memory = false;
+    this.data = defaultSave();
+    this._pending = false;
+    this._warned = false;
+    this.load();
+    window.addEventListener('storage', (e) => {
+      if (e.key !== SAVE_KEY || !e.newValue) return;
+      try { this.data = this.merge(this.data, JSON.parse(e.newValue)); } catch (_) {}
+    });
+  }
+  load() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
+      if (parsed.v !== 1) {
+        // 兼容早期站点只保存 { settings: { lang } } 的语言偏好。
+        const legacyLang = parsed.v === undefined && parsed.settings && parsed.settings.lang;
+        if (legacyLang === 'en' || legacyLang === 'zh-CN') {
+          this.data = defaultSave();
+          this.data.settings.lang = legacyLang;
+        }
+        return;
+      }
+      this.data = this.merge(defaultSave(), parsed);
+    } catch (_) {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) localStorage.setItem(SAVE_KEY + '.corrupt', raw);
+      } catch (_) { this.memory = true; }
+      this.data = defaultSave();
+    }
+  }
+  merge(base, incoming) {
+    const out = defaultSave();
+    const s = incoming.settings || {};
+    out.settings.sound = !!s.sound;
+    out.settings.lang = s.lang === 'zh-CN' ? 'zh-CN' : 'en';
+    out.settings.motion = s.motion === 'reduced' ? 'reduced' : 'auto';
+    out.settings.lowGfx = !!s.lowGfx;
+    out.settings.touchDrop = s.touchDrop === 'button' ? 'button' : 'release';
+    out.sandbox.bestHeightCm = clampNum(incoming.sandbox && incoming.sandbox.bestHeightCm, 0, 100000, 0);
+    out.sandbox.runs = clampNum(incoming.sandbox && incoming.sandbox.runs, 0, 1000000, 0);
+    const daily = incoming.daily || {};
+    for (const k of Object.keys(daily)) {
+      if (!validDay(k)) continue;
+      const d = daily[k];
+      const prev = base.daily && base.daily[k];
+      out.daily[k] = {
+        bestHeightCm: Math.max(clampNum(d.bestHeightCm, 0, 100000, 0), prev ? prev.bestHeightCm : 0),
+        attempts: Math.max(clampNum(d.attempts, 0, 100000, 0), prev ? prev.attempts : 0),
+        officialDone: !!d.officialDone || (d.bestHeightCm > 0 && d.officialDone === undefined),
+        officialHeightCm: Math.max(clampNum(d.officialHeightCm, 0, 100000, 0), d.officialDone === undefined ? clampNum(d.bestHeightCm, 0, 100000, 0) : 0),
+        officialEnding: ['locked', 'collapsed', 'completed'].indexOf(d.officialEnding) >= 0 ? d.officialEnding : (d.officialDone === undefined && d.bestHeightCm > 0 ? 'locked' : null),
+        practiceBestCm: clampNum(d.practiceBestCm, 0, 100000, 0),
+        rulesVersion: clampNum(d.rulesVersion, 1, 999, RULES_VERSION)
+      };
+    }
+    // 只保留 90 天
+    const keys = Object.keys(out.daily).sort();
+    while (keys.length > 90) delete out.daily[keys.shift()];
+    const st = incoming.streak || {};
+    const prevSt = base.streak || {};
+    out.streak.current = clampNum(st.current, 0, 100000, prevSt.current || 0);
+    out.streak.longest = clampNum(st.longest, 0, 100000, prevSt.longest || 0);
+    out.streak.lastDay = validDay(st.lastDay) ? st.lastDay : (validDay(prevSt.lastDay) ? prevSt.lastDay : null);
+    return out;
+  }
+  flush() {
+    if (this._pending) return;
+    this._pending = true;
+    queueMicrotask(() => {
+      this._pending = false;
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.data)); }
+      catch (_) { this.memory = true; }
+    });
+  }
+  reset() { this.data = defaultSave(); this.flush(); }
+}
+
+function prevUtcDay(day) {
+  const t = Date.parse(day + 'T00:00:00Z') - 86400000;
+  return new Date(t).toISOString().slice(0, 10);
+}
+
+/* ---------- 音频（用户开启后才创建 AudioContext） ---------- */
+class Synth {
+  constructor(enabled) { this.enabled = enabled; this.ctx = null; this.master = null; }
+  setEnabled(v) {
+    this.enabled = v;
+    if (v) this.ensure();
+    if (this.ctx) { if (v) this.ctx.resume(); else this.ctx.suspend(); }
+  }
+  ensure() {
+    if (this.ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    try {
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.22;
+      this.master.connect(this.ctx.destination);
+    } catch (_) { this.ctx = null; }
+  }
+  tone(freq, dur, type, vol, slide) {
+    if (!this.enabled || !this.ctx) return;
+    const c = this.ctx, t = c.currentTime;
+    const o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'triangle';
+    o.frequency.setValueAtTime(freq, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, slide), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol || 0.25, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(this.master);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  noise(dur, vol, band) {
+    if (!this.enabled || !this.ctx) return;
+    const c = this.ctx, t = c.currentTime;
+    const len = Math.ceil(c.sampleRate * dur);
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const d = buf.getChannelData(0);
+    let s = 12345;
+    for (let i = 0; i < len; i++) { s = (Math.imul(s, 1103515245) + 12345) & 0x7fffffff; d[i] = (s / 0x3fffffff - 1) * (1 - i / len); }
+    const src = c.createBufferSource(); src.buffer = buf;
+    const g = c.createGain(); g.gain.value = vol || 0.2;
+    if (band) { const f = c.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = band; src.connect(f); f.connect(g); }
+    else src.connect(g);
+    g.connect(this.master); src.start(t);
+  }
+  play(kind) {
+    if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
+    switch (kind) {
+      case 'place': this.tone(196, 0.06, 'triangle', 0.3, 130); break;
+      case 'lead': this.tone(98, 0.11, 'sine', 0.4, 55); break;
+      case 'glue': this.noise(0.08, 0.12, 900); break;
+      case 'lock': this.tone(392, 0.13, 'triangle', 0.28); this.tone(523, 0.16, 'triangle', 0.22); break;
+      case 'collapse': this.noise(0.22, 0.28, 120); this.tone(70, 0.24, 'sine', 0.3, 40); break;
+      case 'rotate': this.tone(320, 0.03, 'square', 0.08); break;
+    }
+  }
+}
+
+/* ---------- 分享 ---------- */
+function textSummary(g) {
+  const lang = g.lang;
+  const mode = g.mode === 'daily'
+    ? 'Daily ' + g.dayId + ' (r' + RULES_VERSION + ')' + (g.runOfficial ? ' · Official' : ' · Practice')
+    : 'Endless Sandbox';
+  const buffCounts = {};
+  for (const item of g.usedItems) if (item.buff) buffCounts[item.buff] = (buffCounts[item.buff] || 0) + 1;
+  const parts = Object.keys(buffCounts).map((k) => BUFFS[k].en + (buffCounts[k] > 1 ? ' x' + buffCounts[k] : ''));
+  const lines = [
+    'BuffNook Tower · ' + mode,
+    'Height ' + Math.round(g.finalHeightCm) + ' cm · ' + g.placed + (g.mode === 'daily' ? '/12' : '') + ' blocks · ' + endingName(g.ending, lang),
+    'Buffs used: ' + (parts.length ? parts.join(', ') : 'None'),
+    'Streak: ' + g.save.data.streak.current + ' days',
+    'buffnook.com/tower'
+  ];
+  void lang;
+  return lines.join('\n');
+}
+function endingName(ending, lang) {
+  const map = { locked: ['Locked', '封顶成功'], collapsed: ['Collapsed', '坠塌'], completed: ['Completed', '放完全部'] };
+  const m = map[ending] || map.locked;
+  return lang === 'zh-CN' ? m[1] : m[0];
+}
+
+async function copyText(text) {
+  try { await navigator.clipboard.writeText(text); return true; }
+  catch (_) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand('copy'); ta.remove(); return ok;
+    } catch (_) { return false; }
+  }
+}
+
+function shareImage(g) {
+  const c = document.createElement('canvas');
+  c.width = 1080; c.height = 1350;
+  const x = c.getContext('2d');
+  x.fillStyle = COLORS.bg0; x.fillRect(0, 0, 1080, 1350);
+  const g2 = x.createLinearGradient(0, 0, 0, 700);
+  g2.addColorStop(0, 'rgba(232,150,58,0.10)'); g2.addColorStop(1, 'rgba(232,150,58,0)');
+  x.fillStyle = g2; x.fillRect(0, 0, 1080, 700);
+
+  const snaps = g.finalSnapshots || [];
+  if (snaps.length) {
+    let minX = Infinity, maxX = -Infinity, maxY = 0, minY = 0;
+    for (const s of snaps) for (const p of s.points) {
+      minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+      maxY = Math.max(maxY, p.y); minY = Math.min(minY, p.y);
+    }
+    const bottom = 1044;
+    const topLimit = 386;              // 顶部留给大号高度数字，塔顶不会压到文字
+    const ppu = Math.min(230, (bottom - topLimit) / Math.max(1.8, maxY - minY),
+                         760 / Math.max(1.2, maxX - minX));
+    const cx = (minX + maxX) / 2;      // 按塔身包围盒水平居中
+    // 跷跷板底座
+    x.fillStyle = '#3A312A';
+    x.fillRect(540 - 1.55 * ppu, bottom, 3.1 * ppu, Math.min(20, Math.max(7, 0.16 * ppu)));
+    x.fillStyle = COLORS.amber;
+    x.fillRect(540 - 0.04 * ppu, bottom - 3, Math.max(2, 0.07 * ppu), 6);
+    for (const s of snaps) {
+      x.beginPath();
+      for (let i = 0; i < s.points.length; i++) {
+        const p = s.points[i];
+        const px = 540 + (p.x - cx) * ppu, py = bottom - (p.y - minY) * ppu;
+        i ? x.lineTo(px, py) : x.moveTo(px, py);
+      }
+      x.closePath();
+      x.fillStyle = BLOCK_PALETTE[(s.colorSlot || 0) % BLOCK_PALETTE.length];
+      x.globalAlpha = 0.92; x.fill(); x.globalAlpha = 1;
+    }
+  }
+
+  x.textAlign = 'center';
+  x.fillStyle = COLORS.amber;
+  x.font = '800 130px ui-sans-serif, system-ui, sans-serif';
+  x.fillText(Math.round(g.finalHeightCm) + ' cm', 540, 250);
+  x.fillStyle = COLORS.inkDim;
+  x.font = '600 40px ui-sans-serif, system-ui, sans-serif';
+  const mode = g.mode === 'daily' ? 'Daily ' + g.dayId + ' (r' + RULES_VERSION + ')' : 'Endless Sandbox';
+  x.fillText(mode, 540, 310);
+  x.fillStyle = COLORS.ink;
+  x.font = '700 44px ui-sans-serif, system-ui, sans-serif';
+  x.fillText(endingName(g.ending, g.lang) + ' · ' + g.placed + (g.mode === 'daily' ? '/12' : '') + ' blocks', 540, 1140);
+  x.fillStyle = COLORS.inkDim;
+  x.font = '600 30px ui-sans-serif, system-ui, sans-serif';
+  x.fillText('buffnook.com', 540, 1240);
+
+  c.toBlob((blob) => {
+    if (!blob) return;
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'buffnook-tower-' + (g.mode === 'daily' ? g.dayId : 'sandbox') + '.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }, 'image/png');
+}
+
+/* ---------- 游戏 ---------- */
+class Game {
+  constructor() {
+    this.save = new SaveStore();
+    this.lang = this.save.data.settings.lang;
+    // 宿主页面用 ?lang=zh / ?lang=en 指定语言（iframe 首次加载时也要生效）
+    try {
+      var hostLang = new URLSearchParams(location.search).get('lang');
+      if (hostLang && /^zh/i.test(hostLang)) this.lang = 'zh-CN';
+      else if (hostLang && /^en/i.test(hostLang)) this.lang = 'en';
+    } catch (_) {}
+    this.synth = new Synth(this.save.data.settings.sound);
+    this.canvas = document.getElementById('game');
+    this.renderer = new Renderer(this.canvas);
+    this.renderer.setLowGfx(this.save.data.settings.lowGfx);
+    this.world = null;
+    this.state = 'MENU';
+    this.mode = 'daily';
+    this.dayId = todayId();
+    this.sequence = [];
+    this.index = 0;
+    this.sandboxNonce = 0;
+    this.sandboxBatch = 0;
+    this.usedItems = [];
+    this.placed = 0;
+    this.preview = null;
+    this.runOfficial = false;
+    this.stableSteps = 0;
+    this.fallTime = 0;
+    this.lockHeightCm = 0;
+    this.lastStableCm = 0;
+    this.peakCm = 0;
+    this.peakSnapshots = [];
+    this.finalHeightCm = 0;
+    this.finalSnapshots = [];
+    this.ending = null;
+    this.resultCm = 0;
+    this.acc = 0;
+    this.last = 0;
+    this.running = false;
+    this.stepIndex = 0;
+    this.queuedInput = [];
+    this.activePointer = null;
+    this.dragStartX = 0;
+    this.cancelled = false;
+    this.reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.toastTimer = 0;
+    this.initUI();
+    this.bindInput();
+    // Auto-start in embed mode (iframe) or explicit ?mode= URL param
+    try {
+      const params = new URLSearchParams(location.search);
+      const isEmbed = document.documentElement.classList.contains('embed-mode');
+      const modeParam = params.get('mode');
+      if (modeParam === 'daily' || modeParam === 'sandbox') {
+        this.startRun(modeParam);
+      } else if (isEmbed) {
+        this.startRun('daily');
+      } else {
+        this.showMenu();
+      }
+    } catch(e) { this.showMenu(); }
+    this.renderer.render(this, 0);
+  }
+
+  t(key) { return (I18N[this.lang] && I18N[this.lang][key]) || I18N.en[key] || key; }
+
+  /* ---------- UI ---------- */
+  initUI() {
+    document.body.classList.add(this.lang === 'zh-CN' ? 'lang-zh' : 'lang-en');
+    document.documentElement.lang = this.lang;
+    this.el = {
+      height: document.getElementById('hud-height'),
+      best: document.getElementById('hud-best'),
+      count: document.getElementById('hud-count'),
+      streak: document.getElementById('hud-streak'),
+      nextCanvas: document.getElementById('next-canvas'),
+      nextName: document.getElementById('next-name'),
+      nextBuff: document.getElementById('next-buff'),
+      nextNext: document.getElementById('next-next-name'),
+      overlay: document.getElementById('overlay'),
+      panel: document.getElementById('panel'),
+      bankHint: null,
+      bankNow: null,
+      bankFall: null,
+      lock: document.getElementById('btn-lock'),
+      lockTitle: document.getElementById('t-lock'),
+      lockSub: document.getElementById('lock-sub'),
+      drop: document.getElementById('btn-drop'),
+      sound: document.getElementById('btn-sound'),
+      lang: document.getElementById('btn-lang'),
+      pause: document.getElementById('btn-pause'),
+      rotL: document.getElementById('btn-rotL'),
+      rotR: document.getElementById('btn-rotR'),
+      toast: document.getElementById('toast'),
+      live: document.getElementById('live'),
+      modeDaily: document.getElementById('mode-daily'),
+      modeSandbox: document.getElementById('mode-sandbox')
+    };
+    this.applyLang();
+    this.el.sound.classList.toggle('off', !this.synth.enabled);
+    this.el.pause.textContent = 'Ⅱ';
+    this.updateHud();
+  }
+
+  applyLang() {
+    const map = {
+      't-height': 'height', 't-best': 'best', 't-blocks': 'blocks', 't-streak': 'streak',
+      't-tapdrop': 'tapDrop', 't-lock': 'lock', 't-keys': 'keyHint',
+      't-next': 'current', 't-nextline': 'nextPreviewLine',
+      't-mode-daily': 'daily', 't-mode-sandbox': 'sandbox'
+    };
+    for (const id of Object.keys(map)) {
+      const e = document.getElementById(id);
+      if (e) e.textContent = this.t(map[id]);
+    }
+    this.el.lang.textContent = this.lang === 'zh-CN' ? 'EN' : '中文';
+    this.updateNext();
+    // 结算面板开着时切换语言，同步重建文案
+    if (this.state === 'ENDED' && !this.el.overlay.hidden) {
+      this.showPanel((p) => this.buildResultPanel(p, this.ending, this.resultCm), 'result');
+    }
+  }
+
+  announce(msg) { this.el.live.textContent = msg; }
+  toast(msg) {
+    this.el.toast.textContent = msg;
+    this.el.toast.classList.add('show');
+    clearTimeout(this.toastTimer);
+    this.toastTimer = setTimeout(() => this.el.toast.classList.remove('show'), 1600);
+  }
+
+  bestCm() {
+    if (this.mode === 'daily') {
+      const rec = this.save.data.daily[this.dayId];
+      return rec && rec.officialDone ? rec.officialHeightCm : 0;
+    }
+    return this.save.data.sandbox.bestHeightCm;
+  }
+
+  updateHud() {
+    const eff = this.state === 'PAUSED' ? this._prevState : this.state;
+    let cm = this.world ? this.world.heightCm() : 0;
+    // 下落中不统计刚出生在 +2m 的积木，避免数值瞬间虚高再归零
+    if (eff === 'FALLING') cm = this.lastStableCm || 0;
+    this.el.height.textContent = Math.round(cm) + ' cm';
+    this.el.best.textContent = Math.round(this.bestCm()) + ' cm';
+    this.el.count.textContent = this.mode === 'daily' ? this.placed + '/' + DAILY_COUNT : String(this.placed);
+    this.el.streak.textContent = this.save.data.streak.current + ' ' + this.t('days');
+
+    const canLock = this.state === 'AIMING' && this.placed >= 3;
+    this.el.lock.disabled = !canLock;
+    this.el.lock.classList.toggle('ready', canLock);
+    this.el.lockSub.textContent = canLock
+      ? this.t('guaranteed') + ' ' + Math.round(cm * 0.4) + ' cm'
+      : '';
+    if (this.state !== 'LOCK_CONFIRM') this.el.lockTitle.textContent = this.t('lock');
+    this.el.drop.disabled = this.state !== 'AIMING';
+    this.el.modeDaily.classList.toggle('active', this.mode === 'daily');
+    this.el.modeSandbox.classList.toggle('active', this.mode === 'sandbox');
+  }
+
+  updateNext() {
+    const item = this.sequence && this.sequence[this.index];
+    if (!item) {
+      this.el.nextName.textContent = '—';
+      this.el.nextBuff.textContent = '';
+      if (this.el.nextNext) this.el.nextNext.textContent = '—';
+      const g2 = this.el.nextCanvas.getContext('2d');
+      g2.clearRect(0, 0, this.el.nextCanvas.width, this.el.nextCanvas.height);
+      return;
+    }
+    const shape = shapeById(item.shape);
+    const slot = this.placed % BLOCK_PALETTE.length;
+    this.el.nextName.textContent = shapeName(item.shape, this.lang);
+    this.el.nextBuff.textContent = item.buff
+      ? buffName(item.buff, this.lang) + '：' + buffHint(item.buff, this.lang)
+      : this.t('plain');
+    // 英文用冒号+空格，中文用全角冒号更紧凑
+    if (item.buff && this.lang !== 'zh-CN') {
+      this.el.nextBuff.textContent = buffName(item.buff, this.lang) + ' · ' + buffHint(item.buff, this.lang);
+    }
+    this.el.nextBuff.classList.toggle('has-buff', !!item.buff);
+    this.renderer.paintNext(this.el.nextCanvas, shape, slot, item.buff);
+
+    // 下一块预告（不带交互，纯信息）
+    const nx = this.sequence[this.index + 1];
+    if (this.el.nextNext) {
+      if (!nx) this.el.nextNext.textContent = '—';
+      else {
+        const nb = nx.buff ? BUFFS[nx.buff] : null;
+        this.el.nextNext.textContent = shapeName(nx.shape, this.lang)
+          + (nb ? ' · ' + (this.lang === 'zh-CN' ? nb.badgeZh : nb.badgeEn) : '');
+        this.el.nextNext.classList.toggle('has-buff', !!nb);
+      }
+    }
+  }
+
+  clearPanel() {
+    this.el.panel.replaceChildren();
+    this.el.overlay.hidden = true;
+    this.el.overlay.classList.remove('menu', 'result');
+    if (this._menuTimer) { clearInterval(this._menuTimer); this._menuTimer = 0; }
+  }
+  showPanel(build, kind) {
+    // kind: 'menu' 主菜单, 'result' 结算面板 — embed-mode 下用这个决定是否显示
+    this.el.panel.replaceChildren();
+    build(this.el.panel);
+    this.el.overlay.hidden = false;
+    this.el.overlay.classList.remove('menu', 'result');
+    if (kind) this.el.overlay.classList.add(kind);
+  }
+
+  addButton(parent, label, cls, onClick) {
+    const b = document.createElement('button');
+    b.className = 'p-btn' + (cls ? ' ' + cls : '');
+    b.textContent = label;
+    b.addEventListener('click', onClick);
+    parent.appendChild(b);
+    return b;
+  }
+
+  showMenu() {
+    this.state = 'MENU';
+    if (this._menuTimer) { clearInterval(this._menuTimer); this._menuTimer = 0; }
+    this.clearPreview();
+    this.renderer.updateCamera(0, true, true);
+    this.updateHud();
+    this.showPanel((p) => {
+      const k = document.createElement('div'); k.className = 'p-kicker'; k.textContent = 'BUFFNOOK'; p.appendChild(k);
+      const h = document.createElement('h2'); h.textContent = this.t('title'); p.appendChild(h);
+      const s = document.createElement('p'); s.className = 'p-sub'; s.textContent = this.t('tagline'); p.appendChild(s);
+      const modes = document.createElement('div'); modes.className = 'p-modes'; p.appendChild(modes);
+      const d = document.createElement('button'); d.className = 'p-mode';
+      const db = document.createElement('b'); db.textContent = this.t('daily'); d.appendChild(db);
+      const ds = document.createElement('small'); ds.textContent = this.t('dailyDesc'); d.appendChild(ds);
+      d.addEventListener('click', () => this.startRun('daily'));
+      modes.appendChild(d);
+      const sb = document.createElement('button'); sb.className = 'p-mode';
+      const sbb = document.createElement('b'); sbb.textContent = this.t('sandbox'); sb.appendChild(sbb);
+      const ssd = document.createElement('small'); ssd.textContent = this.t('sandboxDesc'); sb.appendChild(ssd);
+      sb.addEventListener('click', () => this.startRun('sandbox'));
+      modes.appendChild(sb);
+      const reset = document.createElement('button');
+      reset.className = 'p-btn';
+      reset.textContent = this.t('reset');
+      reset.addEventListener('click', () => {
+        if (window.confirm(this.t('confirmReset'))) { this.save.reset(); this.updateHud(); this.toast(this.t('copied')); }
+      });
+      p.appendChild(reset);
+      // 每日挑战：今日最佳 / 尝试次数 / 距 UTC 刷新倒计时（含本地时间）
+      const meta = document.createElement('div');
+      meta.className = 'p-meta';
+      p.appendChild(meta);
+      const renderMeta = () => {
+        if (this.state !== 'MENU') return;
+        const rec = this.save.data.daily[this.dayId] || { officialDone: false, officialHeightCm: 0, practiceBestCm: 0, attempts: 0 };
+        const day = this.dayId;
+        const resetAt = new Date(day + 'T00:00:00Z').getTime() + 86400000;
+        const left = Math.max(0, resetAt - Date.now());
+        const hh = Math.floor(left / 3600000), mm = Math.floor(left % 3600000 / 60000), ss = Math.floor(left % 60000 / 1000);
+        const pad = (n) => (n < 10 ? '0' : '') + n;
+        const local = new Date(resetAt).toLocaleTimeString(this.lang === 'zh-CN' ? 'zh-CN' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
+        const official = rec.officialDone ? Math.round(rec.officialHeightCm) + ' cm' : '—';
+        const practice = rec.practiceBestCm ? Math.round(rec.practiceBestCm) + ' cm' : '—';
+        meta.textContent = day + ' · ' + this.t('officialScore') + ' ' + official
+          + ' · ' + this.t('practiceBest') + ' ' + practice
+          + ' · ' + rec.attempts + ' ' + this.t('attempts') + ' · '
+          + this.t('utcReset') + ' ' + pad(hh) + ':' + pad(mm) + ':' + pad(ss)
+          + ' (' + this.t('localTime') + ' ' + local + ')';
+      };
+      renderMeta();
+      this._menuTimer = setInterval(renderMeta, 1000);
+    }, 'menu');
+  }
+
+  /* ---------- 局流程 ---------- */
+  startRun(mode) {
+    if (!this.sandboxNonce) {
+      const arr = new Uint32Array(1);
+      if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(arr);
+      else arr[0] = 123456789;
+      this.sandboxNonce = arr[0];
+    }
+    this.mode = mode;
+    this.dayId = todayId();
+    this.world = new TowerWorld();
+    this.usedItems = [];
+    this.placed = 0;
+    this.sandboxBatch = 0;
+    this.sequence = mode === 'daily'
+      ? generateSequence('daily|' + this.dayId, DAILY_COUNT, true)
+      : generateSequence('sandbox|' + this.sandboxNonce + '|0', 12, false);
+    this.index = 0;
+    this.finalHeightCm = 0;
+    this.finalSnapshots = [];
+    this.ending = null;
+    this.resultCm = 0;
+    this.lockHeightCm = 0;
+    this.lastStableCm = 0;
+    this.peakCm = 0;
+    this.peakSnapshots = [];
+    this.dropBaseCm = 0;
+    this.lastBlock = null;
+    this.milestones = new Set();
+    this.state = 'AIMING';
+    this.clearPanel();
+    if (mode === 'daily') {
+      const rec = this.save.data.daily[this.dayId] || {
+        bestHeightCm: 0, attempts: 0, officialDone: false, officialHeightCm: 0,
+        practiceBestCm: 0, officialEnding: null, rulesVersion: RULES_VERSION
+      };
+      this.runOfficial = !rec.officialDone;
+      rec.attempts++;
+      rec.rulesVersion = RULES_VERSION;
+      this.save.data.daily[this.dayId] = rec;
+      this.save.flush();
+    } else {
+      this.runOfficial = false;
+    }
+    this.nextPreview();
+    this.renderer.updateCamera(0, true, true);
+    this.updateHud();
+    this.announce(this.t(mode));
+    this.wake();
+  }
+
+  nextItem() {
+    if (this.index >= this.sequence.length) {
+      if (this.mode === 'daily') return null;
+      this.sandboxBatch++;
+      this.sequence = generateSequence('sandbox|' + this.sandboxNonce + '|' + this.sandboxBatch, 12, false);
+      this.index = 0;
+    }
+    return this.sequence[this.index];
+  }
+
+  nextPreview() {
+    const item = this.nextItem();
+    if (!item) { this.preview = null; this.updateNext(); return; }
+    const shape = shapeById(item.shape);
+    // 默认落点固定在底座中心上方；初始倾斜角来自序列，玩家需自己旋转修正
+    const x = 0;
+    this.preview = {
+      item, shape, x,
+      angle: ((item.spin || 0) + (item.tilt || 0)) * RAD,
+      buff: item.buff, screenOffsetY: 0,
+      colorSlot: this.placed % BLOCK_PALETTE.length
+    };
+    this.updateNext();
+    this.announce(this.t('next') + ': ' + shapeName(item.shape, this.lang) + (item.buff ? ' ' + buffName(item.buff, this.lang) : ''));
+  }
+
+  rotate(dir) {
+    if (this.state !== 'AIMING' || !this.preview) return;
+    this.preview.angle += dir * 15 * RAD;
+    this.synth.play('rotate');
+    this.wake();
+  }
+
+  drop() {
+    if (this.state !== 'AIMING' || !this.preview) return;
+    const p = this.preview;
+    const item = this.sequence[this.index];
+    // 先量当前塔高，再生成积木：出生点在塔顶上方 2m，不能计入 HUD
+    const baseCm = this.world.heightCm();
+    const slot = this.placed % BLOCK_PALETTE.length;
+    this.lastBlock = this.world.addBlock(item, p.x, p.angle / RAD, slot);
+    this.usedItems.push(item);
+    this.index++;
+    this.placed++;
+    this.preview = null;
+    this.state = 'FALLING';
+    this.stableSteps = 0;
+    this.fallTime = 0;
+    this.dropBaseCm = baseCm;
+    this.lastStableCm = baseCm;
+    this.synth.play(item.buff === 'lead' ? 'lead' : 'place');
+    this.updateNext();
+    this.updateHud();
+    this.wake();
+  }
+
+  beginLock() {
+    if (this.state !== 'AIMING' || this.placed < 3) { this.toast(this.t('tooSoon')); return; }
+    this.state = 'LOCK_CONFIRM';
+    this.stableSteps = 0;
+    this.fallTime = 0;
+    this.lockHeightCm = this.world.heightCm();
+    this.el.lock.disabled = true;
+    this.el.lock.classList.remove('ready');
+    this.el.lockTitle.textContent = this.t('locking');
+    this.toast(this.t('lockHint'));
+    this.wake();
+  }
+
+  cancelLock() {
+    this.state = 'AIMING';
+    this.stableSteps = 0;
+    this.lockHeightCm = 0;
+    this.el.lockTitle.textContent = this.t('lock');
+    this.nextPreview();
+    this.updateHud();
+    this.wake();
+  }
+
+  finish(ending) {
+    this.state = 'ENDED';
+    this.ending = ending;
+    const cm = this.world.heightCm();
+    this.resultCm = cm;
+    let score = cm;
+    if (ending === 'collapsed') score = Math.round((this.lockHeightCm || this.lastStableCm || cm) * (this.lockHeightCm ? 0.5 : 0.4));
+    this.finalHeightCm = Math.max(0, score);
+    // 坍塌时用"最高时刻"的塔身，保证分享图里有完整的高塔轮廓
+    this.finalSnapshots = (ending === 'collapsed' && this.peakSnapshots.length)
+      ? this.peakSnapshots : this.world.snapshots();
+    this.commitRecord(ending, cm);
+    this.synth.play(ending === 'collapsed' ? 'collapse' : 'lock');
+    this.el.lockTitle.textContent = this.t('lock');
+    this.renderer.shake = this.reduced ? 0 : 1;
+    this.showPanel((p) => this.buildResultPanel(p, ending, cm), 'result');
+    this.announce(this.t('ended') + ': ' + this.t(ending));
+    this.updateHud();
+  }
+
+  buildResultPanel(p, ending, cm) {
+    // 右上角关闭按钮：embed-mode 下直接回到 AIMING 重开，非 embed 回到菜单
+    const close = document.createElement('button');
+    close.className = 'p-close';
+    close.type = 'button';
+    close.setAttribute('aria-label', 'Close');
+    close.textContent = '×';
+    close.addEventListener('click', () => {
+      const isEmbed = document.documentElement.classList.contains('embed-mode') ||
+                      new URLSearchParams(location.search).get('embed') === '1';
+      if (isEmbed) {
+        // embed-mode: 直接开下一局
+        this.startRun(this.mode);
+      } else {
+        // 正常模式: 回到菜单让玩家选
+        this.showMenu();
+      }
+    });
+    p.appendChild(close);
+
+    const k = document.createElement('div'); k.className = 'p-kicker';
+    k.textContent = this.t(ending) + (this.mode === 'daily' ? ' · ' + this.t(this.runOfficial ? 'official' : 'practice') : '');
+    p.appendChild(k);
+    const big = document.createElement('div'); big.className = 'p-big';
+    big.textContent = Math.round(this.finalHeightCm) + ' cm';
+    p.appendChild(big);
+    const rows = [
+      [this.t('height'), Math.round(cm) + ' cm'],
+      [this.t('blocks'), String(this.placed) + (this.mode === 'daily' ? '/' + DAILY_COUNT : '')]
+    ];
+    if (ending === 'collapsed' && this.lastStableCm > cm) {
+      rows.splice(1, 0, [this.t('peak'), Math.round(this.lastStableCm) + ' cm']);
+    }
+    rows.push([this.t('best'), Math.round(this.bestCm()) + ' cm']);
+    if (this.mode === 'daily') {
+      const rec = this.save.data.daily[this.dayId];
+      if (rec) {
+        rows.push([this.t('officialScore'), rec.officialDone ? Math.round(rec.officialHeightCm) + ' cm' : '—']);
+        rows.push([this.t('practiceBest'), rec.practiceBestCm ? Math.round(rec.practiceBestCm) + ' cm' : '—']);
+      }
+    }
+    for (const [a, b] of rows) {
+      const row = document.createElement('div'); row.className = 'p-stat';
+      const s1 = document.createElement('span'); s1.textContent = a;
+      const s2 = document.createElement('span'); s2.textContent = b;
+      row.append(s1, s2); p.appendChild(row);
+    }
+    const counts = {};
+    for (const it of this.usedItems) if (it.buff) counts[it.buff] = (counts[it.buff] || 0) + 1;
+    const ids = Object.keys(counts);
+    const usedRow = document.createElement('div'); usedRow.className = 'p-stat';
+    const u1 = document.createElement('span'); u1.textContent = this.t('buffsUsed');
+    const u2 = document.createElement('span');
+    u2.textContent = ids.length
+      ? ids.map((id) => buffName(id, this.lang) + ' x' + counts[id]).join(', ')
+      : this.t('buffNone');
+    usedRow.append(u1, u2); p.appendChild(usedRow);
+    this.addButton(p, this.t('playAgain'), 'primary', () => this.startRun(this.mode));
+    this.addButton(p, this.t('backMenu'), '', () => this.showMenu());
+    this.addButton(p, this.t('shareText'), '', async () => {
+      const ok = await copyText(textSummary(this));
+      this.toast(ok ? this.t('copied') : 'Copy failed');
+    });
+    this.addButton(p, this.t('shareImage'), 'lime', () => shareImage(this));
+    if (navigator.share) {
+      this.addButton(p, this.t('share'), '', async () => {
+        try { await navigator.share({ title: 'BuffNook Tower', text: textSummary(this) }); } catch (_) {}
+      });
+    }
+  }
+
+  showResultAgain() {
+    if (this.ending === null) return;
+    this.showPanel((p) => this.buildResultPanel(p, this.ending, this.resultCm || this.world.heightCm()), 'result');
+  }
+
+  switchMode(mode) {
+    if (mode !== 'daily' && mode !== 'sandbox') return;
+    this.startRun(mode);
+  }
+
+  commitRecord(ending, cm) {
+    const s = this.save.data;
+    if (this.mode === 'daily') {
+      const rec = s.daily[this.dayId];
+      if (rec) {
+        if (this.runOfficial && !rec.officialDone) {
+          rec.officialDone = true;
+          rec.officialHeightCm = this.finalHeightCm;
+          rec.officialEnding = ending;
+        } else {
+          rec.practiceBestCm = Math.max(rec.practiceBestCm || 0, this.finalHeightCm);
+        }
+        rec.bestHeightCm = Math.max(rec.bestHeightCm, cm, rec.officialHeightCm || 0, rec.practiceBestCm || 0);
+        rec.rulesVersion = RULES_VERSION;
+      }
+      if (s.streak.lastDay !== this.dayId) {
+        s.streak.current = (s.streak.lastDay === prevUtcDay(this.dayId)) ? s.streak.current + 1 : 1;
+        s.streak.lastDay = this.dayId;
+        s.streak.longest = Math.max(s.streak.longest, s.streak.current);
+      }
+    } else {
+      s.sandbox.bestHeightCm = Math.max(s.sandbox.bestHeightCm, cm);
+      s.sandbox.runs++;
+    }
+    this.save.flush();
+  }
+
+  /* ---------- 主循环 ---------- */
+  applyInputs() {
+    const q = this.queuedInput;
+    this.queuedInput = [];
+    for (const ev of q) {
+      if (ev.type === 'rotate') this.rotate(ev.dir);
+      else if (ev.type === 'move') {
+        if (this.preview && this.state === 'AIMING') this.preview.x = Math.max(-2.3, Math.min(2.3, ev.x));
+      } else if (ev.type === 'drop') this.drop();
+      else if (ev.type === 'lock') this.beginLock();
+    }
+  }
+
+  stepPhysics() {
+    const w = this.world;
+    for (const b of w.blocks) {
+      const p = b.body.getPosition();
+      b.prev = { x: p.x, y: p.y, a: b.body.getAngle() };
+    }
+    const events = w.step(STEP);
+    let lost = false;
+    for (const e of events) {
+      if (e.type === 'buffTriggered') this.synth.play(e.buff === 'glue' ? 'glue' : 'place');
+      if (e.type === 'blockLost') lost = true;
+    }
+    const stable = w.stableNow();
+    this.stableSteps = stable ? this.stableSteps + 1 : 0;
+    this.fallTime += STEP;
+
+    // 任何已释放积木掉出底座下方（画布可视底部之下）→ 立即坍塌结算，不再继续放下一块
+    if (lost) { this.finish('collapsed'); return; }
+
+    if (this.state === 'FALLING') {
+      if (this.stableSteps >= 60 || this.fallTime >= 6) {
+        const cm = w.heightCm();
+        this.lastStableCm = cm;
+        // 记录最高时刻的完整塔身，坍塌分享图用它画出完整轮廓
+        if (cm > this.peakCm) { this.peakCm = cm; this.peakSnapshots = w.snapshots(); }
+        this.onSettled(cm, lost);
+        if (this.mode === 'daily' && this.index >= this.sequence.length) this.finish('completed');
+        else { this.state = 'AIMING'; this.nextPreview(); this.updateHud(); }
+      }
+    } else if (this.state === 'LOCK_CONFIRM') {
+      if (this.stableSteps >= 180) this.finish('locked');
+      else if (this.fallTime >= 6) { this.toast(this.t('unstable')); this.cancelLock(); }
+    }
+  }
+
+  // 积木放稳：飘出 +cm、点亮里程碑
+  onSettled(cm, lost) {
+    const w = this.world;
+    if (!lost && cm > this.dropBaseCm && this.lastBlock && w.blocks.indexOf(this.lastBlock) >= 0) {
+      const p = this.lastBlock.body.getPosition();
+      this.renderer.addFloater(p.x, w.topY() + 0.18, '+' + (cm - this.dropBaseCm) + ' cm');
+    }
+    for (const m of MILESTONES) {
+      if (cm >= m.cm && !this.milestones.has(m.cm)) {
+        this.milestones.add(m.cm);
+        this.renderer.flashMilestone(m.cm);
+      }
+    }
+    this.lastBlock = null;
+  }
+
+  needsFrame() {
+    if (this.queuedInput.length) return true; // 待处理输入必须先消费
+    if (this.state === 'FALLING' || this.state === 'LOCK_CONFIRM') return true;
+    if (this.renderer.shake > 0) return true;
+    if (this.renderer.busy && this.renderer.busy()) return true; // +cm 飘字 / 里程碑闪光
+    if (this.state === 'AIMING' && this.world && !this.world.stableNow()) return true; // 瞄准时世界仍在演算
+    if (this.state === 'AIMING' && this.world) {
+      const t = this.renderer.cameraTarget(this.world.topY());
+      if (Math.abs(this.renderer.cameraY - t.y) > 0.01 || Math.abs(this.renderer.zoom - t.zoom) > 0.002) return true;
+    }
+    return false;
+  }
+
+  wake() {
+    if (this.running) return;
+    this.running = true;
+    this.last = performance.now();
+    requestAnimationFrame((t) => this.frame(t));
+  }
+
+  frame(now) {
+    if (!this.running) return;
+    let dt = Math.min((now - this.last) / 1000, MAX_FRAME);
+    this.last = now;
+    if (dt < 0) dt = 0;
+    this.acc += dt;
+    let n = 0;
+    while (this.acc >= STEP && n < MAX_STEPS) {
+      this.applyInputs();
+      if (this.world && (this.state === 'FALLING' || this.state === 'LOCK_CONFIRM' || this.state === 'AIMING')) this.stepPhysics();
+      this.stepIndex++;
+      this.acc -= STEP;
+      n++;
+      if (this.state === 'ENDED' || this.state === 'MENU') break;
+    }
+    if (n === MAX_STEPS) this.acc = 0;
+    this.renderer.updateCamera(this.world ? this.world.topY() : 0, false, this.reduced);
+    if (this.renderer.shake > 0) this.renderer.shake = Math.max(0, this.renderer.shake - 0.06);
+    this.renderer.render(this, this.acc / STEP);
+    if (this.needsFrame()) requestAnimationFrame((t) => this.frame(t));
+    else { this.running = false; }
+  }
+
+  clearPreview() { this.preview = null; }
+
+  /* ---------- 输入 ---------- */
+  bindInput() {
+    const wrap = document.getElementById('canvas-wrap');
+    const cv = this.canvas;
+
+    const toWorldX = (clientX) => {
+      const r = cv.getBoundingClientRect();
+      return this.renderer.screenToWorldX(clientX - r.left);
+    };
+
+    cv.addEventListener('pointerdown', (e) => {
+      if (this.state !== 'AIMING') return;
+      if (this.activePointer !== null) return;
+      this.activePointer = e.pointerId;
+      this.dragStartX = toWorldX(e.clientX);
+      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+      this.cancelled = false;
+      if (e.pointerType === 'touch') this.preview.screenOffsetY = -70;
+      this.queuedInput.push({ type: 'move', x: this.dragStartX });
+      this.wake();
+      e.preventDefault();
+    });
+
+    cv.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== this.activePointer || this.state !== 'AIMING') return;
+      const x = toWorldX(e.clientX);
+      const r = cv.getBoundingClientRect();
+      // 手指进入底部控制栏区域 → 取消释放
+      const inCancel = (e.clientY - r.top) > r.height - 58;
+      this.cancelled = inCancel;
+      this.queuedInput.push({ type: 'move', x });
+      this.wake();
+      e.preventDefault();
+    });
+
+    const endPointer = (e) => {
+      if (e.pointerId !== this.activePointer) return;
+      this.activePointer = null;
+      try { cv.releasePointerCapture(e.pointerId); } catch (_) {}
+      if (this.preview) this.preview.screenOffsetY = 0;
+      if (this.state === 'AIMING' && !this.cancelled) this.queuedInput.push({ type: 'drop' });
+      this.wake();
+      e.preventDefault();
+    };
+    cv.addEventListener('pointerup', endPointer);
+    cv.addEventListener('pointercancel', (e) => {
+      if (e.pointerId === this.activePointer) {
+        this.activePointer = null;
+        if (this.preview) this.preview.screenOffsetY = 0;
+        this.cancelled = true;
+      }
+    });
+    cv.addEventListener('contextmenu', (e) => e.preventDefault());
+    wrap.addEventListener('touchmove', (e) => e.preventDefault(), { passive: false });
+
+    cv.addEventListener('wheel', (e) => {
+      if (this.state !== 'AIMING') return;
+      this.queuedInput.push({ type: 'rotate', dir: e.deltaY > 0 ? 1 : -1 });
+      this.wake(); e.preventDefault();
+    }, { passive: false });
+
+    document.getElementById('btn-rotL').addEventListener('click', () => { this.queuedInput.push({ type: 'rotate', dir: -1 }); this.wake(); });
+    document.getElementById('btn-rotR').addEventListener('click', () => { this.queuedInput.push({ type: 'rotate', dir: 1 }); this.wake(); });
+    document.getElementById('btn-drop').addEventListener('click', () => { this.queuedInput.push({ type: 'drop' }); this.wake(); });
+    this.el.lock.addEventListener('click', () => { this.queuedInput.push({ type: 'lock' }); this.wake(); });
+
+    this.el.sound.addEventListener('click', () => {
+      const on = !this.synth.enabled;
+      this.synth.setEnabled(on);
+      this.save.data.settings.sound = on;
+      this.save.flush();
+      this.el.sound.classList.toggle('off', !on);
+      if (on) this.synth.play('rotate');
+    });
+    this.el.lang.addEventListener('click', () => this.setLang(this.lang === 'en' ? 'zh-CN' : 'en'));
+
+    // 跨 frame 语言同步：兼容站点发的 bnp:lang 和游戏原有的 SET_LANG
+    window.addEventListener('message', (e) => {
+      if (!e.data || typeof e.data !== 'object') return;
+      var d = e.data;
+      if (d.type !== 'SET_LANG' && d.type !== 'bnp:lang') return;
+      var l = String(d.lang || d.locale || '');
+      this.setLang(/^zh/i.test(l) ? 'zh-CN' : (/^en/i.test(l) ? 'en' : null));
+    });
+
+    this.el.modeDaily.addEventListener('click', () => this.switchMode('daily'));
+    this.el.modeSandbox.addEventListener('click', () => this.switchMode('sandbox'));
+    this.el.pause.addEventListener('click', () => {
+      if (this.state === 'MENU' || this.state === 'ENDED') return;
+      if (this.state === 'PAUSED') { this.state = this._prevState; this.el.pause.textContent = 'Ⅱ'; this.wake(); }
+      else { this._prevState = this.state; this.state = 'PAUSED'; this.el.pause.textContent = '▶'; }
+      this.updateHud();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      if (k === 'arrowleft' || k === 'a') { if (this.preview) this.preview.x = Math.max(-2.3, this.preview.x - 0.16); this.wake(); e.preventDefault(); }
+      else if (k === 'arrowright' || k === 'd') { if (this.preview) this.preview.x = Math.min(2.3, this.preview.x + 0.16); this.wake(); e.preventDefault(); }
+      else if (k === 'q') { this.queuedInput.push({ type: 'rotate', dir: -1 }); this.wake(); e.preventDefault(); }
+      else if (k === 'e') { this.queuedInput.push({ type: 'rotate', dir: 1 }); this.wake(); e.preventDefault(); }
+      else if (k === ' ' || k === 'enter') { this.queuedInput.push({ type: 'drop' }); this.wake(); e.preventDefault(); }
+      else if (k === 'l') { this.queuedInput.push({ type: 'lock' }); this.wake(); e.preventDefault(); }
+      else if (k === 'escape') { this.cancelled = true; if (this.state === 'LOCK_CONFIRM') this.cancelLock(); e.preventDefault(); }
+      else if (k === 'p') { this.el.pause.click(); e.preventDefault(); }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { this._hidden = true; }
+      else if (this._hidden) {
+        this._hidden = false;
+        this.last = performance.now();
+        this.acc = 0;
+        if (this.world) this.world.wakeAll();
+        this.wake();
+      }
+    });
+
+    window.addEventListener('resize', () => { this.renderer.resize(); this.updateNext(); this.wake(); });
+    if (window.ResizeObserver) {
+      let raf = 0;
+      new ResizeObserver(() => {
+        cancelAnimationFrame(raf);
+        raf = requestAnimationFrame(() => { this.renderer.resize(); this.updateNext(); this.wake(); });
+      }).observe(wrap);
+    }
+  }
+
+  setLang(lang) {
+    if (lang !== 'en' && lang !== 'zh-CN') return;
+    if (this.lang === lang) return;
+    this.lang = lang;
+    this.save.data.settings.lang = lang;
+    this.save.flush();
+    document.body.classList.toggle('lang-en', lang === 'en');
+    document.body.classList.toggle('lang-zh', lang === 'zh-CN');
+    document.documentElement.lang = lang;
+    document.title = lang === 'zh-CN'
+      ? 'BuffNook 高塔 — 2.5D 物理堆塔游戏'
+      : 'BuffNook Tower — a 2.5D physics stacking game';
+    this.applyLang();
+    if (this.state === 'MENU') this.showMenu();
+    else if (this.state === 'ENDED') this.showResultAgain();
+    else this.updateNext();
+    this.updateHud();
+    // 通知父 frame 同步按钮文案
+    try { if (window.parent && window.parent !== window) window.parent.postMessage({ type: 'LANG_CHANGED', lang }, '*'); } catch (_) {}
+  }
+}
+
+/* ---------- 启动 ---------- */
+(function boot() {
+  // 防他站盗链：iframe 嵌入时只允许官方站点（embed-mode class 或 ?embed=1）绕过
+  let framed = false;
+  try { framed = window.top !== window; } catch (_) { framed = true; }
+  const hasClass = document.documentElement.classList.contains('embed-mode');
+  const hasParam = new URLSearchParams(location.search).get('embed') === '1';
+  const isOfficial = hasClass || hasParam;
+  console.log('[boot] framed=' + framed + ' hasClass=' + hasClass + ' hasParam=' + hasParam + ' isOfficial=' + isOfficial);
+  if (framed && !isOfficial) {
+    console.log('[boot] BLOCKED by anti-hotlink guard');
+    const ov = document.getElementById('overlay');
+    const p = document.getElementById('panel');
+    ov.hidden = false;
+    p.replaceChildren();
+    const h = document.createElement('h2');
+    h.textContent = 'BuffNook Tower';
+    const a = document.createElement('a');
+    a.href = 'https://buffnook.com/';
+    a.textContent = 'buffnook.com';
+    p.append(h, a);
+    return;
+  }
+  console.log('[boot] Creating Game...');
+  try {
+    window.__game = new Game();
+    console.log('[boot] Game created OK, state=' + (window.__game ? window.__game.state : 'N/A'));
+  } catch (e) {
+    console.error('[boot] Game constructor failed:', e);
+  }
+})();
+</script>
+<script>
+/* 游戏内退出：菜单 / 暂停 / 结算界面都能返回上一步，Esc 同样有效。 */
+(function(){
+  var panel=document.getElementById('panel');
+  function zh(){ return /zh/i.test((document.documentElement.getAttribute('lang')||'')+' '+(document.body?document.body.className:'')); }
+  function go(){
+    var url=zh()?'/zh/games':'/games';
+    try{ if(window.parent&&window.parent!==window){ window.parent.postMessage({type:'gf:back',url:url},location.origin); return; } }catch(_){}
+    location.assign(url);
+  }
+  function add(){
+    if(!panel||panel.querySelector('.gf-exit'))return;
+    var b=document.createElement('button');
+    b.type='button'; b.className='p-btn gf-exit';
+    b.style.cssText='position:absolute;top:6px;right:8px;width:auto;height:auto;min-height:0;font-size:12px;padding:4px 8px;margin:0;z-index:2;';
+    b.textContent=zh()?'返回上一步':'Go back';
+    b.addEventListener('click',go);
+    panel.appendChild(b);
+  }
+  if(panel){ try{ new MutationObserver(add).observe(panel,{childList:true,subtree:true}); }catch(_){} add(); }
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'){ go(); } });
+})();
+</script>
+</body>
+</html>

@@ -2594,10 +2594,19 @@ class Renderer {
     ctx.lineTo(-bw / 2 + bex, -bh / 2 + bey);
     ctx.closePath();
     const topG = ctx.createLinearGradient(0, -bh / 2 + bey, 0, -bh / 2);
-    topG.addColorStop(0, '#FFFFFF');
-    topG.addColorStop(1, '#FFD9EC');
+    topG.addColorStop(0, '#FFF4F9');
+    topG.addColorStop(0.55, '#FFD9EC');
+    topG.addColorStop(1, '#FFAFD3');
     ctx.fillStyle = topG;
     ctx.fill();
+    // 顶面高光条：糖果棒表面的反光
+    ctx.beginPath();
+    ctx.moveTo(-bw / 2 + 6 * u, -bh / 2 + bey * 0.45);
+    ctx.lineTo(bw / 2 - 6 * u, -bh / 2 + bey * 0.45);
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    ctx.lineWidth = Math.max(1.4, bh * 0.20);
+    ctx.lineCap = 'round';
+    ctx.stroke();
     // 右端面
     ctx.beginPath();
     ctx.moveTo(bw / 2, -bh / 2);

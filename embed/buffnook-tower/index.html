@@ -1888,39 +1888,40 @@ class Renderer {
   }
 
   makeSprite(shape, color, buff, ppu) {
+    // 真 3D 糖果块：挤出体 + 倒角厚边 + 镜面高光 + 落地软影
     const outline = shape.outline.map((v) => ({ x: v[0], y: -v[1] }));
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     for (const v of outline) {
       minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x);
       minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
     }
-    const ex = EXTRUDE_M * ppu * 1.5;   // 挤出深度（纯视觉，不参与物理）
-    const pad = 14;
-    const w = Math.ceil((maxX - minX) * ppu + ex + pad * 2);
-    const h = Math.ceil((maxY - minY) * ppu + ex + pad * 2);
+    const sizeM = Math.max(maxX - minX, maxY - minY);
+    const depthM = Math.min(0.34, Math.max(0.13, sizeM * EXTRUDE_M * 1.8));
+    const ex = depthM * ppu;                          // 挤出厚度（纯视觉）
+    const rim = Math.max(2.4, sizeM * ppu * 0.09);   // 内圈倒角宽度
+    const padBase = Math.ceil(rim * 2 + ex + 14);
+    const w = Math.ceil((maxX - minX) * ppu + ex + padBase * 2);
+    const h = Math.ceil((maxY - minY) * ppu + ex + padBase * 2);
     const c = document.createElement('canvas');
     c.width = w; c.height = h;
     const g = c.getContext('2d');
-    const ox = -minX * ppu + pad;
-    const oy = -minY * ppu + pad;
+    const ox = padBase - minX * ppu;
+    const oy = ex + padBase - minY * ppu;
     const pts = outline.map((v) => ({ x: v.x * ppu + ox, y: v.y * ppu + oy }));
-    const off = (p) => ({ x: p.x + ex, y: p.y + ex });
+    const back = pts.map((p) => ({ x: p.x + ex, y: p.y - ex }));   // 挤出体：右上偏移
     const face = buff && BUFFS[buff] && BUFFS[buff].body ? BUFFS[buff].body : color;
     const u = Math.max(1, this.dpr);
-    const LX = -0.50, LY = -0.86;   // 光源方向：左上前方
-
-    const trace = () => {
+    const LX = -0.46, LY = -0.88;                        // 光源：左上
+    const pathOf = (arr) => {
       g.beginPath();
-      pts.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
+      arr.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
       g.closePath();
     };
+
     const bx = minX * ppu + ox, by = minY * ppu + oy;
     const bw = (maxX - minX) * ppu, bh = (maxY - minY) * ppu;
-
-    // 轮廓中心 + 每条边的外法线（用于 3D 着色与边缘高光）
-    let ccx = 0, ccy = 0;
-    for (const p of pts) { ccx += p.x; ccy += p.y; }
-    ccx /= pts.length; ccy /= pts.length;
+    const ccx = pts.reduce((a, p) => a + p.x, 0) / pts.length;
+    const ccy = pts.reduce((a, p) => a + p.y, 0) / pts.length;
     const edgeNormal = (a, b) => {
       const dx = b.x - a.x, dy = b.y - a.y;
       const len = Math.hypot(dx, dy) || 1;
@@ -1930,146 +1931,148 @@ class Renderer {
       return { nx, ny };
     };
 
-    // 1) 挤出体背面剪影
-    g.beginPath();
-    pts.forEach((p, i) => { const q = off(p); i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); });
-    g.closePath();
-    g.fillStyle = shade(face, -0.62);
-    g.fill();
+    // 1) 落地软影：往右下投影，模糊后垫在块底
+    if (typeof g.filter === 'string') {
+      const blur = Math.max(2, ex * 0.42);
+      g.filter = 'blur(' + blur.toFixed(1) + 'px)';
+      g.fillStyle = 'rgba(16,44,80,0.34)';
+      g.save();
+      g.translate(ex * 0.75, ex * 0.95);
+      pathOf(pts);
+      g.fill();
+      g.restore();
+      g.filter = 'none';
+    }
 
-    // 2) 侧面：逐面兰伯特着色 → 真 3D 体积感
+    // 2) 挤出体：背面剪影 + 逐面着色（顶面亮、右侧暗）
+    g.beginPath();
+    back.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
+    g.closePath();
+    g.fillStyle = shade(face, -0.56);
+    g.fill();
     for (let i = 0; i < pts.length; i++) {
       const a = pts[i], b = pts[(i + 1) % pts.length];
-      const a2 = off(a), b2 = off(b);
+      const a2 = back[i], b2 = back[(i + 1) % back.length];
       const n = edgeNormal(a, b);
       const lam = Math.max(0, n.nx * LX + n.ny * LY);
       g.beginPath();
       g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.lineTo(b2.x, b2.y); g.lineTo(a2.x, a2.y);
       g.closePath();
-      g.fillStyle = shade(face, -0.5 + lam * 0.52);
+      g.fillStyle = shade(face, -0.58 + lam * 1.12);
       g.fill();
-      // 朝上的侧面边缘接住阳光
-      if (lam > 0.26) {
+    }
+    // 顶面外缘接住阳光
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      const a2 = back[i], b2 = back[(i + 1) % back.length];
+      const n = edgeNormal(a, b);
+      if (n.ny < -0.45) {
         g.beginPath();
-        g.moveTo(a.x, a.y); g.lineTo(b.x, b.y);
-        g.strokeStyle = 'rgba(255,255,255,' + (0.16 + lam * 0.36).toFixed(2) + ')';
-        g.lineWidth = Math.max(1, 1.3 * u);
+        g.moveTo(a2.x, a2.y); g.lineTo(b2.x, b2.y);
+        g.strokeStyle = 'rgba(255,255,255,' + (0.22 - n.ny * 0.30).toFixed(2) + ')';
+        g.lineWidth = Math.max(1, 1.5 * u);
+        g.lineJoin = 'round';
         g.stroke();
       }
     }
 
-    // 3) 正面：斜向渐变（左上受光、右下入影）
-    trace();
-    const fg = g.createLinearGradient(bx, by, bx + bw * 0.55, by + bh);
-    fg.addColorStop(0, shade(face, 0.46));
-    fg.addColorStop(0.30, shade(face, 0.13));
-    fg.addColorStop(0.66, face);
-    fg.addColorStop(1, shade(face, -0.27));
-    g.globalAlpha = buff === 'float' ? 0.90 : buff === 'ice' ? 0.92 : 1;
+    // 3) 正面：糖果本体（中心透亮的径向渐变）
+    const fg = g.createRadialGradient(bx + bw * 0.42, by + bh * 0.34, Math.min(bw, bh) * 0.06,
+      bx + bw * 0.5, by + bh * 0.5, Math.max(bw, bh) * 0.78);
+    fg.addColorStop(0, shade(face, 0.48));
+    fg.addColorStop(0.40, shade(face, 0.08));
+    fg.addColorStop(1, shade(face, -0.40));
+    pathOf(pts);
+    g.globalAlpha = buff === 'float' ? 0.92 : buff === 'ice' ? 0.93 : 1;
     g.fillStyle = fg;
     g.fill();
     g.globalAlpha = 1;
 
-    // 4) Buff 专属糖果材质
+    // 4) Buff 专属糖果材质（压在正面内部，不抢立体结构）
     if (buff) {
       g.save();
-      trace();
+      pathOf(pts);
       g.clip();
       if (buff === 'lead') {
-        // 巧克力重块：深沉压暗 + 底部淋边 + 顶部窄反光
         const m = g.createLinearGradient(0, by, 0, by + bh);
-        m.addColorStop(0, 'rgba(255,236,214,0.26)');
-        m.addColorStop(0.30, 'rgba(255,236,214,0.03)');
-        m.addColorStop(0.60, 'rgba(40,18,6,0.14)');
-        m.addColorStop(1, 'rgba(28,11,3,0.30)');
+        m.addColorStop(0, 'rgba(255,236,214,0.30)');
+        m.addColorStop(0.32, 'rgba(255,236,214,0.04)');
+        m.addColorStop(0.62, 'rgba(40,18,6,0.16)');
+        m.addColorStop(1, 'rgba(28,11,3,0.34)');
         g.fillStyle = m;
-        g.fillRect(bx - ex, by - ex, bw + ex * 2, bh + ex * 2);
+        g.fillRect(bx - rim, by - rim, bw + rim * 2, bh + rim * 2);
         const sg = g.createLinearGradient(bx, 0, bx + bw, 0);
         sg.addColorStop(0, 'rgba(0,0,0,0)');
-        sg.addColorStop(1, 'rgba(0,0,0,0.14)');
+        sg.addColorStop(1, 'rgba(0,0,0,0.16)');
         g.fillStyle = sg;
-        g.fillRect(bx - ex, by - ex, bw + ex * 2, bh + ex * 2);
-        const dh = Math.min(bh * 0.26, 13 * u);
-        const span = bw + ex * 2;
-        const nDrop = Math.max(2, Math.round(span / (24 * u)));
+        g.fillRect(bx - rim, by - rim, bw + rim * 2, bh + rim * 2);
+        const dh = Math.min(bh * 0.22, 11 * u);
+        const span = bw + rim * 2;
+        const nDrop = Math.max(2, Math.round(span / (22 * u)));
         g.fillStyle = 'rgba(104,58,26,0.92)';
         g.beginPath();
-        g.moveTo(bx - ex, by + bh - dh * 0.3);
+        g.moveTo(bx - rim, by + bh - dh * 0.3);
         for (let i = 0; i <= nDrop; i++) {
           const t = i / nDrop;
-          const dx = bx - ex + span * t;
-          g.quadraticCurveTo(dx - span / nDrop / 2, by + bh + dh * 0.45, dx, by + bh - dh * 0.25);
+          const dx = bx - rim + span * t;
+          g.quadraticCurveTo(dx - span / nDrop / 2, by + bh + dh * 0.42, dx, by + bh - dh * 0.25);
         }
-        g.lineTo(bx + bw + ex, by + bh - dh * 0.3);
+        g.lineTo(bx + bw + rim, by + bh - dh * 0.3);
         g.closePath();
         g.fill();
       } else if (buff === 'glue') {
-        // 蜂蜜糖：糖浆拉丝 + 糖滴
-        g.strokeStyle = 'rgba(255,238,182,0.62)';
-        g.lineWidth = Math.max(1, 1.25 * u);
+        g.strokeStyle = 'rgba(255,238,182,0.60)';
+        g.lineWidth = Math.max(1, 1.2 * u);
         g.lineCap = 'round';
-        const gap = Math.max(7, 11 * u);
+        const gap = Math.max(7, 10 * u);
         for (let d = -h; d < w + h; d += gap) {
           g.beginPath();
           g.moveTo(d, by - 2);
-          g.lineTo(d + (bh + 4) * 0.72, by + bh + 2);
+          g.lineTo(d + (bh + 4) * 0.7, by + bh + 2);
           g.stroke();
         }
-        g.fillStyle = 'rgba(255,250,222,0.62)';
-        for (const t of [0.24, 0.47, 0.71]) {
-          g.beginPath();
-          g.ellipse(bx + bw * t, by + bh * 0.58, Math.max(1.6, 2.8 * u), Math.max(1.2, 2.0 * u), 0, 0, Math.PI * 2);
-          g.fill();
-        }
       } else if (buff === 'float') {
-        // 棉花糖：柔白云团 + 白色绒毛
         const fg2 = g.createRadialGradient(bx + bw * 0.5, by + bh * 0.72, 0, bx + bw * 0.5, by + bh * 0.72, Math.max(bw, bh) * 0.66);
-        fg2.addColorStop(0, 'rgba(255,255,255,0.50)');
+        fg2.addColorStop(0, 'rgba(255,255,255,0.48)');
         fg2.addColorStop(1, 'rgba(255,255,255,0)');
         g.fillStyle = fg2;
-        g.fillRect(bx - ex, by - ex, bw + ex * 2, bh + ex * 2);
-        g.fillStyle = 'rgba(255,255,255,0.88)';
-        for (const cc of [[0.30, 0.30, 0.17], [0.66, 0.24, 0.12], [0.48, 0.52, 0.10]]) {
+        g.fillRect(bx - rim, by - rim, bw + rim * 2, bh + rim * 2);
+        g.fillStyle = 'rgba(255,255,255,0.86)';
+        for (const cc of [[0.30, 0.30, 0.16], [0.66, 0.24, 0.11], [0.48, 0.52, 0.09]]) {
           g.beginPath();
           g.arc(bx + bw * cc[0], by + bh * cc[1], Math.max(1.6, Math.min(bw, bh) * cc[2]), 0, Math.PI * 2);
           g.fill();
         }
       } else if (buff === 'ice') {
-        // 糖玻璃：宽柔折射带 + 内侧边缘高光 + 星芒
         const band = g.createLinearGradient(bx - bw * 0.4, by + bh, bx + bw * 0.55, by);
         band.addColorStop(0, 'rgba(255,255,255,0)');
-        band.addColorStop(0.44, 'rgba(255,255,255,0.42)');
-        band.addColorStop(0.62, 'rgba(255,255,255,0.14)');
+        band.addColorStop(0.44, 'rgba(255,255,255,0.40)');
+        band.addColorStop(0.62, 'rgba(255,255,255,0.12)');
         band.addColorStop(1, 'rgba(255,255,255,0)');
         g.fillStyle = band;
-        g.fillRect(bx - ex, by - ex, bw + ex * 2, bh + ex * 2);
-        trace();
-        g.strokeStyle = 'rgba(255,255,255,0.68)';
-        g.lineWidth = Math.max(1.6, 2.2 * u);
-        g.stroke();
+        g.fillRect(bx - rim, by - rim, bw + rim * 2, bh + rim * 2);
         const spx = bx + bw * 0.68, spy = by + bh * 0.28;
-        const sl = Math.max(3, Math.min(bw, bh) * 0.20);
-        g.strokeStyle = 'rgba(255,255,255,0.98)';
+        const sl = Math.max(3, Math.min(bw, bh) * 0.18);
+        g.strokeStyle = 'rgba(255,255,255,0.95)';
         g.lineWidth = Math.max(1, 1.3 * u);
         g.beginPath();
         g.moveTo(spx - sl, spy); g.lineTo(spx + sl, spy);
         g.moveTo(spx, spy - sl); g.lineTo(spx, spy + sl);
         g.stroke();
       } else if (buff === 'expand') {
-        // 跳跳糖：白色小颗粒 + 向外扩张箭头
         let sd = 991;
         const rg = () => { sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0; return sd / 4294967296; };
-        g.fillStyle = 'rgba(255,255,255,0.78)';
-        for (let i = 0; i < 26; i++) {
+        g.fillStyle = 'rgba(255,255,255,0.72)';
+        for (let i = 0; i < 22; i++) {
           g.beginPath();
-          g.arc(bx + rg() * bw, by + rg() * bh, Math.max(0.8, 1.7 * u), 0, Math.PI * 2);
+          g.arc(bx + rg() * bw, by + rg() * bh, Math.max(0.8, 1.6 * u), 0, Math.PI * 2);
           g.fill();
         }
-        g.strokeStyle = 'rgba(255,255,255,0.95)';
+        g.strokeStyle = 'rgba(255,255,255,0.92)';
         g.lineWidth = Math.max(1.3, 1.8 * u);
         g.lineCap = 'round';
         const cx0 = bx + bw / 2, cy0 = by + bh / 2;
-        const ar = Math.min(bw, bh) * 0.28;
+        const ar = Math.min(bw, bh) * 0.26;
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
           const px0 = cx0 + dx * ar * 0.45, py0 = cy0 + dy * ar * 0.45;
           const px1 = cx0 + dx * ar, py1 = cy0 + dy * ar;
@@ -2084,62 +2087,113 @@ class Renderer {
       g.restore();
     }
 
-    // 5) 内侧立体：四周暗边收口 + 朝上的边一条亮带
+    // 5) 立体倒角：整圈内凹暗边 + 左上受光亮边 + 右下暗边
     g.save();
-    trace();
+    pathOf(pts);
     g.clip();
-    g.lineWidth = Math.max(3, 6 * u);
-    g.strokeStyle = 'rgba(40,22,72,0.26)';
-    trace(); g.stroke();
-    g.lineWidth = Math.max(2, 3 * u);
-    g.strokeStyle = 'rgba(255,255,255,0.66)';
+    g.lineJoin = 'round';
+    g.lineCap = 'round';
+    g.strokeStyle = 'rgba(38,16,68,0.32)';
+    g.lineWidth = rim * 2;
+    pathOf(pts);
+    g.stroke();
     for (let i = 0; i < pts.length; i++) {
       const a = pts[i], b = pts[(i + 1) % pts.length];
       const n = edgeNormal(a, b);
-      if (n.ny < -0.32) { g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+      const lit = Math.max(0, -(n.nx * 0.76 + n.ny * 0.65));
+      if (lit > 0.06) {
+        g.beginPath();
+        g.moveTo(a.x, a.y); g.lineTo(b.x, b.y);
+        g.strokeStyle = 'rgba(255,255,255,' + (lit * 0.95).toFixed(2) + ')';
+        g.lineWidth = rim * 1.6;
+        g.stroke();
+        g.beginPath();
+        g.moveTo(a.x, a.y); g.lineTo(b.x, b.y);
+        g.strokeStyle = 'rgba(255,255,255,' + Math.min(1, lit * 1.15).toFixed(2) + ')';
+        g.lineWidth = rim * 0.42;
+        g.stroke();
+      }
+    }
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      const n = edgeNormal(a, b);
+      const dark = Math.max(0, n.nx * 0.76 + n.ny * 0.65);
+      if (dark > 0.2) {
+        g.beginPath();
+        g.moveTo(a.x, a.y); g.lineTo(b.x, b.y);
+        g.strokeStyle = 'rgba(38,16,68,' + (dark * 0.52).toFixed(2) + ')';
+        g.lineWidth = rim * 1.9;
+        g.stroke();
+      }
     }
     g.restore();
 
-    // 6) 深色描边：贴在白壳外沿，任何背景上都立得住
-    trace();
-    g.strokeStyle = 'rgba(38,18,66,0.55)';
-    g.lineWidth = Math.max(2.8, 3.2 * u);
-    g.lineJoin = 'round';
-    g.stroke();
-
-    // 7) 白色糖霜壳
-    trace();
-    g.strokeStyle = 'rgba(255,255,255,0.97)';
-    g.lineWidth = Math.max(1.9, 2.0 * u);
-    g.lineJoin = 'round';
-    g.stroke();
-
-    // 8) 高光：柔白大团 + 硬光点 + 固定糖粒
+    // 6) 镜面高光：柔白大团 + 硬光点 + 斜向反光带 + 底部反弹光
     g.save();
-    trace();
+    pathOf(pts);
     g.clip();
-    const hx = bx + bw * 0.32, hy = by + bh * 0.26;
-    const hr = Math.max(2, Math.min(bw, bh) * 0.5);
+    const hx = bx + bw * 0.33, hy = by + bh * 0.26;
+    const hr = Math.max(2, Math.min(bw, bh) * 0.55);
     const sg2 = g.createRadialGradient(hx, hy, 0, hx, hy, hr);
-    sg2.addColorStop(0, 'rgba(255,255,255,0.92)');
-    sg2.addColorStop(0.45, 'rgba(255,255,255,0.32)');
+    sg2.addColorStop(0, 'rgba(255,255,255,0.88)');
+    sg2.addColorStop(0.42, 'rgba(255,255,255,0.26)');
     sg2.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = sg2;
     g.beginPath();
-    g.ellipse(hx, hy, hr * 1.2, hr * 0.82, -0.42, 0, Math.PI * 2);
+    g.ellipse(hx, hy, hr * 1.16, hr * 0.80, -0.42, 0, Math.PI * 2);
     g.fill();
-    g.fillStyle = 'rgba(255,255,255,0.95)';
+    g.fillStyle = 'rgba(255,255,255,0.96)';
     g.beginPath();
-    g.ellipse(hx - hr * 0.16, hy - hr * 0.22, hr * 0.18, hr * 0.12, -0.4, 0, Math.PI * 2);
+    g.ellipse(hx - hr * 0.18, hy - hr * 0.22, hr * 0.21, hr * 0.13, -0.4, 0, Math.PI * 2);
     g.fill();
+    const band = g.createLinearGradient(bx, by + bh, bx + bw * 0.9, by);
+    band.addColorStop(0, 'rgba(255,255,255,0)');
+    band.addColorStop(0.44, 'rgba(255,255,255,0.28)');
+    band.addColorStop(0.56, 'rgba(255,255,255,0.05)');
+    band.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = band;
+    g.fillRect(bx - rim, by - rim, bw + rim * 2, bh + rim * 2);
+    const bounce = g.createLinearGradient(0, by + bh, 0, by + bh - bh * 0.42);
+    bounce.addColorStop(0, 'rgba(255,255,255,0.20)');
+    bounce.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = bounce;
+    g.fillRect(bx - rim, by - rim, bw + rim * 2, bh + rim * 2);
+    g.restore();
+
+    // 7) 深色描边：正面轮廓压住任何背景
+    pathOf(pts);
+    g.strokeStyle = 'rgba(40,20,72,0.46)';
+    g.lineWidth = Math.max(2, 2.4 * u);
+    g.lineJoin = 'round';
+    g.stroke();
+    // 轮廓接光：左上边缘一道细亮线，形状立刻立起来
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      const n = edgeNormal(a, b);
+      const lit = Math.max(0, -(n.nx * 0.76 + n.ny * 0.65));
+      if (lit > 0.12) {
+        g.beginPath();
+        g.moveTo(a.x - n.nx * 1.3, a.y - n.ny * 1.3);
+        g.lineTo(b.x - n.nx * 1.3, b.y - n.ny * 1.3);
+        g.strokeStyle = 'rgba(255,255,255,' + (lit * 0.85).toFixed(2) + ')';
+        g.lineWidth = Math.max(1.2, 1.9 * u);
+        g.lineJoin = 'round';
+        g.stroke();
+      }
+    }
+
+    // 8) 糖粒质感：固定位置的白色小颗粒
+    g.save();
+    pathOf(pts);
+    g.clip();
     let sd = 0;
     const seedKey = shape.id + '|' + color + '|' + (buff || '');
     for (let i = 0; i < seedKey.length; i++) sd = (Math.imul(sd, 31) + seedKey.charCodeAt(i)) >>> 0;
     const rg = () => { sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0; return sd / 4294967296; };
-    g.fillStyle = 'rgba(255,255,255,0.78)';
-    for (let i = 0; i < 7; i++) {
+    g.fillStyle = 'rgba(255,255,255,0.72)';
+    for (let i = 0; i < 6; i++) {
       g.beginPath();
-      g.arc(bx + rg() * bw, by + rg() * bh, Math.max(0.7, 1.3 * u), 0, Math.PI * 2);
+      g.arc(bx + rg() * bw, by + rg() * bh, Math.max(0.6, 1.2 * u), 0, Math.PI * 2);
       g.fill();
     }
     g.restore();
@@ -2224,10 +2278,8 @@ class Renderer {
     ctx.translate(-sprite.ox, -sprite.oy);
     ctx.globalAlpha = preview ? 0.85 : 1;
     if (!preview && !this.lowGfx) {
-      ctx.shadowColor = 'rgba(14,50,90,0.34)';
-      ctx.shadowBlur = Math.max(5, 8 * this.scale);
-      ctx.shadowOffsetX = 1.6 * this.scale;
-      ctx.shadowOffsetY = 3.4 * this.scale;
+      // 精灵里已经烤好了落地软影，这里不再叠第二层
+      ctx.shadowBlur = 0;
     }
     ctx.drawImage(sprite.canvas, 0, 0);
     ctx.restore();
@@ -2354,11 +2406,11 @@ class Renderer {
     const ctx = this.ctx;
     const ppu = this.unit();
     const u = Math.max(1, this.scale);
-    const yGround = this.sy(0);
     const yPlinth = this.sy(PLINTH_TOP);
     const halfPlinth = 1.7;
     const px1 = this.sx(-halfPlinth), px2 = this.sx(halfPlinth);
-    const plinthH = Math.max(8, 0.2 * ppu);
+    const plinthH = Math.max(10, 0.22 * ppu);
+    const ex = Math.max(4, 0.16 * ppu);          // 立体挤出厚度（像素）
 
     // 前景草坡阴影：把台面稳稳压在草地上（取代黑洞深渊）
     const fg3 = ctx.createLinearGradient(0, this.h - 40, 0, this.h);
@@ -2396,31 +2448,93 @@ class Renderer {
       ctx.restore();
     }
 
-    // 三角支点：糖果棱柱（侧面 + 正面 + 白壳；倾斜接近阈值时切黄/红警示）
+    // 基座：3D 糖果台（等距顶面 + 条纹正面 + 右侧斜切 + 支脚）
+    const plinthW = px2 - px1;
+    const topH = plinthH * 0.42, frontH = plinthH * 0.78;
+    // 右侧斜切面（深）
+    ctx.fillStyle = 'rgba(92,58,160,0.34)';
+    ctx.beginPath();
+    ctx.moveTo(px2, yPlinth + topH * 0.5);
+    ctx.lineTo(px2 + ex * 0.8, yPlinth - topH * 0.5 + ex * 0.5);
+    ctx.lineTo(px2 + ex * 0.8, yPlinth + topH * 0.5 + frontH + ex * 0.5);
+    ctx.lineTo(px2, yPlinth + topH * 0.5 + frontH);
+    ctx.closePath();
+    ctx.fill();
+    // 正面
+    const fg2 = ctx.createLinearGradient(0, yPlinth + topH * 0.5, 0, yPlinth + topH * 0.5 + frontH);
+    fg2.addColorStop(0, '#FFFFFF');
+    fg2.addColorStop(0.34, '#F6EBFF');
+    fg2.addColorStop(1, '#C9B4F0');
+    ctx.fillStyle = fg2;
+    this.roundRect(px1, yPlinth + topH * 0.5, plinthW, frontH, 6 * u);
+    ctx.fill();
+    // 糖果条纹
+    ctx.save();
+    this.roundRect(px1, yPlinth + topH * 0.5, plinthW, frontH, 6 * u);
+    ctx.clip();
+    for (let i = 0; i < 9; i++) {
+      ctx.fillStyle = i % 2 ? 'rgba(255,111,165,0.60)' : 'rgba(92,200,255,0.46)';
+      ctx.fillRect(px1 + plinthW * (0.01 + i * 0.108), yPlinth + topH * 0.5, plinthW * 0.052, frontH);
+    }
+    ctx.restore();
+    // 俯视顶面：等距平行四边形（右上偏移）
+    ctx.beginPath();
+    ctx.moveTo(px1, yPlinth + topH * 0.5);
+    ctx.lineTo(px1 + ex * 0.8, yPlinth - topH * 0.5 + ex * 0.5);
+    ctx.lineTo(px2 + ex * 0.8, yPlinth - topH * 0.5 + ex * 0.5);
+    ctx.lineTo(px2, yPlinth + topH * 0.5);
+    ctx.closePath();
+    const tg2 = ctx.createLinearGradient(0, yPlinth - topH * 0.5, 0, yPlinth + topH * 0.5);
+    tg2.addColorStop(0, '#FFFFFF');
+    tg2.addColorStop(1, '#E6D6FF');
+    ctx.fillStyle = tg2;
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+    ctx.lineWidth = Math.max(1.2, 1.5 * u);
+    ctx.stroke();
+    // 支脚
+    const footW = Math.max(12, 16 * u), footH = Math.max(5, 7 * u);
+    for (const fx of [px1 + (px2 - px1) * 0.12, px1 + (px2 - px1) * 0.88 - footW]) {
+      ctx.fillStyle = 'rgba(96,62,160,0.50)';
+      this.roundRect(fx, yPlinth + topH * 0.5 + frontH, footW, footH, 3 * u);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      this.roundRect(fx, yPlinth + topH * 0.5 + frontH, footW, footH * 0.42, 2 * u);
+      ctx.fill();
+    }
+
+    // 三角支点：3D 糖果棱柱（顶面亮 + 右侧暗 + 正面渐变 + 白壳）
     const lvl = this.tiltLevel || 0;
     const pivotCol = lvl >= 2 ? COLORS.warn : lvl === 1 ? COLORS.warnY : COLORS.amber;
     const pivX = this.sx(0), pivY = this.sy(PIVOT_Y);
-    const pivPath = () => {
+    const pivBaseY = yPlinth + topH * 0.5;
+    const tri = (ox, oy) => {
       ctx.beginPath();
-      ctx.moveTo(this.sx(-0.36), yPlinth);
-      ctx.lineTo(this.sx(0.36), yPlinth);
-      ctx.lineTo(pivX, pivY);
+      ctx.moveTo(this.sx(-0.36) + ox, pivBaseY + oy);
+      ctx.lineTo(this.sx(0.36) + ox, pivBaseY + oy);
+      ctx.lineTo(pivX + ox, pivY + oy);
       ctx.closePath();
     };
-    // 棱柱侧面（整体右下偏移）
+    const pex = ex * 0.8, pey = -ex * 0.5;
+    // 棱柱背面（暗）
+    tri(pex, pey);
+    ctx.fillStyle = shade(pivotCol, -0.62);
+    ctx.fill();
+    // 右侧面
     ctx.beginPath();
-    ctx.moveTo(this.sx(-0.36) + 5 * u, yPlinth + 4 * u);
-    ctx.lineTo(this.sx(0.36) + 5 * u, yPlinth + 4 * u);
-    ctx.lineTo(pivX + 5 * u, pivY + 4 * u);
+    ctx.moveTo(this.sx(0.36), pivBaseY);
+    ctx.lineTo(this.sx(0.36) + pex, pivBaseY + pey);
+    ctx.lineTo(pivX + pex, pivY + pey);
+    ctx.lineTo(pivX, pivY);
     ctx.closePath();
-    ctx.fillStyle = shade(pivotCol, -0.45);
+    ctx.fillStyle = shade(pivotCol, -0.42);
     ctx.fill();
     // 正面
-    pivPath();
-    const pg2 = ctx.createLinearGradient(pivX, pivY, pivX, yPlinth);
-    pg2.addColorStop(0, shade(pivotCol, 0.52));
+    tri(0, 0);
+    const pg2 = ctx.createLinearGradient(pivX, pivY, pivX, pivBaseY);
+    pg2.addColorStop(0, shade(pivotCol, 0.58));
     pg2.addColorStop(0.42, pivotCol);
-    pg2.addColorStop(1, shade(pivotCol, -0.16));
+    pg2.addColorStop(1, shade(pivotCol, -0.18));
     ctx.fillStyle = pg2;
     ctx.fill();
     if (lvl > 0) {
@@ -2433,70 +2547,36 @@ class Renderer {
       ctx.arc(pivX, pivY, pr, 0, Math.PI * 2);
       ctx.fill();
     }
-    // 白色糖霜壳
-    pivPath();
-    ctx.strokeStyle = 'rgba(255,255,255,0.96)';
-    ctx.lineWidth = Math.max(1.6, 1.9 * u);
+    // 左上受光边 + 白色糖霜壳
+    ctx.beginPath();
+    ctx.moveTo(this.sx(-0.36), pivBaseY);
+    ctx.lineTo(pivX, pivY);
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+    ctx.lineWidth = Math.max(1.8, 2.2 * u);
     ctx.lineJoin = 'round';
+    ctx.stroke();
+    tri(0, 0);
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+    ctx.lineWidth = Math.max(1.4, 1.7 * u);
+    ctx.stroke();
+    // 顶面亮带
+    ctx.beginPath();
+    ctx.moveTo(this.sx(-0.36) + pex, pivBaseY + pey);
+    ctx.lineTo(pivX + pex, pivY + pey);
+    ctx.strokeStyle = 'rgba(255,255,255,0.75)';
+    ctx.lineWidth = Math.max(1.2, 1.5 * u);
     ctx.stroke();
     // 轴心糖珠
     ctx.fillStyle = '#FFFFFF';
     ctx.beginPath();
-    ctx.arc(pivX, pivY, Math.max(2.6, 3.2 * u), 0, Math.PI * 2);
+    ctx.arc(pivX, pivY, Math.max(2.8, 3.4 * u), 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = pivotCol;
     ctx.beginPath();
-    ctx.arc(pivX, pivY, Math.max(1.5, 1.9 * u), 0, Math.PI * 2);
+    ctx.arc(pivX, pivY, Math.max(1.6, 2.0 * u), 0, Math.PI * 2);
     ctx.fill();
 
-    // 基座：3D 糖果台（正面条纹 + 俯视顶面 + 右侧斜切 + 支脚）
-    const plinthW = px2 - px1;
-    const topH = plinthH * 0.48, frontH = plinthH * 0.74;
-    // 右侧斜切面
-    ctx.fillStyle = 'rgba(58,36,110,0.26)';
-    ctx.beginPath();
-    ctx.moveTo(px2, yPlinth + topH);
-    ctx.lineTo(px2 + 6 * u, yPlinth + topH + 4 * u);
-    ctx.lineTo(px2 + 6 * u, yPlinth + topH + frontH + 4 * u);
-    ctx.lineTo(px2, yPlinth + topH + frontH);
-    ctx.closePath();
-    ctx.fill();
-    // 正面
-    const fg2 = ctx.createLinearGradient(0, yPlinth, 0, yPlinth + topH + frontH);
-    fg2.addColorStop(0, '#FFFFFF');
-    fg2.addColorStop(0.38, '#F3E9FF');
-    fg2.addColorStop(1, '#C6B2EE');
-    ctx.fillStyle = fg2;
-    this.roundRect(px1, yPlinth + topH, plinthW, frontH, 5 * u);
-    ctx.fill();
-    // 糖果条纹
-    ctx.save();
-    this.roundRect(px1, yPlinth + topH, plinthW, frontH, 5 * u);
-    ctx.clip();
-    for (let i = 0; i < 9; i++) {
-      ctx.fillStyle = i % 2 ? 'rgba(255,111,165,0.55)' : 'rgba(92,200,255,0.42)';
-      ctx.fillRect(px1 + plinthW * (0.01 + i * 0.108), yPlinth + topH, plinthW * 0.052, frontH);
-    }
-    ctx.restore();
-    // 俯视顶面
-    const tg2 = ctx.createLinearGradient(0, yPlinth, 0, yPlinth + topH);
-    tg2.addColorStop(0, '#FFFFFF');
-    tg2.addColorStop(1, '#E6D6FF');
-    ctx.fillStyle = tg2;
-    this.roundRect(px1, yPlinth, plinthW, topH, 4 * u);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.95)';
-    ctx.lineWidth = Math.max(1.2, 1.4 * u);
-    ctx.stroke();
-    // 支脚
-    const footW = Math.max(10, 14 * u), footH = Math.max(4, 6 * u);
-    for (const fx of [px1 + (px2 - px1) * 0.14, px1 + (px2 - px1) * 0.86 - footW]) {
-      ctx.fillStyle = 'rgba(96,62,160,0.45)';
-      this.roundRect(fx, yPlinth + topH + frontH, footW, footH, 2 * u);
-      ctx.fill();
-    }
-
-    // 横梁：糖果棒（跟随物理角度倾斜）
+    // 横梁：3D 糖果棒（顶面亮 + 右端暗 + 正面渐变 + 刻度）
     const bx = world && world.beam ? world.beam.getPosition().x : 0;
     const by = world && world.beam ? world.beam.getPosition().y : PIVOT_Y;
     const ba = world && world.beam ? world.beam.getAngle() : 0;
@@ -2504,26 +2584,55 @@ class Renderer {
     ctx.save();
     ctx.translate(this.sx(bx), this.sy(by));
     ctx.rotate(-ba);
-    const br = Math.min(bh / 2, 8 * u);
-    // 底部厚度
-    ctx.fillStyle = 'rgba(58,30,100,0.28)';
-    this.roundRect(-bw / 2 + 2 * u, -bh / 2 + 4 * u, bw, bh, br);
+    const br = Math.min(bh / 2, 9 * u);
+    const bex = ex * 1.1, bey = -ex * 0.7;
+    // 顶面
+    ctx.beginPath();
+    ctx.moveTo(-bw / 2, -bh / 2);
+    ctx.lineTo(bw / 2, -bh / 2);
+    ctx.lineTo(bw / 2 + bex, -bh / 2 + bey);
+    ctx.lineTo(-bw / 2 + bex, -bh / 2 + bey);
+    ctx.closePath();
+    const topG = ctx.createLinearGradient(0, -bh / 2 + bey, 0, -bh / 2);
+    topG.addColorStop(0, '#FFFFFF');
+    topG.addColorStop(1, '#FFD9EC');
+    ctx.fillStyle = topG;
     ctx.fill();
-    // 梁身糖果渐变
+    // 右端面
+    ctx.beginPath();
+    ctx.moveTo(bw / 2, -bh / 2);
+    ctx.lineTo(bw / 2 + bex, -bh / 2 + bey);
+    ctx.lineTo(bw / 2 + bex, bh / 2 + bey);
+    ctx.lineTo(bw / 2, bh / 2);
+    ctx.closePath();
+    ctx.fillStyle = shade('#FF5FA8', -0.46);
+    ctx.fill();
+    // 正面
     const bg2 = ctx.createLinearGradient(0, -bh / 2, 0, bh / 2);
     bg2.addColorStop(0, '#FFFFFF');
-    bg2.addColorStop(0.30, '#FFC7E2');
-    bg2.addColorStop(1, '#FF5FA8');
+    bg2.addColorStop(0.26, '#FFC7E2');
+    bg2.addColorStop(1, '#F03E92');
     ctx.fillStyle = bg2;
     this.roundRect(-bw / 2, -bh / 2, bw, bh, br);
     ctx.fill();
+    // 正面下缘暗边
+    ctx.save();
+    this.roundRect(-bw / 2, -bh / 2, bw, bh, br);
+    ctx.clip();
+    const under = ctx.createLinearGradient(0, bh / 2 - bh * 0.42, 0, bh / 2);
+    under.addColorStop(0, 'rgba(120,20,70,0)');
+    under.addColorStop(1, 'rgba(120,20,70,0.32)');
+    ctx.fillStyle = under;
+    ctx.fillRect(-bw / 2, -bh / 2, bw, bh);
+    ctx.restore();
     // 白色糖霜边
     ctx.strokeStyle = 'rgba(255,255,255,0.95)';
-    ctx.lineWidth = Math.max(1.3, 1.6 * u);
+    ctx.lineWidth = Math.max(1.3, 1.7 * u);
+    this.roundRect(-bw / 2, -bh / 2, bw, bh, br);
     ctx.stroke();
-    // 顶面亮带
-    ctx.fillStyle = 'rgba(255,255,255,0.55)';
-    this.roundRect(-bw / 2 + 3 * u, -bh / 2 + 1.2 * u, bw - 6 * u, Math.max(1.6, bh * 0.22), br * 0.5);
+    // 顶缘亮带
+    ctx.fillStyle = 'rgba(255,255,255,0.60)';
+    this.roundRect(-bw / 2 + 3 * u, -bh / 2 + 1.2 * u, bw - 6 * u, Math.max(1.6, bh * 0.2), br * 0.5);
     ctx.fill();
     // 中心刻度
     ctx.fillStyle = '#FFFFFF';

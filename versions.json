@@ -1,5 +1,14 @@
 [
   {
+    "version": 78,
+    "note": "按参考图把整站风格补齐：所有页面统一粗黑展示字体、八角票据框、halftone 标题横条、网点分隔带、橙色贴纸标签、票据卡与横排 FAQ、键帽与贴纸入口、居中页脚；首页按参考图重画封面（彩色方块斜塔、吊钩、翘板），标题牌、状态栏、工具栏、右栏文案贴齐参考图；修好深浅切换图标与预览态语言同步。34 页正文、标题、描述、游戏、评论、广告和域名都没动。",
+    "actor": "token:t_302y6u2r4q2b0y",
+    "bytes": 842528,
+    "created_at": 1798698504317,
+    "changes": "改了 首页 /；改了模板 / 样式",
+    "release": "bkmocln7"
+  },
+  {
     "version": 77,
     "note": "给正式站换一身新外观：顶栏方块堆品牌标 + 橙牌 + 圆角墨线外框，首页八角票据主框、halftone 标题横条、状态栏五色彩块与 UTC 倒计时、键帽与贴纸入口、右栏票据卡和广告位，补上深浅切换。34 页正文、标题、描述、游戏、评论、广告和域名都没动。",
     "actor": "token:t_302y6u2r4q2b0y",
@@ -439,14 +448,5 @@
     "created_at": 1795080630090,
     "changes": "",
     "release": "ixuenmn3"
-  },
-  {
-    "version": 28,
-    "note": "同步中文首页官方事实/手机玩法/排障/FAQ；新增 /buffnook-tower-wont-load 与 /games-like-buffnook-tower；首页补开发者署名；/tips 加内链",
-    "actor": "token:t_634j0k4d2u4k1n",
-    "bytes": 540305,
-    "created_at": 1795080423074,
-    "changes": "",
-    "release": "1ssywgb6"
   }
 ]

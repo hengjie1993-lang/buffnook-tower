@@ -12,9 +12,9 @@
       <span class="cab-plate-rule" aria-hidden="true"></span>
       <div class="status-bar">
         <div class="status-stats">
-          <span class="stat" data-bn-zh="高度 —" data-bn-en="HEIGHT: —">HEIGHT: —</span>
+          <span class="stat" data-bn-zh="高度 124 厘米" data-bn-en="HEIGHT: 124 cm">HEIGHT: 124 cm</span>
           <span class="stat-sep" aria-hidden="true"></span>
-          <span class="stat" data-bn-zh="方块 12" data-bn-en="BLOCKS: 12">BLOCKS: 12</span>
+          <span class="stat" data-bn-zh="方块 7 / 12" data-bn-en="BLOCKS: 7 / 12">BLOCKS: 7 / 12</span>
           <span class="stat-sep" aria-hidden="true"></span>
           <span class="status-buffs-label" data-bn-zh="增益" data-bn-en="BUFFS:">BUFFS:</span>
         </div>
@@ -29,10 +29,18 @@
       </div>
       <div class="game-stage" data-gf-frame data-gf-src="{{#if content.iframe_url}}{{ content.iframe_url }}{{else}}{{ game.iframe_url }}{{/if}}" data-gf-title="{{ game.title }}">
         <div class="game-cover" data-gf-cover data-gf-play role="button" tabindex="0" aria-label="{{#if content.ui_play}}{{ content.ui_play }}{{else}}Play{{/if}} {{ game.title }}">
-          <img class="cover-shot" src="{{#if content.cover_url}}{{ content.cover_url }}{{else}}{{ game.cover_url }}{{/if}}" alt="{{#if content.cover_alt}}{{ content.cover_alt }}{{else}}BuffNook Tower gameplay — colorful blocks stacked on a seesaw{{/if}}" width="960" height="540">
+          {{#if content.cover_url}}
+          <img class="cover-shot" src="{{ content.cover_url }}" alt="{{#if content.cover_alt}}{{ content.cover_alt }}{{else}}BuffNook Tower gameplay — colorful blocks stacked on a seesaw{{/if}}" width="960" height="540">
+          {{else}}
+          {{#if game.title == "BuffNook Pop"}}
+          <img class="cover-shot" src="{{ game.cover_url }}" alt="{{#if content.cover_alt}}{{ content.cover_alt }}{{else}}BuffNook Pop gameplay — a cartoon face in a browser popping game{{/if}}" width="960" height="540">
+          {{else}}
+          <img class="cover-shot" src="/_a/cover-tower-ref.eb4777fbeb.svg" alt="{{#if content.cover_alt}}{{ content.cover_alt }}{{else}}BuffNook Tower gameplay — colorful blocks stacked on a seesaw{{/if}}" width="960" height="540">
+          {{/if}}
+          {{/if}}
           <div class="cover-cta">
-            <button class="btn-play" type="button">{{#if content.ui_play}}{{ content.ui_play }}{{else}}Play{{/if}} {{ game.title }}</button>
-            <span class="cover-meta">{{#if content.cover_meta}}{{ content.cover_meta }}{{else}}12 blocks · 5 physics buffs · Daily 00:00 UTC{{/if}}</span>
+            <button class="btn-play" type="button"><span data-bn-zh="开始玩" data-bn-en="PLAY">PLAY</span></button>
+            <span class="cover-meta" data-bn-zh="12 个方块 · 5 种增益 · 每日 UTC 零点" data-bn-en="12 blocks · 5 physics buffs · Daily 00:00 UTC">12 blocks · 5 physics buffs · Daily 00:00 UTC</span>
           </div>
         </div>
         <div class="game-loader" data-gf-loading role="status"><div class="spinner"></div><span>{{#if content.ui_loading}}{{ content.ui_loading }}{{else}}Loading{{/if}} {{ game.title }}…</span></div>
@@ -40,24 +48,11 @@
       <span class="cab-bottom-rule" aria-hidden="true"></span>
       <div class="cab-toolbar">
         <div class="game-bar cab-tools">
-          <button type="button" data-gf-like><span class="icon" aria-hidden="true">&#9829;</span><span>{{#if content.ui_like}}{{ content.ui_like }}{{else}}Like{{/if}}</span> <span data-gf-like-count></span></button>
-          <button type="button" data-gf-share><span class="icon" aria-hidden="true">&#8679;</span><span>{{#if content.ui_share}}{{ content.ui_share }}{{else}}Share{{/if}}</span></button>
-          <button type="button" data-gf-fullscreen><span class="icon" aria-hidden="true">&#10530;</span><span>{{#if content.ui_fullscreen}}{{ content.ui_fullscreen }}{{else}}Fullscreen{{/if}}</span></button>
+          <button type="button" data-gf-like><span class="icon" aria-hidden="true">&#9829;</span><span data-bn-zh="点赞" data-bn-en="LIKE">LIKE</span> <span data-gf-like-count></span></button>
+          <button type="button" data-gf-share><span class="icon" aria-hidden="true">&#8679;</span><span data-bn-zh="复制成绩分享" data-bn-en="SHARE SCORE (COPY)">SHARE SCORE (COPY)</span></button>
+          <button type="button" data-gf-fullscreen><span class="icon" aria-hidden="true">&#10530;</span><span data-bn-zh="全屏" data-bn-en="FULLSCREEN">FULLSCREEN</span></button>
         </div>
-        <a class="bank-trigger" href="/games/buffnook-tower" title="Bank height (L) — controls guide">[BANK L]</a>
-      </div>
-      <div class="home-utility">
-        <div class="controls-strip">
-          <span class="control-item"><kbd class="keycap">Q</kbd><kbd class="keycap">E</kbd><span data-bn-zh="旋转" data-bn-en="ROTATE">ROTATE</span></span>
-          <span class="control-item"><kbd class="keycap">SPACE</kbd><span data-bn-zh="放下" data-bn-en="DROP">DROP</span></span>
-          <span class="control-item"><kbd class="keycap">L</kbd><span data-bn-zh="锁定" data-bn-en="BANK">BANK</span></span>
-        </div>
-        <div class="genre-pills">
-          <a class="genre-pill" href="/balance-game" data-bn-zh="物理与平衡" data-bn-en="PHYSICS &amp; BALANCE">PHYSICS &amp; BALANCE</a>
-          <a class="genre-pill" href="/pimple-popping-game" data-bn-zh="解压" data-bn-en="SATISFYING">SATISFYING</a>
-          <a class="genre-pill" href="/games" data-bn-zh="每日" data-bn-en="DAILY">DAILY</a>
-          <a class="genre-pill" href="/tips" data-bn-zh="快速上手" data-bn-en="QUICK">QUICK</a>
-        </div>
+        <a class="bank-trigger" href="/games/buffnook-tower" data-bn-href-zh="/zh/how-to-play" data-bn-href-en="/games/buffnook-tower" title="Bank height (L) — controls guide"><span data-bn-zh="[锁定 L]" data-bn-en="[BANK L]">[BANK L]</span></a>
       </div>
     </section>
     <aside class="rail-col">
@@ -67,11 +62,12 @@
           <svg viewBox="0 0 130 120" class="thumb-svg" aria-hidden="true"><defs><radialGradient id="popBg" cx="50%" cy="50%" r="70%"><stop offset="0%" stop-color="#BDE9F6"/><stop offset="100%" stop-color="#6FC3DE"/></radialGradient><radialGradient id="bubOrange" cx="35%" cy="30%" r="75%"><stop offset="0%" stop-color="#FFD87A"/><stop offset="55%" stop-color="#F79A2B"/><stop offset="100%" stop-color="#D9651B"/></radialGradient></defs><rect width="130" height="120" rx="9" fill="url(#popBg)"/><g stroke="#FFFFFF" stroke-width="2" opacity=".45" fill="none"><path d="M65 60 L0 0 M65 60 L130 0 M65 60 L0 120 M65 60 L130 120 M65 60 L65 0 M65 60 L65 120"/></g><g stroke="#1A1918" stroke-width="1.4"><circle cx="22" cy="24" r="14" fill="#F5A623"/><circle cx="74" cy="18" r="10" fill="#A8DC3C"/><circle cx="110" cy="42" r="13" fill="#EC4899"/><circle cx="28" cy="70" r="12" fill="#8B5CF6"/><circle cx="65" cy="60" r="26" fill="url(#bubOrange)"/><circle cx="104" cy="96" r="15" fill="#A8DC3C"/><circle cx="20" cy="104" r="10" fill="#EC7BAE"/><circle cx="70" cy="106" r="9" fill="#5CC8F2"/></g><g fill="#FFF" opacity=".8"><circle cx="55" cy="49" r="7"/><circle cx="18" cy="19" r="4"/><circle cx="100" cy="36" r="4"/></g></svg>
         </div>
         <div class="rail-card-body">
-          <span class="starburst" data-bn-zh="新游戏" data-bn-en="NEW">NEW</span>
+          <span class="starburst" data-bn-zh="解压 · 2 分钟" data-bn-en="SATISFYING · 2 MIN">SATISFYING · 2 MIN</span>
           <h2>BuffNook Pop</h2>
-          <p data-bn-zh="挤掉痘痘，清空版面，一局只要几分钟。" data-bn-en="Pop, clear and unwind — a fresh little game in minutes.">Pop, clear and unwind — a fresh little game in minutes.</p>
-          <a class="rail-cta" href="/pimple-popping-game" data-bn-zh="去玩" data-bn-en="PLAY NOW">PLAY NOW</a>
+          <p data-bn-zh="鲜亮的泡泡，一戳就破。" data-bn-en="Vivid bubbly pop">Vivid bubbly pop</p>
+          <a class="rail-cta" href="/pimple-popping-game" data-bn-href-zh="/zh/pimple-popping-game" data-bn-href-en="/pimple-popping-game"><span data-bn-zh="去玩" data-bn-en="PLAY NOW">PLAY NOW</span></a>
         </div>
+        <svg class="pop-doodles" viewBox="0 0 80 130" aria-hidden="true"><g stroke="#1A1918" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6 l8 12 -5 3 9 12 -6 3 10 9"/><path d="M50 72 l6 -10 3 9 10 -3 -7 9 8 5"/><path d="M18 98 l4 8 8 -2 -4 8 5 4"/><path d="M56 24 l3 7 7 -3 -3 7 5 3"/></g><circle cx="12" cy="76" r="2" fill="#1A1918"/><circle cx="70" cy="112" r="2" fill="#1A1918"/></svg>
       </article>
       <article class="rail-card ticket-card">
         <span class="ticket-edge ticket-edge--left" aria-hidden="true"></span>
@@ -81,9 +77,9 @@
         <span class="ticket-notch ticket-notch--bl" aria-hidden="true"></span>
         <span class="ticket-notch ticket-notch--br" aria-hidden="true"></span>
         <div class="ticket-body">
-          <h2 data-bn-zh="每日种子" data-bn-en="DAILY SEED #482">DAILY SEED #482</h2>
-          <p data-bn-zh="全球同一套方块，UTC 零点换新。" data-bn-en="Same 12 blocks worldwide, new at 00:00 UTC.">Same 12 blocks worldwide, new at 00:00 UTC.</p>
-          <a class="rail-cta" href="/tips" data-bn-zh="看技巧" data-bn-en="SEE TIPS">SEE TIPS</a>
+          <h2 data-bn-zh="每日种子 #482" data-bn-en="DAILY SEED #482">DAILY SEED #482</h2>
+          <p data-bn-zh="排行榜：第 124 名 · 189 厘米" data-bn-en="Leaderboard: #124 · 189cm">Leaderboard: #124 · 189cm</p>
+          <a class="rail-cta" href="/tips" data-bn-href-zh="/zh/tips" data-bn-href-en="/tips"><span data-bn-zh="玩今日种子" data-bn-en="PLAY TODAY'S SEED">PLAY TODAY'S SEED</span></a>
         </div>
       </article>
       <div class="ad-slot">
@@ -93,50 +89,58 @@
     </aside>
   </div>
 
+  <div class="site home-utility">
+    <div class="controls-strip">
+      <span class="control-item"><kbd class="keycap">Q</kbd><kbd class="keycap">E</kbd><span data-bn-zh="旋转方块" data-bn-en="ROTATE BLOCK">ROTATE BLOCK</span></span>
+      <span class="control-item"><kbd class="keycap">SPACEBAR</kbd><span data-bn-zh="放下方块" data-bn-en="DROP BLOCK">DROP BLOCK</span></span>
+      <span class="control-item"><kbd class="keycap">L</kbd><span data-bn-zh="锁定成绩" data-bn-en="BANK SCORE">BANK SCORE</span></span>
+    </div>
+    <div class="genre-pills">
+      <a class="genre-pill" href="/balance-game" data-bn-href-zh="/zh/balance-game" data-bn-href-en="/balance-game"><span data-bn-zh="物理与平衡" data-bn-en="PHYSICS &amp; BALANCE">PHYSICS &amp; BALANCE</span></a>
+      <a class="genre-pill" href="/pimple-popping-game" data-bn-href-zh="/zh/pimple-popping-game" data-bn-href-en="/pimple-popping-game"><span data-bn-zh="解压游戏" data-bn-en="SATISFYING GAMES">SATISFYING GAMES</span></a>
+      <a class="genre-pill" href="/games" data-bn-href-zh="/zh/games" data-bn-href-en="/games"><span data-bn-zh="每日挑战" data-bn-en="DAILY PUZZLES">DAILY PUZZLES</span></a>
+      <a class="genre-pill" href="/tips" data-bn-href-zh="/zh/tips" data-bn-href-en="/tips"><span data-bn-zh="两分钟快玩" data-bn-en="2-MIN QUICK PLAY">2-MIN QUICK PLAY</span></a>
+    </div>
+  </div>
+
+  <div class="site">
+    {{#if content.faq}}
+    <section class="faq" aria-label="FAQ">
+      {{#each content.faq as f}}
+      <details class="faq-item"><summary><span class="faq-caret" aria-hidden="true">&#9654;</span><span>{{ f.q }}</span></summary><p>{{ f.a }}</p></details>
+      {{/each}}
+    </section>
+    {{/if}}
+  </div>
+
   <article class="site">
 {{{ content.body_html }}}
   </article>
 
   <div class="site">
-    {{#if content.faq}}
-    <section class="sec">
+    <section class="sec comments-sec">
       <div class="sec-lead">
-        <span class="eyebrow">{{#if content.ui_faq}}{{ content.ui_faq }}{{else}}FAQ{{/if}}</span>
-        <h2>{{#if content.ui_faq_title}}{{ content.ui_faq_title }}{{else}}Short answers, no fluff.{{/if}}</h2>
+        <span class="eyebrow">{{#if content.ui_community}}{{ content.ui_community }}{{else}}Community{{/if}}</span>
+        <h2>{{#if content.ui_community_title}}{{ content.ui_community_title }}{{else}}Scores &amp; tips from players{{/if}}</h2>
       </div>
       <div class="sec-body">
-        <div class="faq">
-        {{#each content.faq as f}}
-        <details><summary>{{ f.q }}</summary><p>{{ f.a }}</p></details>
-        {{/each}}
+        <form data-gf-comment-form>
+          <input type="text" name="name" placeholder="{{#if content.ui_name_ph}}{{ content.ui_name_ph }}{{else}}Your name{{/if}}" aria-label="{{#if content.ui_name_ph}}{{ content.ui_name_ph }}{{else}}Your name{{/if}}">
+          <textarea name="text" placeholder="{{#if content.ui_comment_ph}}{{ content.ui_comment_ph }}{{else}}Your best height or a tip…{{/if}}" aria-label="{{#if content.ui_comment_label}}{{ content.ui_comment_label }}{{else}}Comment{{/if}}"></textarea>
+          <button type="submit">{{#if content.ui_post}}{{ content.ui_post }}{{else}}Post comment{{/if}}</button>
+          <div data-gf-comment-msg></div>
+        </form>
+        <div data-gf-comments>
+          <template data-gf-comment-tpl>
+            <div class="comment" data-gf-c-item>
+              <div class="c-head"><strong data-gf-c-name></strong><time data-gf-c-time></time><span data-gf-c-owner>{{#if content.ui_owner}}{{ content.ui_owner }}{{else}}owner{{/if}}</span></div>
+              <p data-gf-c-text></p>
+              <button type="button" data-gf-c-reply>{{#if content.ui_reply}}{{ content.ui_reply }}{{else}}Reply{{/if}}</button>
+              <div data-gf-c-replies></div>
+            </div>
+          </template>
         </div>
       </div>
     </section>
-    {{/if}}
-
-  <section class="sec comments-sec">
-    <div class="sec-lead">
-      <span class="eyebrow">{{#if content.ui_community}}{{ content.ui_community }}{{else}}Community{{/if}}</span>
-      <h2>{{#if content.ui_community_title}}{{ content.ui_community_title }}{{else}}Scores &amp; tips from players{{/if}}</h2>
-    </div>
-    <div class="sec-body">
-      <form data-gf-comment-form>
-        <input type="text" name="name" placeholder="{{#if content.ui_name_ph}}{{ content.ui_name_ph }}{{else}}Your name{{/if}}" aria-label="{{#if content.ui_name_ph}}{{ content.ui_name_ph }}{{else}}Your name{{/if}}">
-        <textarea name="text" placeholder="{{#if content.ui_comment_ph}}{{ content.ui_comment_ph }}{{else}}Your best height or a tip…{{/if}}" aria-label="{{#if content.ui_comment_label}}{{ content.ui_comment_label }}{{else}}Comment{{/if}}"></textarea>
-        <button type="submit">{{#if content.ui_post}}{{ content.ui_post }}{{else}}Post comment{{/if}}</button>
-        <div data-gf-comment-msg></div>
-      </form>
-      <div data-gf-comments>
-        <template data-gf-comment-tpl>
-          <div class="comment" data-gf-c-item>
-            <div class="c-head"><strong data-gf-c-name></strong><time data-gf-c-time></time><span data-gf-c-owner>{{#if content.ui_owner}}{{ content.ui_owner }}{{else}}owner{{/if}}</span></div>
-            <p data-gf-c-text></p>
-            <button type="button" data-gf-c-reply>{{#if content.ui_reply}}{{ content.ui_reply }}{{else}}Reply{{/if}}</button>
-            <div data-gf-c-replies></div>
-          </div>
-        </template>
-      </div>
-    </div>
-  </section>
   </div>
 </main>

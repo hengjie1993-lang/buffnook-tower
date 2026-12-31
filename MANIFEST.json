@@ -1,8 +1,8 @@
 {
   "site": "s_062c213t13486i",
   "domain": "buffnook.com",
-  "live_version": 77,
-  "exported_at": "2026-12-31 14:01:19 +08:00",
+  "live_version": 78,
+  "exported_at": "2026-12-31 14:32:03 +08:00",
   "theme_files": 21,
   "pages": 34,
   "source": "gefeisites 引擎后台（Cloudflare Workers + D1/KV/R2），经 MCP 只读导出",

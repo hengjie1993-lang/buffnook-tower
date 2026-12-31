@@ -9,7 +9,7 @@
   "content": {
     "hero_sub": "A free stacking game you can play right in your browser — stack high, tame five wild buffs, and lock your score before the seesaw tips.",
     "h1": "Stack High, Bank Smart — A Free Stacking Game",
-    "cover_url": "/_a/cover-buffnook-vector.bae2c4331c.svg",
+    "cover_url": "/_a/cover-tower-ref.eb4777fbeb.svg",
     "langs": {
       "en": "/",
       "zh": "/zh/",
@@ -72,8 +72,8 @@
   "status": "ready",
   "published_at": 1795057881827,
   "created_at": 1795056634641,
-  "updated_at": 1795188374151,
+  "updated_at": 1798697965074,
   "noindex": false,
   "tool": "",
-  "content_updated_at": 0
+  "content_updated_at": 1798697965074
 }

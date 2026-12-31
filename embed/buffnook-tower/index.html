@@ -6,23 +6,27 @@
 <title>BuffNook Tower — a 2.5D physics stacking game</title>
 <meta name="description" content="Stack 12 blocks, use five physics buffs, and bank your height before the tower falls. A daily UTC challenge and an endless sandbox.">
 <meta name="theme-color" content="#2A1246">
-<style>/* ============================================================
-   BuffNook Tower - site + game UI
+<style>
+/* ============================================================
+   BuffNook Tower · v4 糖果 3D 组件样式
+   多彩糖果配色（不再全紫红）+ 强体积感按钮 / 卡片
    ============================================================ */
 :root {
-  --bg-0: #2A1246;
-  --bg-1: #3A1C60;
-  --bg-2: #4A2478;
-  --line: #7A50B4;
-  --line-soft: rgba(255, 255, 255, 0.16);
-  --ink: #FFF4FB;
-  --ink-dim: #E4CFF2;
-  --amber: #FFB03A;
-  --amber-deep: #C46A00;
-  --lime: #5FE3C0;
-  --slate: #5CC8FF;
-  --warn: #FF5D73;
-  --radius: 20px;
+  --sky-1: #1E9BE8;
+  --sky-2: #7FD9F5;
+  --cream: #FFF3D6;
+  --pink: #FF6FA5;
+  --berry: #FF3D86;
+  --mint: #3FD9A4;
+  --lemon: #FFC93C;
+  --grape: #9B6BFF;
+  --deep: #2A1A4E;
+  --deep-2: #6B5A90;
+  --line-soft: rgba(42, 26, 78, .12);
+  --amber: #FFA82E;
+  --lime: #16A97A;
+  --warn: #FF3D6E;
+  --radius: 22px;
   --topbar: 58px;
   --font: "Baloo 2", "Fredoka", "Nunito", "Quicksand", "Varela Round", "Trebuchet MS", "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --mono: "JetBrains Mono", "SF Mono", ui-monospace, Consolas, monospace;
@@ -32,11 +36,12 @@
 html, body { margin: 0; padding: 0; }
 body {
   background:
-    radial-gradient(1100px 620px at 50% -12%, #6C36A6 0%, rgba(108, 54, 166, 0) 62%),
-    radial-gradient(900px 700px at 12% 105%, #C64FA0 0%, rgba(198, 79, 160, 0) 60%),
-    linear-gradient(180deg, #3A1C60 0%, #2A1246 55%, #1C0A34 100%);
+    radial-gradient(760px 460px at 10% -6%, rgba(255, 214, 120, .85), transparent 62%),
+    radial-gradient(700px 480px at 92% 2%, rgba(255, 120, 180, .38), transparent 64%),
+    radial-gradient(900px 620px at 50% 112%, rgba(63, 217, 164, .42), transparent 66%),
+    linear-gradient(180deg, #8FD9F7 0%, #C2EAFB 42%, #FFECF3 100%);
   background-attachment: fixed;
-  color: var(--ink);
+  color: var(--deep);
   font-family: var(--font);
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
@@ -50,7 +55,14 @@ a { color: inherit; text-decoration: none; }
 body.lang-en .lang-zh { display: none !important; }
 body.lang-zh .lang-en { display: none !important; }
 
-/* ---------- 顶栏 ---------- */
+/* 数字防抖：所有会跳动的数值强制等宽数字 */
+.statbar, .s-value, .s-label, .countdown, .p-meta, .p-big,
+.r-score, .r-ratio, .cmp-labels, .lock-sub, .next-name {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+/* ---------- 顶栏：白色磨砂玻璃 + 深紫文字 ---------- */
 .topbar {
   height: var(--topbar);
   display: flex;
@@ -60,24 +72,25 @@ body.lang-zh .lang-en { display: none !important; }
   position: sticky;
   top: 0;
   z-index: 30;
-  background: linear-gradient(180deg, rgba(96, 44, 146, 0.94), rgba(42, 18, 70, 0.94));
-  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  color: var(--deep);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .94), rgba(255, 255, 255, .74));
+  border-bottom: 2px solid rgba(255, 255, 255, .9);
+  box-shadow: 0 8px 22px rgba(30, 90, 150, .16);
   backdrop-filter: blur(14px);
 }
 .brand { display: flex; align-items: center; gap: 9px; flex-shrink: 0; }
-.brand-mark { display: block; filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
-.brand-text { font-size: 15px; letter-spacing: .02em; font-weight: 600; }
-.brand-text b { font-weight: 800; }
+.brand-mark { display: block; filter: drop-shadow(0 3px 5px rgba(40, 90, 150, .32)); }
+.brand-text { font-size: 15px; letter-spacing: .02em; font-weight: 700; color: var(--deep); }
+.brand-text b { font-weight: 800; color: var(--berry); }
 
 .mode-switch {
   display: flex;
   gap: 3px;
   padding: 3px;
   margin-left: 6px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4);
+  background: rgba(155, 107, 255, .13);
+  box-shadow: inset 0 2px 5px rgba(70, 40, 120, .14);
   flex-shrink: 0;
 }
 .mode-pill {
@@ -86,24 +99,25 @@ body.lang-zh .lang-en { display: none !important; }
   gap: 6px;
   height: 30px;
   padding: 0 13px;
-  border: 1px solid transparent;
+  border: 2px solid transparent;
   border-radius: 999px;
   background: transparent;
-  color: var(--ink-dim);
+  color: var(--deep-2);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: .01em;
   cursor: pointer;
-  transition: color .16s, background .16s, border-color .16s;
+  transition: color .16s, background .16s, border-color .16s, box-shadow .16s;
 }
-.mode-pill:hover { color: #fff; }
+.mode-pill:hover { color: var(--deep); background: rgba(255, 255, 255, .5); }
 .mode-pill.active {
-  color: #5B2050;
-  background: linear-gradient(180deg, #FFFFFF, #FFE1F0);
-  border-color: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 2px 0 rgba(40, 8, 64, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  color: var(--deep);
+  background: linear-gradient(180deg, #FFFFFF, #F2ECFF);
+  border-color: #FFFFFF;
+  box-shadow: 0 3px 0 rgba(120, 80, 190, .30), 0 6px 12px rgba(60, 40, 120, .18), inset 0 1px 0 #fff;
 }
-.mode-pill.active svg { color: #5B2050; }
+.mode-pill.active svg { color: var(--berry); }
+.mode-pill#mode-sandbox.active svg { color: var(--mint); }
 
 .topbar-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; }
 .icon-btn {
@@ -113,17 +127,18 @@ body.lang-zh .lang-en { display: none !important; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  border: 2px solid rgba(255, 255, 255, .9);
   border-radius: 12px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.06));
-  color: #FFEAF6;
+  background: linear-gradient(180deg, #FFFFFF, #EDE6FA);
+  color: var(--deep-2);
   cursor: pointer;
   font-size: 12px;
-  font-weight: 700;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 2px 6px rgba(0, 0, 0, 0.25);
-  transition: color .15s, border-color .15s, background .15s;
+  font-weight: 800;
+  box-shadow: 0 3px 0 rgba(120, 80, 190, .22), 0 6px 12px rgba(50, 80, 140, .14), inset 0 1px 0 #fff;
+  transition: color .15s, transform .08s, box-shadow .08s, filter .15s;
 }
-.icon-btn:hover { color: #fff; border-color: rgba(255, 255, 255, 0.48); background: linear-gradient(180deg, rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0.10)); }
+.icon-btn:hover { color: var(--berry); filter: brightness(1.03); }
+.icon-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(120, 80, 190, .22); }
 .icon-btn .slash { display: none; }
 .icon-btn.off .slash { display: block; }
 .icon-btn.off .wave { display: none; }
@@ -137,7 +152,6 @@ body.lang-zh .lang-en { display: none !important; }
   flex-direction: column;
 }
 .statbar {
-  /* 固定在画布边框外的正上方：不 sticky，绝不覆盖画布顶部的待放积木 */
   position: relative;
   z-index: 1;
   flex: 0 0 auto;
@@ -149,19 +163,18 @@ body.lang-zh .lang-en { display: none !important; }
   align-items: center;
   justify-content: center;
   gap: 14px;
-  color: var(--ink-dim);
+  color: var(--deep-2);
   font-variant-numeric: tabular-nums;
-  background: rgba(24, 20, 17, 0.88);
-  border: 1px solid var(--line-soft);
+  background: rgba(255, 255, 255, .8);
+  border: 2px solid rgba(255, 255, 255, .9);
   border-radius: 999px;
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.30);
+  box-shadow: 0 8px 20px rgba(30, 90, 150, .18);
   backdrop-filter: blur(8px);
 }
 .stat { display: flex; align-items: baseline; gap: 7px; }
-.s-label { font-size: 10px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; opacity: .74; }
-.s-value { font-family: var(--mono); font-size: 13px; font-weight: 800; color: #FFF3B8; letter-spacing: -.01em; text-shadow: 0 1px 0 rgba(64, 12, 96, 0.65); }
+.s-label { font-size: 10px; font-weight: 800; letter-spacing: .13em; text-transform: uppercase; opacity: .78; }
+.s-value { font-family: var(--mono); font-size: 13px; font-weight: 800; color: var(--berry); letter-spacing: -.01em; }
 .s-sep { width: 1px; height: 12px; background: var(--line-soft); }
-/* 数据条合并进顶栏：与模式切换、静音/暂停同一行 */
 .topbar .statbar {
   flex: 1 1 auto;
   width: auto;
@@ -175,6 +188,7 @@ body.lang-zh .lang-en { display: none !important; }
   backdrop-filter: none;
 }
 
+/* 舞台：白边 + 彩色体积投影 */
 .stage {
   position: relative;
   flex: 1;
@@ -182,15 +196,19 @@ body.lang-zh .lang-en { display: none !important; }
   width: 100%;
   max-width: 1100px;
   margin: 0 auto;
-  border: 2px solid rgba(255, 255, 255, 0.22);
-  border-radius: 24px;
+  border: 3px solid #FFFFFF;
+  border-radius: 28px;
   overflow: hidden;
-  background: #3A1C60;
-  box-shadow: 0 26px 60px rgba(14, 0, 30, 0.55), 0 0 0 6px rgba(255, 255, 255, 0.055), inset 0 2px 0 rgba(255, 255, 255, 0.30);
+  background: #8FD9F7;
+  box-shadow:
+    0 30px 70px rgba(20, 70, 130, .34),
+    0 12px 28px rgba(20, 70, 130, .18),
+    0 0 0 7px rgba(255, 255, 255, .32),
+    inset 0 3px 0 rgba(255, 255, 255, .55);
 }
 #game { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; }
 
-/* 下一块预览卡 */
+/* ---------- 下一块预览卡（白色糖果卡） ---------- */
 .next-card {
   position: absolute;
   left: 12px;
@@ -198,56 +216,70 @@ body.lang-zh .lang-en { display: none !important; }
   z-index: 3;
   display: flex;
   align-items: flex-start;
-  gap: 10px;
-  width: 236px;
-  padding: 9px 12px 9px 8px;
-  border: 1px solid rgba(237, 230, 218, 0.13);
-  border-radius: 12px;
-  background: rgba(27, 23, 20, 0.82);
-  backdrop-filter: blur(8px);
-  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.32);
+  gap: 9px;
+  width: 176px;
+  padding: 8px 11px 8px 8px;
+  border: 2px solid rgba(255, 255, 255, .95);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .97), rgba(255, 240, 248, .93));
+  color: var(--deep);
+  box-shadow: 0 12px 26px rgba(30, 70, 130, .30), 0 3px 0 rgba(120, 80, 190, .16), inset 0 2px 0 rgba(255, 255, 255, .95);
   pointer-events: none;
 }
-#next-canvas { width: 56px; height: 44px; display: block; flex: 0 0 auto; margin-top: 2px; }
+#next-canvas { width: 54px; height: 42px; display: block; flex: 0 0 auto; margin-top: 2px; }
 .next-body { display: flex; flex-direction: column; gap: 1px; min-width: 0; flex: 1; }
-.next-label { font-size: 8px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--ink-dim); opacity: .72; }
-.next-name { font-size: 13px; font-weight: 700; letter-spacing: .01em; white-space: nowrap; }
-.next-buff { font-size: 10px; color: var(--ink-dim); line-height: 1.35; }
-.next-buff.has-buff { color: var(--amber); }
-.next-line {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  margin-top: 5px;
-  padding-top: 5px;
-  border-top: 1px solid var(--line-soft);
-  min-width: 0;
+.next-label { font-size: 8px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--deep-2); opacity: .8; }
+.next-name {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: .07em;
+  color: var(--deep);
+  background: linear-gradient(180deg, #FFFFFF, #EFE8FB);
+  border: 1px solid rgba(155, 107, 255, .28);
+  box-shadow: 0 2px 0 rgba(120, 80, 190, .14), inset 0 1px 0 #fff;
 }
-.next-line-label { font-size: 8px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim); opacity: .6; white-space: nowrap; }
-.next-next { font-size: 10px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.next-next.has-buff { color: var(--lime); }
+.next-name.buff-glue   { color: #7A4A00; border-color: #E8A317; background: linear-gradient(180deg, #FFE9A8, #FFC93C); }
+.next-name.buff-lead   { color: #FFF3E6; border-color: #5A3527; background: linear-gradient(180deg, #B98A6B, #7A4A2E); }
+.next-name.buff-float  { color: #FFFFFF; border-color: #E13C86; background: linear-gradient(180deg, #FF9BC9, #FF5FA2); text-shadow: 0 1px 0 rgba(160, 30, 90, .35); }
+.next-name.buff-ice    { color: #0F5E7E; border-color: #6FC4E8; background: linear-gradient(180deg, #E6F9FF, #9FDCF5); }
+.next-name.buff-expand { color: #3E5F00; border-color: #8FBF20; background: linear-gradient(180deg, #EAFFAE, #B6E23C); }
+.next-line { margin-top: 6px; padding-top: 5px; gap: 5px; border-top: 1px solid rgba(155, 107, 255, .16); }
+.next-line-label { font-size: 8px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--deep-2); opacity: .72; white-space: nowrap; }
+.next-next { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; color: var(--deep-2); }
+.next-next.buff-glue   { color: #B07A00; }
+.next-next.buff-lead   { color: #7A4B38; }
+.next-next.buff-float  { color: #E13C86; }
+.next-next.buff-ice    { color: #1F7FA8; }
+.next-next.buff-expand { color: #5F8F00; }
 
-/* ---------- 控制栏 ---------- */
+/* ---------- 控制栏：糖果 3D 按钮 ---------- */
 .controls {
   width: 100%;
   max-width: 1100px;
   margin: 10px auto 0;
   display: flex;
-  gap: 8px;
+  gap: 9px;
   align-items: stretch;
 }
 .keycap {
   position: relative;
-  height: 52px;
+  height: 54px;
   border: none;
-  border-radius: 16px;
-  background: linear-gradient(180deg, #FFF6FC 0%, #FFDDEE 52%, #FFB9D6 100%);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #EDE4FB 55%, #D6C6F4 100%);
   box-shadow:
-    0 5px 0 #C1699A,
-    0 11px 20px rgba(26, 0, 40, 0.38),
-    inset 0 2px 0 rgba(255, 255, 255, 0.95),
-    inset 0 -7px 12px rgba(255, 255, 255, 0.35);
-  color: #5B2050;
+    0 6px 0 #9C7BD1,
+    0 13px 22px rgba(40, 60, 120, .26),
+    inset 0 3px 0 rgba(255, 255, 255, .95),
+    inset 0 -8px 12px rgba(255, 255, 255, .45);
+  color: var(--deep);
   cursor: pointer;
   display: inline-flex;
   align-items: center;
@@ -258,67 +290,87 @@ body.lang-zh .lang-en { display: none !important; }
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
-.keycap:hover { filter: brightness(1.05) saturate(1.06); }
+.keycap:hover { filter: brightness(1.05) saturate(1.05); }
 .keycap:active {
-  transform: translateY(4px);
-  box-shadow: 0 1px 0 #C1699A, 0 4px 10px rgba(26, 0, 40, 0.34), inset 0 2px 0 rgba(255, 255, 255, 0.8);
+  transform: translateY(5px);
+  box-shadow: 0 1px 0 #9C7BD1, 0 4px 10px rgba(40, 60, 120, .24), inset 0 2px 0 rgba(255, 255, 255, .8);
 }
 .keycap:disabled { cursor: default; filter: none; }
-.keycap.rot { width: 64px; flex: 0 0 64px; flex-direction: column; gap: 0; }
-.keycap.rot .k-icon { font-size: 21px; line-height: 1; font-weight: 400; }
-.keycap.rot .k-sub { font-family: var(--mono); font-size: 8px; color: rgba(91, 32, 80, .62); letter-spacing: .02em; }
+.keycap.rot { width: 66px; flex: 0 0 66px; flex-direction: column; gap: 0; }
+.keycap.rot .k-icon { font-size: 22px; line-height: 1; font-weight: 400; color: var(--grape); }
+.keycap.rot .k-sub { font-family: var(--mono); font-size: 8px; color: rgba(70, 50, 120, .68); letter-spacing: .02em; }
 .keycap.drop {
   flex: 1;
-  background: linear-gradient(180deg, #FF9FCB 0%, #FF4E8E 52%, #E8367A 100%);
+  background: linear-gradient(180deg, #FF9FC6 0%, #FF4E8E 46%, #E01E6A 100%);
   color: #FFFFFF;
   font-size: 14px;
   font-weight: 800;
   letter-spacing: .01em;
-  box-shadow: 0 5px 0 #A81F5C, 0 11px 22px rgba(120, 10, 60, .45), inset 0 2px 0 rgba(255, 255, 255, .55);
-  text-shadow: 0 1px 0 rgba(120, 10, 60, .4);
+  box-shadow:
+    0 6px 0 #A8125A,
+    0 14px 26px rgba(170, 20, 80, .38),
+    inset 0 3px 0 rgba(255, 255, 255, .62),
+    inset 0 -10px 16px rgba(255, 120, 170, .35);
+  text-shadow: 0 1px 0 rgba(150, 15, 70, .45);
 }
-.keycap.drop .k-icon { font-size: 19px; font-weight: 800; }
-.keycap.drop:active { transform: translateY(4px); box-shadow: 0 1px 0 #A81F5C, 0 4px 10px rgba(120, 10, 60, .4), inset 0 2px 0 rgba(255, 255, 255, .4); }
+.keycap.drop .k-icon { font-size: 20px; font-weight: 800; }
+.keycap.drop:active { transform: translateY(5px); box-shadow: 0 1px 0 #A8125A, 0 4px 10px rgba(170, 20, 80, .4), inset 0 2px 0 rgba(255, 255, 255, .4); }
 .keycap.drop:disabled {
-  background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .05));
-  color: rgba(255, 255, 255, .45);
-  box-shadow: 0 4px 0 rgba(48, 16, 68, .55), inset 0 1px 0 rgba(255, 255, 255, .18);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .72), rgba(226, 216, 244, .6));
+  color: rgba(90, 70, 130, .45);
+  box-shadow: 0 5px 0 rgba(140, 120, 180, .38), inset 0 2px 0 rgba(255, 255, 255, .7);
   transform: none;
   text-shadow: none;
 }
 .keycap.lock {
-  width: 118px;
-  flex: 0 0 118px;
+  width: 138px;
+  flex: 0 0 138px;
   flex-direction: column;
   gap: 0;
   font-size: 12px;
-  color: rgba(255, 240, 250, .78);
-  background: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .04));
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), 0 4px 0 rgba(40, 12, 62, .55);
+  color: rgba(70, 50, 120, .62);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .78), rgba(222, 214, 240, .62));
+  box-shadow: 0 5px 0 rgba(140, 120, 180, .40), inset 0 2px 0 rgba(255, 255, 255, .75);
 }
-.keycap.lock .lock-title { display: flex; align-items: center; gap: 5px; font-weight: 700; }
-.keycap.lock .lock-sub { display: none; font-family: var(--mono); font-size: 9px; opacity: .72; margin-top: 1px; }
+.keycap.lock .lock-title { display: flex; align-items: center; gap: 5px; font-weight: 800; }
+.keycap.lock .lock-sub { display: none; font-family: var(--mono); font-size: 9px; opacity: .82; margin-top: 1px; }
 .keycap.lock.ready {
-  color: #0C3B2B;
-  background: linear-gradient(180deg, #A6F8DC 0%, #45D9A8 52%, #22BC8C 100%);
-  box-shadow: 0 5px 0 #14875F, 0 11px 20px rgba(8, 70, 50, .40), inset 0 2px 0 rgba(255, 255, 255, .7);
+  color: #06412C;
+  background: linear-gradient(180deg, #A9F7D4 0%, #45D9A8 48%, #17B183 100%);
+  box-shadow: 0 6px 0 #0E7A56, 0 14px 24px rgba(10, 90, 62, .34), inset 0 3px 0 rgba(255, 255, 255, .7);
   animation: bankGlow 1.8s ease-in-out infinite;
 }
-@keyframes bankGlow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.08) saturate(1.1); } }
-.keycap.lock.ready .lock-title { color: #0C3B2B; }
-.keycap.lock.ready .lock-sub { display: block; color: rgba(12, 59, 43, .78); }
+@keyframes bankGlow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.08) saturate(1.12); } }
+.keycap.lock.ready .lock-title { color: #06412C; }
+.keycap.lock.ready .lock-sub { display: block; color: rgba(6, 65, 44, .80); }
 .keycap.lock:disabled { opacity: 1; }
+.keycap.lock.locking {
+  color: #6A4400;
+  background: linear-gradient(180deg, #FFE9A8 0%, #FFC93C 48%, #EDA81A 100%);
+  box-shadow: 0 6px 0 #B07C00, 0 14px 24px rgba(120, 80, 0, .32), inset 0 3px 0 rgba(255, 255, 255, .65);
+}
+.keycap.lock.locking .lock-title { color: #6A4400; }
+.keycap.lock.locking .lock-sub { color: rgba(106, 68, 0, .82); }
+.lock-bar {
+  display: none;
+  height: 3px;
+  margin-top: 5px;
+  border-radius: 999px;
+  background: rgba(120, 80, 0, .18);
+  overflow: hidden;
+}
+.keycap.lock.locking .lock-bar { display: block; }
+.lock-bar i { display: block; height: 100%; width: 0; background: #6A4400; border-radius: 999px; }
 
 .keys {
-  margin: 8px auto 12px;
+  margin: 9px auto 12px;
   font-size: 10px;
   letter-spacing: .03em;
-  color: rgba(255, 238, 250, .82);
-  opacity: .9;
+  color: rgba(42, 26, 78, .55);
   text-align: center;
 }
 
-/* ---------- 覆盖层 ---------- */
+/* ---------- 覆盖层与面板 ---------- */
 .overlay {
   position: fixed;
   inset: 0;
@@ -327,110 +379,278 @@ body.lang-zh .lang-en { display: none !important; }
   align-items: center;
   justify-content: center;
   padding: 16px;
-  background: rgba(36, 10, 66, 0.68);
-  backdrop-filter: blur(6px);
+  background: rgba(28, 70, 120, .42);
+  backdrop-filter: blur(7px);
   animation: fade .18s ease;
 }
 .overlay[hidden] { display: none; }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 .panel {
-  width: min(386px, 100%);
+  position: relative;
+  width: min(392px, 100%);
   max-height: 100%;
   overflow: auto;
-  background: linear-gradient(180deg, #FFF9FD 0%, #FFECF6 42%, #F1E3FF 100%);
-  border: 2px solid rgba(255, 255, 255, 0.92);
-  border-radius: 26px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FFF7FB 46%, #F1F0FF 100%);
+  border: 3px solid #FFFFFF;
+  border-radius: 30px;
   padding: 22px 22px 18px;
-  color: #4B1E52;
-  box-shadow: 0 28px 64px rgba(20, 0, 40, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.95);
+  color: var(--deep);
+  box-shadow: 0 32px 74px rgba(20, 60, 110, .40), 0 0 0 5px rgba(255, 255, 255, .35), inset 0 3px 0 rgba(255, 255, 255, .95);
 }
 .panel h2 { margin: 6px 0 4px; font-size: 23px; letter-spacing: -.01em; }
-.p-kicker { font-size: 9px; letter-spacing: .22em; color: #D0417F; font-weight: 800; }
-.p-sub { margin: 0 0 14px; color: #7A5A8C; font-size: 12px; line-height: 1.55; }
-.p-modes { display: grid; gap: 8px; margin: 12px 0 10px; }
+.p-kicker { font-size: 9px; letter-spacing: .22em; color: var(--berry); font-weight: 800; }
+.p-sub { margin: 0 0 14px; color: var(--deep-2); font-size: 12px; line-height: 1.55; }
+.p-modes { display: grid; gap: 9px; margin: 12px 0 10px; }
 .p-mode {
   text-align: left;
   padding: 12px 14px;
-  border-radius: 16px;
-  border: 2px solid rgba(155, 93, 229, 0.20);
-  background: rgba(255, 255, 255, 0.78);
-  color: #4B1E52;
+  border-radius: 18px;
+  border: 2px solid rgba(155, 107, 255, .18);
+  background: rgba(255, 255, 255, .82);
+  color: var(--deep);
   cursor: pointer;
-  box-shadow: 0 4px 0 rgba(155, 93, 229, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 0 rgba(155, 107, 255, .16), inset 0 1px 0 #fff;
   transition: border-color .15s, background .15s, transform .1s;
 }
-.p-mode:hover { border-color: #FF5FA2; background: #fff; transform: translateY(-1px); }
+.p-mode:hover { border-color: var(--pink); background: #fff; transform: translateY(-1px); }
 .p-mode b { display: block; font-size: 14px; margin-bottom: 3px; }
-.p-mode small { display: block; font-size: 10.5px; color: #8E6FA6; line-height: 1.45; }
+.p-mode small { display: block; font-size: 10.5px; color: var(--deep-2); line-height: 1.45; }
 .p-btn {
   width: 100%;
   margin-top: 8px;
-  height: 42px;
-  border-radius: 14px;
-  border: 2px solid rgba(155, 93, 229, 0.24);
-  background: rgba(255, 255, 255, 0.8);
-  color: #4B1E52;
+  height: 44px;
+  border-radius: 16px;
+  border: 2px solid rgba(155, 107, 255, .22);
+  background: rgba(255, 255, 255, .88);
+  color: var(--deep);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
-  box-shadow: 0 4px 0 rgba(155, 93, 229, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  box-shadow: 0 4px 0 rgba(155, 107, 255, .20), 0 8px 16px rgba(40, 60, 120, .12), inset 0 1px 0 #fff;
   transition: transform .08s ease, box-shadow .08s ease, filter .15s;
 }
-.p-btn:hover { border-color: rgba(155, 93, 229, .5); filter: brightness(1.03); }
-.p-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(155, 93, 229, .18); }
+.p-btn:hover { border-color: rgba(155, 107, 255, .5); filter: brightness(1.03); }
+.p-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(155, 107, 255, .2); }
 .p-btn.primary {
-  background: linear-gradient(180deg, #A6F8DC 0%, #45D9A8 52%, #22BC8C 100%);
-  border-color: #17A377;
-  color: #0C3B2B;
-  font-weight: 800;
-  box-shadow: 0 5px 0 #14875F, 0 12px 22px rgba(8, 70, 50, .35), inset 0 2px 0 rgba(255, 255, 255, .65);
+  background: linear-gradient(180deg, #A9F7D4 0%, #45D9A8 48%, #17B183 100%);
+  border-color: #12A072;
+  color: #06412C;
+  box-shadow: 0 6px 0 #0E7A56, 0 14px 24px rgba(10, 90, 62, .32), inset 0 3px 0 rgba(255, 255, 255, .68);
 }
-.p-btn.lime { border-color: rgba(155, 93, 229, .45); color: #6B3FB5; }
-.p-meta { margin-top: 10px; font-size: 10px; line-height: 1.6; color: #8E6FA6; font-variant-numeric: tabular-nums; }
-.p-big { font-family: var(--mono); font-size: 46px; font-weight: 800; letter-spacing: -.03em; color: #3B1257; margin: 2px 0 8px; }
-.p-stat { display: flex; justify-content: space-between; gap: 14px; padding: 5px 0; border-bottom: 1px dashed rgba(155, 93, 229, .22); font-size: 12px; }
-.p-stat span:first-child { color: #8E6FA6; }
+.p-btn.accent {
+  border-color: #E8A317;
+  color: #7A4A00;
+  background: linear-gradient(180deg, #FFE9A8, #FFC93C);
+  box-shadow: 0 5px 0 #D79A12, 0 12px 20px rgba(140, 90, 0, .22), inset 0 2px 0 rgba(255, 255, 255, .85);
+}
+.p-btn.accent:hover { filter: brightness(1.04); }
+.p-btn.ghost { color: var(--deep-2); }
+.p-meta { margin-top: 10px; font-size: 10px; line-height: 1.6; color: var(--deep-2); font-variant-numeric: tabular-nums; }
+.p-big { font-family: var(--mono); font-size: 46px; font-weight: 800; letter-spacing: -.03em; color: var(--deep); margin: 2px 0 8px; }
+.p-stat { display: flex; justify-content: space-between; gap: 14px; padding: 5px 0; border-bottom: 1px dashed rgba(155, 107, 255, .22); font-size: 12px; }
+.p-stat span:first-child { color: var(--deep-2); }
 .p-stat span:last-child { font-variant-numeric: tabular-nums; text-align: right; }
-.panel .p-buffs { font-size: 12px; color: #7A5A8C; line-height: 1.6; margin-top: 8px; }
-.panel a { color: #D0417F; }
+.panel .p-buffs { font-size: 12px; color: var(--deep-2); line-height: 1.6; margin-top: 8px; }
+.panel a { color: var(--berry); }
+.countdown { font-family: var(--mono); font-size: 10px; letter-spacing: .02em; color: var(--deep-2); }
 
-/* 结算面板右上角关闭按钮 */
-.p-close {
-  appearance: none;
+/* 结算面板右上角返回按钮 */
+.p-back {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 28px;
-  height: 28px;
-  border: 1px solid rgba(237, 230, 218, 0.18);
-  border-radius: 8px;
-  background: rgba(24, 20, 17, 0.5);
-  color: var(--ink-dim);
-  font-size: 18px;
-  font-weight: 700;
-  line-height: 1;
+  top: 14px;
+  right: 14px;
+  height: 32px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 2px solid rgba(155, 107, 255, .22);
+  background: rgba(255, 255, 255, .92);
+  color: var(--deep);
+  font-size: 11px;
+  font-weight: 800;
   cursor: pointer;
+  box-shadow: 0 3px 0 rgba(155, 107, 255, .18), 0 6px 12px rgba(40, 60, 120, .14), inset 0 1px 0 #fff;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.p-back:hover { color: var(--berry); border-color: rgba(255, 61, 134, .45); background: #fff; }
+
+/* ---------- 结算：对比纪念卡 ---------- */
+.r-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-right: 96px;
+}
+.r-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 23px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  border: 1px solid;
+}
+.r-chip.banked    { color: #0B6E4E; border-color: rgba(23, 177, 131, .38); background: rgba(63, 217, 164, .28); }
+.r-chip.collapsed { color: #C2214A; border-color: rgba(255, 61, 110, .32); background: rgba(255, 61, 110, .18); }
+.r-chip.completed { color: #A76A00; border-color: rgba(255, 200, 60, .55); background: rgba(255, 200, 60, .34); }
+.r-mode { margin-left: auto; font-size: 10px; color: var(--deep-2); text-align: right; line-height: 1.35; }
+
+.r-score {
+  font-family: var(--mono);
+  font-size: 54px;
+  font-weight: 800;
+  letter-spacing: -.035em;
+  line-height: 1;
+  color: var(--deep);
+  margin: 12px 0 5px;
+  text-shadow: 0 3px 0 rgba(155, 107, 255, .18);
+}
+.r-score .u { font-size: 19px; color: var(--deep-2); margin-left: 5px; letter-spacing: 0; }
+.r-ratio { font-size: 11.5px; color: var(--deep-2); line-height: 1.5; }
+.r-ratio b { color: var(--deep); font-weight: 800; }
+.r-ratio .down { color: #E0204C; }
+
+.cmp-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  font-size: 10.5px;
+  color: var(--deep-2);
+}
+.cmp-labels b { color: var(--deep); font-weight: 800; }
+.cmp-track {
+  position: relative;
+  height: 14px;
+  margin: 6px 0 8px;
+  border-radius: 999px;
+  background: rgba(155, 107, 255, .14);
+  box-shadow: inset 0 2px 4px rgba(80, 50, 130, .16);
+  overflow: hidden;
+}
+.cmp-track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; }
+.cmp-peak { background: repeating-linear-gradient(90deg, rgba(30, 140, 220, .40) 0 5px, rgba(30, 140, 220, .16) 5px 10px); }
+.cmp-locked { background: linear-gradient(90deg, #FF8FC0, #FF3D86); box-shadow: inset 0 2px 0 rgba(255, 255, 255, .55); }
+.r-note { font-size: 10.5px; color: var(--deep-2); line-height: 1.5; }
+
+/* Buff 徽章墙 */
+.r-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 15px; }
+.badge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 27px;
+  padding: 0 10px 0 5px;
+  border-radius: 999px;
+  border: 1px solid;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .05em;
+}
+.badge-chip i {
+  width: 19px;
+  height: 19px;
+  border-radius: 7px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background .15s, color .15s, transform .1s;
+  font-style: normal;
+  font-size: 9.5px;
+  background: rgba(255, 255, 255, .72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9);
 }
-.p-close:hover { background: rgba(237, 230, 218, 0.16); color: var(--ink); }
-.p-close:active { transform: scale(0.92); }
+.badge-chip b { font-weight: 800; opacity: .8; font-variant-numeric: tabular-nums; }
+.badge-chip.buff-glue   { color: #8A5200; border-color: rgba(230, 165, 40, .55); background: rgba(255, 209, 102, .34); }
+.badge-chip.buff-lead   { color: #6B4636; border-color: rgba(123, 75, 58, .40); background: rgba(160, 110, 80, .18); }
+.badge-chip.buff-float  { color: #C7438F; border-color: rgba(255, 95, 162, .48); background: rgba(255, 95, 162, .20); }
+.badge-chip.buff-ice    { color: #14789F; border-color: rgba(92, 200, 255, .50); background: rgba(92, 200, 255, .26); }
+.badge-chip.buff-expand { color: #4B7A00; border-color: rgba(143, 199, 32, .50); background: rgba(143, 199, 32, .28); }
 
-/* panel 是 absolute/relative 定位容器，让 .p-close 的 absolute 能钉在它右上角 */
-.panel { position: relative; }
+.r-actions { display: grid; gap: 8px; margin-top: 17px; }
 
-/* 矮屏（横屏手机）：结算面板改双列，数据在左、按钮在右，保证一屏看全 */
+.toast {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  transform: translate(-50%, 8px);
+  background: rgba(42, 26, 78, .92);
+  border: 2px solid rgba(255, 255, 255, .9);
+  color: #FFFFFF;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 8px 16px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .16s, transform .16s;
+  z-index: 6;
+  box-shadow: 0 10px 24px rgba(30, 60, 110, .30);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 720px) {
+  :root { --topbar: 54px; }
+  .topbar { padding: 0 12px; gap: 8px; }
+  .brand-text { display: none; }
+  .mode-switch { margin-left: 0; }
+  .mode-pill { height: 28px; padding: 0 10px; font-size: 11px; }
+  .mode-pill svg { display: none; }
+  .topbar-actions { gap: 4px; }
+  .icon-btn { height: 30px; min-width: 30px; padding: 0 7px; }
+  .workbench { height: auto; min-height: calc(100dvh - var(--topbar)); padding: 0 10px; }
+  .statbar { gap: 6px; padding: 5px 12px; margin: 7px auto 7px; flex-wrap: nowrap; }
+  .stat { gap: 3px; }
+  .s-label { font-size: 8px; letter-spacing: .04em; }
+  .s-value { font-size: 11px; }
+  .s-sep { height: 10px; }
+  .stage { height: 56vh; min-height: 320px; border-radius: 18px; }
+  .next-card { left: 8px; top: 8px; width: 152px; padding: 5px 8px 5px 5px; gap: 6px; border-radius: 14px; transform: scale(.94); transform-origin: top left; }
+  #next-canvas { width: 34px; height: 28px; margin-top: 1px; }
+  .next-label { font-size: 7px; letter-spacing: .1em; }
+  .next-name { font-size: 10.5px; }
+  .next-line { gap: 4px; margin-top: 3px; padding-top: 3px; }
+  .next-line-label { display: none; }
+  .next-next { font-size: 8.5px; }
+  .controls { gap: 6px; margin-top: 8px; }
+  .keycap { height: 50px; border-radius: 14px; }
+  .keycap.rot { width: 52px; flex: 0 0 52px; }
+  .keycap.lock { width: 112px; flex: 0 0 112px; font-size: 11px; }
+  .keycap.drop { font-size: 12.5px; }
+  .keys { display: none; }
+  .p-big { font-size: 40px; }
+}
+@media (max-height: 690px) and (min-width: 721px) {
+  .workbench { height: calc(100dvh - var(--topbar)); min-height: 0; }
+  .statbar { margin: 6px auto 6px; }
+  .stage { min-height: 0; }
+  .keycap { height: 46px; }
+  .keys { display: none; }
+}
+@media (max-height: 560px) {
+  .workbench { height: calc(100dvh - var(--topbar)); min-height: 0; }
+  .stage { height: auto; min-height: 0; }
+  .keys { display: none; }
+  .keycap { height: 44px; }
+  .next-card { transform: scale(.86); }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+/* 矮屏（横屏手机）：结算面板改双列，保证一屏看全 */
 @media (max-height: 640px) and (min-width: 640px) {
   .overlay { padding: 10px; }
   .panel {
-    width: min(700px, 100%);
+    width: min(720px, 100%);
     max-height: 100%;
     padding: 12px 16px;
     display: grid;
     grid-auto-flow: row dense;
-    grid-template-columns: minmax(0, 1fr) 214px;
+    grid-template-columns: minmax(0, 1fr) 218px;
     column-gap: 20px;
     align-items: start;
     overflow: auto;
@@ -447,180 +667,17 @@ body.lang-zh .lang-en { display: none !important; }
   .panel > .p-big { font-size: 32px; margin: 0 0 4px; }
   .panel > .p-stat { padding: 3px 0; }
   .panel > .p-btn { height: 34px; margin-top: 6px; }
+  .panel > .r-head,
+  .panel > .r-score,
+  .panel > .r-ratio,
+  .panel > .r-compare,
+  .panel > .r-badges { grid-column: 1; }
+  .panel > .r-actions { grid-column: 2; }
+  .r-score { font-size: 38px; }
 }
 
-.toast {
-  position: absolute;
-  left: 50%;
-  bottom: 16px;
-  transform: translate(-50%, 8px);
-  background: rgba(27, 23, 20, 0.94);
-  border: 1px solid var(--line);
-  color: var(--ink);
-  font-size: 12px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity .16s, transform .16s;
-  z-index: 6;
-}
-.toast.show { opacity: 1; transform: translate(-50%, 0); }
-
-/* ---------- 内容区 ---------- */
-.site-content {
-  border-top: 1px solid var(--line-soft);
-  margin-top: 54px;
-  padding: 72px 20px 24px;
-  background:
-    radial-gradient(1100px 420px at 50% 0%, rgba(232, 150, 58, 0.055), transparent 70%),
-    var(--bg-0);
-}
-.wrap { width: 100%; max-width: 1020px; margin: 0 auto; }
-.sec-head { max-width: 760px; }
-.sec-head.sub { margin-top: 64px; }
-.eyebrow { font-size: 10px; letter-spacing: .24em; color: var(--amber); font-weight: 700; }
-.sec-head h2 { margin: 8px 0 10px; font-size: clamp(24px, 3.2vw, 34px); letter-spacing: -.02em; line-height: 1.15; }
-.sec-lead { margin: 0; color: var(--ink-dim); font-size: 14px; line-height: 1.7; max-width: 680px; }
-
-.rule-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 30px; }
-.rule {
-  padding: 20px;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.022);
-}
-.rule .num { font-family: var(--mono); font-size: 11px; color: var(--amber); }
-.rule h3 { margin: 9px 0 7px; font-size: 15px; }
-.rule p { margin: 0; color: var(--ink-dim); font-size: 12.5px; line-height: 1.65; }
-
-.buff-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; margin-top: 30px; }
-.buff-card {
-  position: relative;
-  padding: 18px 16px 16px;
-  border: 1px solid var(--line-soft);
-  border-radius: var(--radius);
-  background: rgba(255, 255, 255, 0.022);
-}
-.buff-glyph {
-  display: inline-flex;
-  width: 32px; height: 32px;
-  align-items: center; justify-content: center;
-  border-radius: 9px;
-  font-family: var(--mono);
-  font-size: 12px;
-  font-weight: 700;
-  border: 1px solid currentColor;
-}
-.buff-card h3 { margin: 11px 0 6px; font-size: 14px; }
-.buff-card p { margin: 0 0 10px; font-size: 11.5px; line-height: 1.6; color: var(--ink-dim); }
-.buff-card.glue .buff-glyph { color: #FFC24A; }
-.buff-card.lead .buff-glyph { color: #D19A6A; }
-.buff-card.float .buff-glyph { color: #FF8FC7; }
-.buff-card.ice .buff-glyph { color: #8FD9FF; }
-.buff-card.expand .buff-glyph { color: #B6F05C; }
-.buff-tag { font-size: 9px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim); opacity: .65; }
-
-.faq { margin-top: 24px; border-top: 1px solid var(--line-soft); }
-.faq details { border-bottom: 1px solid var(--line-soft); }
-.faq summary {
-  list-style: none;
-  cursor: pointer;
-  padding: 16px 30px 16px 0;
-  position: relative;
-  font-size: 13.5px;
-  font-weight: 600;
-}
-.faq summary::-webkit-details-marker { display: none; }
-.faq summary::after {
-  content: '+';
-  position: absolute; right: 4px; top: 50%;
-  transform: translateY(-50%);
-  color: var(--amber);
-  font-size: 18px;
-  font-weight: 400;
-}
-.faq details[open] summary::after { content: '−'; }
-.faq p { margin: 0 0 18px; max-width: 720px; color: var(--ink-dim); font-size: 12.5px; line-height: 1.7; }
-
-/* ---------- 页脚 ---------- */
-.site-footer {
-  border-top: 1px solid var(--line-soft);
-  padding: 26px 20px 34px;
-}
-.footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
-.footer-brand { display: flex; align-items: baseline; gap: 10px; font-size: 13px; }
-.footer-brand b { font-weight: 800; }
-.footer-brand small { color: var(--ink-dim); font-size: 11px; opacity: .7; }
-.footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
-.footer-links a { font-size: 11.5px; color: var(--ink-dim); transition: color .15s; }
-.footer-links a:hover { color: var(--ink); }
-
-/* ---------- 响应式 ---------- */
-@media (max-width: 900px) {
-  .buff-grid { grid-template-columns: repeat(2, 1fr); }
-  .rule-grid { grid-template-columns: 1fr; }
-}
-@media (max-width: 720px) {
-  :root { --topbar: 54px; }
-  .topbar { padding: 0 12px; gap: 8px; }
-  .brand-text { display: none; }
-  .mode-switch { margin-left: 0; }
-  .mode-pill { height: 28px; padding: 0 10px; font-size: 11px; }
-  .mode-pill svg { display: none; }
-  .topbar-actions { gap: 4px; }
-  .icon-btn { height: 30px; min-width: 30px; padding: 0 7px; }
-  .workbench { height: auto; min-height: calc(100dvh - var(--topbar)); padding: 0 10px; }
-  .statbar { gap: 6px; padding: 5px 12px; margin: 7px auto 7px; flex-wrap: nowrap; }
-  .stat { gap: 3px; }
-  .s-label { font-size: 8px; letter-spacing: .04em; }
-  .s-value { font-size: 11px; }
-  .s-sep { height: 10px; }
-  .stage { height: 56vh; min-height: 320px; border-radius: 13px; }
-  .next-card { left: 8px; top: 8px; width: clamp(112px, 36vw, 142px); padding: 5px 7px 5px 5px; gap: 6px; border-radius: 10px; }
-  #next-canvas { width: 34px; height: 28px; margin-top: 1px; }
-  .next-label { font-size: 7px; letter-spacing: .1em; }
-  .next-name { font-size: 10.5px; }
-  .next-buff { font-size: 8px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .next-line { gap: 4px; margin-top: 3px; padding-top: 3px; }
-  .next-line-label { display: none; }
-  .next-next { font-size: 8.5px; }
-  .controls { gap: 6px; margin-top: 8px; }
-  .keycap { height: 50px; border-radius: 11px; }
-  .keycap.rot { width: 52px; flex: 0 0 52px; }
-  .keycap.lock { width: 102px; flex: 0 0 102px; font-size: 11px; }
-  .keycap.drop { font-size: 12.5px; }
-  .keys { display: none; }
-  .site-content { margin-top: 34px; padding: 52px 16px 16px; }
-  .sec-head.sub { margin-top: 46px; }
-  .buff-grid { grid-template-columns: 1fr; }
-  .footer-inner { flex-direction: column; align-items: flex-start; }
-  .p-big { font-size: 40px; }
-}
-@media (max-height: 690px) and (min-width: 721px) {
-  .workbench { height: calc(100dvh - var(--topbar)); min-height: 0; }
-  .statbar { margin: 6px auto 6px; }
-  .stage { min-height: 0; }
-  .keycap { height: 46px; }
-  .keys { display: none; }
-}
-@media (max-height: 560px) {
-  .workbench { height: calc(100dvh - var(--topbar)); min-height: 0; }
-  .stage { height: auto; min-height: 0; }
-  .keys { display: none; }
-  .keycap { height: 44px; }
-  .next-card { transform: scale(.88); transform-origin: top left; }
-}
-@media (prefers-reduced-motion: reduce) {
-  * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
-}
-
-/* ---------- Embed mode (iframe 嵌入站点外壳时) ---------- */
+/* ---------- Embed mode（作为游戏站里的嵌入组件） ---------- */
 html.embed-mode { --topbar: 48px; }
-.embed-mode .site-content,
-.embed-mode .site-footer { display: none !important; }
-
-/* 顶栏在 embed 下只保留一行：Daily/Sandbox + 数据条 + 静音/暂停 */
 .embed-mode .topbar {
   display: flex !important;
   height: var(--topbar);
@@ -631,11 +688,7 @@ html.embed-mode { --topbar: 48px; }
 .embed-mode .topbar-actions { display: flex !important; }
 .embed-mode .topbar-actions .lang-btn { display: none !important; }
 .embed-mode .mode-switch { margin-left: 0; }
-
-/* 主菜单 overlay 在 embed-mode 下也隐藏（游戏自动开局），但结算 overlay 始终可见 */
 .embed-mode .overlay.menu { display: none !important; }
-.embed-mode .overlay { /* 结算面板保持可见 */ }
-
 .embed-mode .site {
   height: 100dvh;
   max-width: none;
@@ -644,21 +697,18 @@ html.embed-mode { --topbar: 48px; }
   display: flex;
   flex-direction: column;
 }
-/* 关键：workbench 必须给顶栏让位，否则底部控制栏会被裁掉 */
 .embed-mode .workbench {
   flex: 1 1 auto;
   height: auto !important;
   min-height: 0;
-  padding: 8px 10px 10px;
+  padding: 8px 10px calc(10px + env(safe-area-inset-bottom, 0px));
   gap: 8px;
   justify-content: flex-start;
 }
 .embed-mode .stage { flex: 1 1 auto; height: auto; min-height: 0; }
-.embed-mode .controls { flex: 0 0 auto; margin-top: 0; }
+.embed-mode .controls { flex: 0 0 auto; margin-top: 0; padding-bottom: env(safe-area-inset-bottom, 0px); }
 .embed-mode .keys { display: none; }
 .embed-mode body { overflow: hidden; }
-
-/* 窄屏：顶栏允许折成两行，控制栏始终留在画布下方 */
 @media (max-width: 760px) {
   .embed-mode .topbar {
     height: auto;
@@ -676,240 +726,6 @@ html.embed-mode { --topbar: 48px; }
   }
   .embed-mode .topbar .s-label { font-size: 9px; letter-spacing: .06em; }
 }
-
-/* ============================================================
-   BuffNook Tower · v3 糖果视觉（Candy Crush 风）
-   高饱和糖果色 + 白色糖霜边 + 糖面高光 + 糖果按钮。
-   ============================================================ */
-:root {
-  --canvas-0: #33105A;
-  --canvas-1: #6E1A63;
-  --warn-y: #FFC93C;
-  --ok-lime: #6BF0C6;
-}
-
-/* 数字防抖：所有会跳动的数值强制等宽数字 */
-.statbar, .s-value, .s-label, .countdown, .p-meta, .p-big,
-.r-score, .r-ratio, .cmp-labels, .lock-sub, .next-name {
-  font-variant-numeric: tabular-nums;
-  font-feature-settings: "tnum" 1;
-}
-.s-value { letter-spacing: 0; }
-.countdown { font-family: var(--mono); font-size: 10px; letter-spacing: .02em; }
-
-/* ---------- NOW DROPPING / NEXT UP：图标 + 一个词（糖果白卡） ---------- */
-.next-card {
-  width: 170px;
-  gap: 9px;
-  padding: 8px 10px 8px 7px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, .97), rgba(255, 236, 246, .93));
-  border: 2px solid rgba(255, 255, 255, .95);
-  border-radius: 18px;
-  color: #4B1E52;
-  box-shadow: 0 12px 26px rgba(24, 0, 44, .38), inset 0 2px 0 rgba(255, 255, 255, .95);
-}
-.next-label { font-size: 8px; letter-spacing: .16em; color: #9B7BB5; }
-.next-name {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 22px;
-  padding: 0 10px;
-  border-radius: 999px;
-  font-size: 12.5px;
-  font-weight: 800;
-  letter-spacing: .07em;
-  color: #6B5A78;
-  background: linear-gradient(180deg, #FFFFFF, #EFE6F6);
-  border: 1px solid #D8C6E8;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95);
-}
-.next-name.buff-glue   { color: #7A4A00; border-color: #E8A317; background: linear-gradient(180deg, #FFE9A8, #FFC93C); }
-.next-name.buff-lead   { color: #FFF3E6; border-color: #5A3527; background: linear-gradient(180deg, #9A6B52, #6B3F2C); }
-.next-name.buff-float  { color: #FFFFFF; border-color: #E13C86; background: linear-gradient(180deg, #FF9BC9, #FF5FA2); text-shadow: 0 1px 0 rgba(160, 30, 90, .35); }
-.next-name.buff-ice    { color: #0F5E7E; border-color: #6FC4E8; background: linear-gradient(180deg, #DFF6FF, #9FDCF5); }
-.next-name.buff-expand { color: #3E5F00; border-color: #8FBF20; background: linear-gradient(180deg, #E6FF9E, #B6E23C); }
-.next-line { margin-top: 6px; padding-top: 5px; gap: 5px; border-top: 1px solid rgba(155, 93, 229, .16); }
-.next-line-label { font-size: 8px; color: #9B7BB5; }
-.next-next {
-  font-size: 10.5px;
-  font-weight: 800;
-  letter-spacing: .06em;
-  color: #8E6FA6;
-}
-.next-next.buff-glue   { color: #B07A00; }
-.next-next.buff-lead   { color: #7A4B38; }
-.next-next.buff-float  { color: #E13C86; }
-.next-next.buff-ice    { color: #1F7FA8; }
-.next-next.buff-expand { color: #5F8F00; }
-
-/* ---------- 止盈按钮状态机：弱灰 → 糖果绿高亮 ---------- */
-.keycap.lock { width: 136px; flex: 0 0 136px; }
-.keycap.lock.locking {
-  color: #5A3A00;
-  background: linear-gradient(180deg, #FFE9A8 0%, #FFC93C 52%, #EDA81A 100%);
-  box-shadow: 0 5px 0 #B07C00, 0 11px 20px rgba(90, 60, 0, .35), inset 0 2px 0 rgba(255, 255, 255, .65);
-}
-.keycap.lock.locking .lock-title { color: #5A3A00; }
-.keycap.lock.locking .lock-sub { color: rgba(90, 58, 0, .8); }
-.lock-bar {
-  display: none;
-  height: 3px;
-  margin-top: 5px;
-  border-radius: 999px;
-  background: rgba(237, 230, 218, .16);
-  overflow: hidden;
-}
-.keycap.lock.locking .lock-bar { display: block; }
-.lock-bar i { display: block; height: 100%; width: 0; background: var(--warn-y); border-radius: 999px; }
-
-/* ---------- 结算：对比纪念卡 ---------- */
-.panel { padding-top: 20px; }
-.p-back {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  height: 30px;
-  padding: 0 14px;
-  border-radius: 999px;
-  border: 2px solid rgba(155, 93, 229, .22);
-  background: rgba(255, 255, 255, .88);
-  color: #6B3FB5;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  box-shadow: 0 3px 0 rgba(155, 93, 229, .16), inset 0 1px 0 rgba(255, 255, 255, .95);
-  transition: color .15s, border-color .15s, background .15s;
-}
-.p-back:hover { color: #D0417F; border-color: rgba(255, 95, 162, .45); background: #fff; }
-
-.r-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 12px;
-  padding-right: 92px;
-}
-.r-chip {
-  display: inline-flex;
-  align-items: center;
-  height: 22px;
-  padding: 0 9px;
-  border-radius: 999px;
-  font-size: 9.5px;
-  font-weight: 800;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  border: 1px solid;
-}
-.r-chip.banked    { color: #0E7A55; border-color: rgba(16, 138, 102, .32); background: rgba(95, 227, 192, .26); }
-.r-chip.collapsed { color: #C2253F; border-color: rgba(194, 37, 63, .28); background: rgba(255, 93, 115, .16); }
-.r-chip.completed { color: #B26600; border-color: rgba(178, 102, 0, .26); background: rgba(255, 176, 58, .22); }
-.r-mode { margin-left: auto; font-size: 10px; color: #8E6FA6; text-align: right; line-height: 1.35; }
-
-.r-score {
-  font-family: var(--mono);
-  font-size: 52px;
-  font-weight: 800;
-  letter-spacing: -.035em;
-  line-height: 1;
-  color: #3B1257;
-  margin: 12px 0 5px;
-}
-.r-score .u { font-size: 19px; color: #8E6FA6; margin-left: 5px; letter-spacing: 0; }
-.r-ratio { font-size: 11.5px; color: #7A5A8C; line-height: 1.5; }
-.r-ratio b { color: #3B1257; font-weight: 700; }
-.r-ratio .down { color: #D62F4C; }
-
-.cmp-labels {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  margin-top: 16px;
-  font-size: 10.5px;
-  color: #8E6FA6;
-}
-.cmp-labels b { color: #3B1257; font-weight: 700; }
-.cmp-track {
-  position: relative;
-  height: 12px;
-  margin: 6px 0 8px;
-  border-radius: 999px;
-  background: rgba(155, 93, 229, .13);
-  overflow: hidden;
-}
-.cmp-track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; }
-.cmp-peak { background: repeating-linear-gradient(90deg, rgba(155, 93, 229, .32) 0 5px, rgba(155, 93, 229, .12) 5px 10px); }
-.cmp-locked { background: linear-gradient(90deg, #FF8FC0, #FF5FA2); }
-.r-note { font-size: 10.5px; color: #8E6FA6; line-height: 1.5; }
-
-/* Buff 徽章墙 */
-.r-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 15px; }
-.badge-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 26px;
-  padding: 0 9px 0 4px;
-  border-radius: 999px;
-  border: 1px solid;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .05em;
-}
-.badge-chip i {
-  width: 18px;
-  height: 18px;
-  border-radius: 6px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-style: normal;
-  font-size: 9.5px;
-  background: rgba(255, 255, 255, .62);
-}
-.badge-chip b { font-weight: 700; opacity: .75; font-variant-numeric: tabular-nums; }
-.badge-chip.buff-glue   { color: #9A5B00; border-color: rgba(230, 165, 40, .50); background: rgba(255, 209, 102, .28); }
-.badge-chip.buff-lead   { color: #6B4636; border-color: rgba(123, 75, 58, .35); background: rgba(123, 75, 58, .12); }
-.badge-chip.buff-float  { color: #C7438F; border-color: rgba(255, 95, 162, .42); background: rgba(255, 95, 162, .16); }
-.badge-chip.buff-ice    { color: #1F7FA8; border-color: rgba(92, 200, 255, .45); background: rgba(92, 200, 255, .20); }
-.badge-chip.buff-expand { color: #4B7A00; border-color: rgba(143, 199, 32, .45); background: rgba(143, 199, 32, .22); }
-
-.r-actions { display: grid; gap: 7px; margin-top: 17px; }
-.p-btn.accent {
-  border-color: #E8A317;
-  color: #7A4A00;
-  background: linear-gradient(180deg, #FFE9A8, #FFC93C);
-  box-shadow: 0 4px 0 #D79A12, inset 0 1px 0 rgba(255, 255, 255, .8);
-  font-weight: 800;
-}
-.p-btn.accent:hover { filter: brightness(1.04); }
-.p-btn.ghost { color: #8E6FA6; }
-
-/* 矮屏双列：结果卡的新结构也要分列 */
-@media (max-height: 640px) and (min-width: 640px) {
-  .panel > .r-head, .panel > .r-score, .panel > .r-ratio,
-  .panel > .r-compare, .panel > .r-badges { grid-column: 1; }
-  .panel > .r-actions { grid-column: 2; }
-  .r-score { font-size: 38px; }
-}
-
-/* ---------- 移动端：单手视口，触控热区不被挤压 ---------- */
-@media (max-width: 720px) {
-  .next-card { width: 150px; transform: scale(.94); transform-origin: top left; }
-  .keycap.lock { width: 122px; flex: 0 0 122px; }
-  .r-score { font-size: 44px; }
-  .r-head { padding-right: 84px; }
-  .p-back { top: 12px; right: 12px; height: 30px; }
-}
-@media (max-height: 620px) {
-  .next-card { transform: scale(.86); }
-}
-.embed-mode .workbench {
-  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-}
-.embed-mode .controls { padding-bottom: env(safe-area-inset-bottom, 0px); }
 </style>
 </head>
 <body>
@@ -1010,130 +826,7 @@ html.embed-mode { --topbar: 48px; }
     </div>
     <p class="keys" id="t-keys">← → aim · Q E rotate · Space drop · L bank · P pause</p>
   </main>
-
-  <section class="site-content" id="about">
-    <div class="wrap">
-      <header class="sec-head">
-        <span class="eyebrow">THE GAME</span>
-        <h2 class="lang-en">Build high. Know when to stop.</h2>
-        <h2 class="lang-zh">盖得高，更要懂得收手。</h2>
-        <p class="sec-lead lang-en">BuffNook Tower is a precision stacking toy: twelve blocks, real rigid-body physics and five unpredictable buffs. Drop, balance, then bank your height before the tower gives up.</p>
-        <p class="sec-lead lang-zh">BuffNook Tower 是一款讲究手感的物理堆塔小游戏：12 块积木、真实的刚体物理、5 种不可预测的 Buff。瞄准、落下、找平衡，然后在塔倒之前封顶结算。</p>
-      </header>
-
-      <div class="rule-grid">
-        <article class="rule">
-          <span class="num">01</span>
-          <h3 class="lang-en">Aim & drop</h3><h3 class="lang-zh">瞄准，落下</h3>
-          <p class="lang-en">Drag anywhere on the bench to move the block. Tap the pink candy key or press Space to release it. Rotate in 15° steps with ↺ ↻, Q or E. Every block lands on a seesaw beam: weight off the pivot tips it, so spread blocks left and right and keep counterweighting to hold it level.</p>
-          <p class="lang-zh">在台面上拖动即可移动积木，点粉色糖果键或按空格落下。用 ↺ ↻、Q / E 以 15° 为单位旋转。积木落在跷跷板横梁上：偏离支点就会倾斜，把积木分散摆在左右两侧不断配重，才能保持横梁水平。</p>
-        </article>
-        <article class="rule">
-          <span class="num">02</span>
-          <h3 class="lang-en">Bank the height</h3><h3 class="lang-zh">及时封顶</h3>
-          <p class="lang-en">After three blocks you may bank it. The tower must stay still for 1.5 seconds. If it collapses while confirming you keep 50%; a collapse before banking scores 40%.</p>
-          <p class="lang-zh">放下 3 块后即可封顶，塔需静止 1.5 秒。确认期间坠塌按 50% 计分，未封顶直接坠塌按 40% 计分。</p>
-        </article>
-        <article class="rule">
-          <span class="num">03</span>
-          <h3 class="lang-en">Daily & sandbox</h3><h3 class="lang-zh">每日与沙盒</h3>
-          <p class="lang-en">The daily run gives everyone the same 12 blocks, reset at 00:00 UTC. Your first finished run is your official score; replays are practice. Sandbox has no block limit.</p>
-          <p class="lang-zh">每日挑战全球同图，UTC 00:00 刷新。当天第一把完成的对局记为正式分，之后重玩为练习局。沙盒模式不限块数。</p>
-        </article>
-      </div>
-
-      <header class="sec-head sub">
-        <span class="eyebrow">BUFF CODEX</span>
-        <h2 class="lang-en">Five physics buffs. Three help, two hurt.</h2>
-        <h2 class="lang-zh">五种物理 Buff，三种帮忙，两种捣乱。</h2>
-        <p class="sec-lead lang-en">Buffs arrive attached to a block: the first block is always plain, then every second block carries one — six per run. Read the preview card before you commit.</p>
-        <p class="sec-lead lang-zh">Buff 会附着在积木上：第 1 块永远是普通积木，之后每隔一块必带 Buff——一局共 6 个。落手前先看左上角预览卡，同一块积木可能救塔，也可能终结本局。</p>
-      </header>
-
-      <div class="buff-grid">
-        <article class="buff-card glue">
-          <span class="buff-glyph">G</span>
-          <h3 class="lang-en">Sticky Glue</h3><h3 class="lang-zh">强力胶</h3>
-          <p class="lang-en">Welds to the block it lands on and draws glowing honey welds at the contact point. The joint never lets go — perfect for awkward overhangs.</p>
-          <p class="lang-zh">落地立刻焊死下方积木，并在接触点画出蜂蜜糖浆焊点。连接永不脱开，适合处理难放的悬挑。</p>
-          <span class="buff-tag lang-en">Favorable</span><span class="buff-tag lang-zh">增益</span>
-        </article>
-        <article class="buff-card lead">
-          <span class="buff-glyph">Pb</span>
-          <h3 class="lang-en">Heavy Lead</h3><h3 class="lang-zh">3× 铅块</h3>
-          <p class="lang-en">Three times denser, a heavy chocolate shell and a deep shadow. It slams the beam down on its side.</p>
-          <p class="lang-zh">密度 3 倍，厚重巧克力外壳与深沉阴影。落在一侧就把跷跷板狠狠压沉，是配重博弈的关键。</p>
-          <span class="buff-tag lang-en">Favorable</span><span class="buff-tag lang-zh">增益</span>
-        </article>
-        <article class="buff-card float">
-          <span class="buff-glyph">He</span>
-          <h3 class="lang-en">Helium Float</h3><h3 class="lang-zh">反重力浮块</h3>
-          <p class="lang-en">Eighty percent lighter, cotton-candy pink with a soft white cloud, lifted by a constant upward force. It hates being buried.</p>
-          <p class="lang-zh">棉花糖粉配柔白云团，重量仅 20% 并持续上浮。它非常讨厌被埋在下面。</p>
-          <span class="buff-tag lang-en">Favorable</span><span class="buff-tag lang-zh">增益</span>
-        </article>
-        <article class="buff-card ice">
-          <span class="buff-glyph">*</span>
-          <h3 class="lang-en">Ice Block</h3><h3 class="lang-zh">滑溜冰块</h3>
-          <p class="lang-en">Sugar-glass blue with a refraction band and a star sparkle, plus almost zero friction. It will slide, spin and take the tower with it.</p>
-          <p class="lang-zh">糖玻璃蓝，半透折射带加星芒高光，摩擦系数接近零。它会滑动、打转，并带着整座塔一起走。</p>
-          <span class="buff-tag lang-en">Risky</span><span class="buff-tag lang-zh">风险</span>
-        </article>
-        <article class="buff-card expand">
-          <span class="buff-glyph">+</span>
-          <h3 class="lang-en">Expand</h3><h3 class="lang-zh">膨胀块</h3>
-          <p class="lang-en">Popping-candy lime dusted with white sugar grains and outward arrows. Swells 35% about 0.8 s after it lands — the dashed outline on the bench shows the range it will cover before you drop it.</p>
-          <p class="lang-zh">跳跳糖青柠绿，撒着白色糖粒并配向外扩张箭头。落地约 0.8 秒后肉眼可见地膨胀 35%——落点前的虚线框，就是它将要覆盖的范围。</p>
-          <span class="buff-tag lang-en">Risky</span><span class="buff-tag lang-zh">风险</span>
-        </article>
-      </div>
-
-      <header class="sec-head sub">
-        <span class="eyebrow">FAQ</span>
-        <h2 class="lang-en">Good to know</h2><h2 class="lang-zh">常见问题</h2>
-      </header>
-      <div class="faq">
-        <details>
-          <summary><span class="lang-en">When does the daily reset?</span><span class="lang-zh">每日挑战什么时候刷新？</span></summary>
-          <p class="lang-en">Every day at 00:00 UTC. The main menu shows a countdown and your local reset time. Everyone gets the same twelve blocks and buffs for that UTC date.</p>
-          <p class="lang-zh">每天 UTC 00:00 刷新，主菜单会显示倒计时和对应的本地时间。同一 UTC 日期内，所有玩家的 12 块积木与 Buff 完全一致。</p>
-        </details>
-        <details>
-          <summary><span class="lang-en">Why did my run score less than its height?</span><span class="lang-zh">为什么得分比塔高少？</span></summary>
-          <p class="lang-en">Banking while stable scores 100% of the height. A collapse during the 1.5-second confirmation keeps 50%. Falling before you bank keeps 40% of the last stable height.</p>
-          <p class="lang-zh">稳定封顶得 100% 高度分；1.5 秒确认期间坠塌保留 50%；未封顶坠塌只保留最后稳定高度的 40%。</p>
-        </details>
-        <details>
-          <summary><span class="lang-en">What is the difference between official and practice?</span><span class="lang-zh">正式分和练习分有什么区别？</span></summary>
-          <p class="lang-en">Only your first completed daily run counts as the official score. Later runs are practice: they are saved separately and never overwrite the official result.</p>
-          <p class="lang-zh">当天第一把完成的每日对局记为正式分。之后重玩属于练习局，单独记录，不会覆盖正式成绩。</p>
-        </details>
-        <details>
-          <summary><span class="lang-en">Is my progress stored online?</span><span class="lang-zh">进度存在云端吗？</span></summary>
-          <p class="lang-en">No. Everything is stored locally in your browser. Clearing site data or using private mode will erase your bests and streak. Sound is off by default.</p>
-          <p class="lang-zh">不。所有进度只保存在本机浏览器中。清除站点数据或使用无痕模式会丢失成绩与连签。游戏默认静音。</p>
-        </details>
-      </div>
-    </div>
-  </section>
-
-  <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <div class="footer-brand">
-        <span>BuffNook <b>Tower</b></span>
-        <small>© 2026 BuffNook</small>
-      </div>
-      <nav class="footer-links">
-        <a href="/about" target="_blank" rel="noopener">About</a>
-        <a href="/privacy" target="_blank" rel="noopener">Privacy</a>
-        <a href="/terms" target="_blank" rel="noopener">Terms</a>
-        <a href="/disclaimer" target="_blank" rel="noopener">Disclaimer</a>
-        <a href="/contact" target="_blank" rel="noopener">Contact</a>
-      </nav>
-    </div>
-  </footer>
-
-  <div class="sr-only" id="live" aria-live="polite"></div>
+<div class="sr-only" id="live" aria-live="polite"></div>
 </div>
 <script>(function(global,factory){typeof exports==="object"&&typeof module!=="undefined"?factory(exports):typeof define==="function"&&define.amd?define(["exports"],factory):(global=typeof globalThis!=="undefined"?globalThis:global||self,factory(global.planck={}))})(this,function(exports2){"use strict";
 /**
@@ -1193,21 +886,21 @@ const MILESTONES = [
   { cm: 1000, en: 'Office Block', zh: '办公楼' }
 ];
 
-// v3 糖果调色板：高饱和糖果色 + 白色糖霜边 + 糖面高光
+// v4 糖果调色板：明亮多彩（天空蓝 / 草莓 / 薄荷 / 柠檬 / 葡萄 / 蜜橘）
 const COLORS = {
-  bg0: '#2A1246', bg1: '#4A1E6E', ink: '#FFF4FB', inkDim: '#E6CFF5',
-  amber: '#FFD24A', lime: '#6BF0C6', warn: '#FF4D6D',
-  lead: '#7A4A2E', ice: '#8FD9FF', float: '#FF9AD5',
-  line: '#FFFFFF', shadow: '#1B0B2E',
-  // 画布内部糖果渐变（葡萄紫 → 莓紫）+ 糖霜高光
-  canvas0: '#33105A', canvas1: '#6E1A63', warm: '#FFD24A', warnY: '#FFC93C'
+  bg0: '#3FB4EE', bg1: '#9BE3FB', ink: '#FFFFFF', inkDim: '#DFF2FF',
+  amber: '#FFC93C', lime: '#17B183', warn: '#FF3D6E',
+  lead: '#8A5A34', ice: '#5CC8F5', float: '#FF8FC7',
+  line: '#FFFFFF', shadow: '#123A5E',
+  // 画布内部：糖果天空（顶）→ 薄荷草地（底）
+  canvas0: '#1589DE', canvas1: '#8FD9F7', warm: '#FFD24A', warnY: '#FFC93C'
 };
 
-// 积木轮换配色：草莓粉 / 柠檬糖 / 薄荷 / 汽水蓝 / 葡萄紫
-const BLOCK_PALETTE = ['#FF6FA5', '#FFD24A', '#5FE3C0', '#5CC8FF', '#B98CFF'];
+// 积木轮换配色：草莓 / 柠檬 / 薄荷 / 汽水 / 葡萄 / 蜜橘
+const BLOCK_PALETTE = ['#FF4E8E', '#FFC93C', '#3FD9A4', '#2FA8F0', '#9B6BFF', '#FF8A3D'];
 
 // 里程碑胶囊用的糖果色（依次点亮）
-const MILESTONE_COLORS = ['#FF6FA5', '#FFD24A', '#5FE3C0', '#5CC8FF', '#FF9AD5', '#B98CFF', '#FF8A5B'];
+const MILESTONE_COLORS = ['#FF4E8E', '#FFC93C', '#3FD9A4', '#2FA8F0', '#FF8A3D', '#9B6BFF', '#FF6FC4'];
 
 /* ---------- 32 位纯整数 PRNG（跨引擎一致） ---------- */
 function xmur3(str) {
@@ -1334,7 +1027,7 @@ const TILT_POOL = [15, 15, 15, 30, 30, -15, -15, -15, -30, -30, 45, -45];
 // wordEn/wordZh：UI 上的唯一短标签；symbol：战绩文本里的符号
 const BUFFS = {
   glue:   { id: 'glue',   en: 'Sticky Glue', zh: '强力胶', glyph: 'G', symbol: '🧲', favorable: true,  tone: 'lime',
-            body: '#F7A83C', edge: '#FFE3A8', badgeEn: 'GLUE', badgeZh: '粘合',
+            body: '#FFB020', edge: '#FFE9A8', badgeEn: 'GLUE', badgeZh: '粘合',
             wordEn: 'GLUE', wordZh: '胶水',
             hintEn: 'Welds to the block it lands on', hintZh: '落地立即粘死下方积木' },
   lead:   { id: 'lead',   en: 'Heavy Lead',  zh: '铅块', glyph: 'Pb', symbol: '⚙', favorable: true, tone: 'lead',
@@ -1346,7 +1039,7 @@ const BUFFS = {
             wordEn: 'FLOAT', wordZh: '浮力',
             hintEn: 'Floats upward, 80% lighter', hintZh: '上浮 80%，轻到会飘' },
   ice:    { id: 'ice',    en: 'Ice Block',   zh: '滑溜冰块', glyph: '*', symbol: '❄', favorable: false, tone: 'ice',
-            body: '#7BD3F2', edge: '#E4FAFF', badgeEn: 'ICE', badgeZh: '冰',
+            body: '#5CC8F5', edge: '#E4FAFF', badgeEn: 'ICE', badgeZh: '冰',
             wordEn: 'ICE', wordZh: '冰',
             hintEn: 'Near-zero friction — very slippery', hintZh: '几乎零摩擦，超滑' },
   expand: { id: 'expand', en: 'Expand',      zh: '膨胀块', glyph: '+', symbol: '⤢', favorable: false, tone: 'amber',
@@ -1803,7 +1496,15 @@ function inkOn(hex) {
   const n = parseInt(hex.slice(1), 16);
   const r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
   const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return lum > 0.62 ? '#2A1246' : '#FFFFFF';
+  return lum > 0.62 ? '#3A2270' : '#FFFFFF';
+}
+// 确定性随机：同一个种子永远画出同一片糖果风景
+function prng(seed) {
+  let s = seed >>> 0;
+  return function () {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return s / 4294967296;
+  };
 }
 
 class Renderer {
@@ -1855,58 +1556,311 @@ class Renderer {
   unit() { return PX_PER_M * this.scale * this.zoom; }
 
   buildBackground() {
-    // 1) 糖果天空：葡萄紫→莓紫渐变 + 散景光斑 + 顶部柔光（离屏一次性绘制）
-    const sky = document.createElement('canvas');
-    sky.width = Math.max(1, Math.round(this.w * this.dpr));
-    sky.height = Math.max(1, Math.round(this.h * this.dpr));
-    const s = sky.getContext('2d');
+    // 糖果乐园：天空 + 太阳 + 糖果云 + 三层彩糖山丘 + 棒棒糖树 + 草地 + 飘浮糖球
+    const W = this.w, H = this.h;
+    const scene = document.createElement('canvas');
+    scene.width = Math.max(1, Math.round(W * this.dpr));
+    scene.height = Math.max(1, Math.round(H * this.dpr));
+    const s = scene.getContext('2d');
     s.scale(this.dpr, this.dpr);
-    const grad = s.createLinearGradient(0, 0, this.w * 0.35, this.h);
-    grad.addColorStop(0, COLORS.canvas0);
-    grad.addColorStop(0.55, '#4A1568');
-    grad.addColorStop(1, COLORS.canvas1);
-    s.fillStyle = grad;
-    s.fillRect(0, 0, this.w, this.h);
+    const gy = this.groundScreenY;
+    const horizon = gy - Math.min(H * 0.13, 74);   // 远景地平线
+    const rnd = prng(20261231);
 
-    // 散景糖果光斑：虚化的彩色糖果球
-    const bokeh = [
-      'rgba(255,111,165,0.30)', 'rgba(92,200,255,0.24)', 'rgba(95,227,192,0.20)',
-      'rgba(255,210,74,0.18)', 'rgba(185,140,255,0.26)', 'rgba(255,143,199,0.22)'
-    ];
-    let seed = 20260101;
-    const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
-    const rMax = Math.max(24, Math.min(this.w, this.h) * 0.5);
-    for (let i = 0; i < 16; i++) {
-      const bx = rnd() * this.w, by = rnd() * this.h;
-      const br = (0.05 + rnd() * 0.17) * rMax;
-      const bg = s.createRadialGradient(bx, by, 0, bx, by, br);
-      bg.addColorStop(0, bokeh[i % bokeh.length]);
-      bg.addColorStop(1, 'rgba(255,255,255,0)');
-      s.fillStyle = bg;
-      s.beginPath(); s.arc(bx, by, br, 0, Math.PI * 2); s.fill();
+    // 1) 糖果天空：深天蓝 → 亮青 → 地平线奶白
+    const sky = s.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, '#0A6DD4');
+    sky.addColorStop(0.20, '#2C9BEA');
+    sky.addColorStop(0.44, '#63CFF6');
+    sky.addColorStop(0.66, '#A8E4FB');
+    sky.addColorStop(0.86, '#DCF4E8');
+    sky.addColorStop(1, '#F8FBE8');
+    s.fillStyle = sky;
+    s.fillRect(0, 0, W, H);
+
+    // 2) 太阳：暖芯 + 光晕 + 放射光芒
+    const sunX = W * 0.79, sunY = H * 0.11, sunR = Math.max(14, Math.min(W, H) * 0.055);
+    const halo = s.createRadialGradient(sunX, sunY, sunR * 0.4, sunX, sunY, sunR * 6.2);
+    halo.addColorStop(0, 'rgba(255,246,198,0.78)');
+    halo.addColorStop(0.15, 'rgba(255,236,152,0.30)');
+    halo.addColorStop(0.44, 'rgba(255,226,120,0.09)');
+    halo.addColorStop(1, 'rgba(255,226,120,0)');
+    s.fillStyle = halo;
+    s.fillRect(0, 0, W, H);
+    s.save();
+    s.translate(sunX, sunY);
+    s.globalAlpha = 0.20;
+    s.fillStyle = '#FFF3B0';
+    for (let i = 0; i < 10; i++) {
+      const a = (i / 10) * Math.PI * 2 + 0.28;
+      const len = sunR * (2.5 + (i % 2) * 1.2);
+      const wid = sunR * 0.26;
+      s.beginPath();
+      s.moveTo(0, 0);
+      s.lineTo(Math.cos(a) * len - Math.sin(a) * wid, Math.sin(a) * len + Math.cos(a) * wid);
+      s.lineTo(Math.cos(a) * len + Math.sin(a) * wid, Math.sin(a) * len - Math.cos(a) * wid);
+      s.closePath();
+      s.fill();
     }
-    // 顶部糖果柔光
-    const tg = s.createRadialGradient(this.w / 2, -this.h * 0.12, 0, this.w / 2, -this.h * 0.12, this.h * 0.85);
-    tg.addColorStop(0, 'rgba(255,225,250,0.24)');
-    tg.addColorStop(1, 'rgba(255,225,250,0)');
-    s.fillStyle = tg;
-    s.fillRect(0, 0, this.w, this.h);
-    this.bgSky = sky;
+    s.restore();
+    const sun = s.createRadialGradient(sunX - sunR * 0.32, sunY - sunR * 0.34, sunR * 0.08, sunX, sunY, sunR);
+    sun.addColorStop(0, '#FFFFFF');
+    sun.addColorStop(0.50, '#FFF7CE');
+    sun.addColorStop(1, '#FFD45C');
+    s.fillStyle = sun;
+    s.beginPath(); s.arc(sunX, sunY, sunR, 0, Math.PI * 2); s.fill();
 
-    // 2) 糖粒纹理：96px 平铺的透明底细糖粒
+    // 3) 糖果云：蓬松白云 + 底部冷影
+    for (let i = 0; i < 5; i++) {
+      const cx = rnd() * W, cy = H * (0.05 + rnd() * 0.30);
+      const r = Math.min(W, H) * (0.048 + rnd() * 0.058);
+      const cg = s.createLinearGradient(0, cy - r, 0, cy + r * 1.2);
+      cg.addColorStop(0, 'rgba(255,255,255,0.96)');
+      cg.addColorStop(0.55, 'rgba(255,255,255,0.88)');
+      cg.addColorStop(1, 'rgba(190,222,250,0.80)');
+      s.fillStyle = cg;
+      for (let k = 0; k < 4; k++) {
+        s.beginPath();
+        s.ellipse(cx + (k - 1.5) * r * 0.62, cy + Math.sin(k * 1.7) * r * 0.16,
+          r * (0.58 + rnd() * 0.30), r * (0.38 + rnd() * 0.20), 0, 0, Math.PI * 2);
+        s.fill();
+      }
+    }
+
+    // 4) 三层彩糖山丘：远景紫蓝 / 中景薄荷 / 近景草莓（顶边白糖霜）
+    const dome = (cx, base, rx, ry, top, bottom, frost) => {
+      const g = s.createLinearGradient(0, base - ry, 0, base);
+      g.addColorStop(0, top);
+      g.addColorStop(1, bottom);
+      s.beginPath();
+      s.ellipse(cx, base, rx, ry, 0, Math.PI, Math.PI * 2);
+      s.fillStyle = g;
+      s.fill();
+      if (frost) {
+        s.strokeStyle = frost;
+        s.lineWidth = Math.max(1.4, ry * 0.045);
+        s.stroke();
+      }
+    };
+    if (s.filter !== undefined) s.filter = 'blur(7px)';
+    for (let i = 0; i < 3; i++) {
+      const cx = (i + 0.5) * (W / 3) + (rnd() - 0.5) * W * 0.10;
+      dome(cx, horizon + 6, W * (0.16 + rnd() * 0.06), H * (0.20 + rnd() * 0.06), '#C6D8FF', '#93A9F0', null);
+    }
+    if (s.filter !== undefined) s.filter = 'blur(3px)';
+    for (let i = 0; i < 3; i++) {
+      const cx = (i + 0.45) * (W / 3) + (rnd() - 0.5) * W * 0.10;
+      dome(cx, horizon + 12, W * (0.12 + rnd() * 0.05), H * (0.125 + rnd() * 0.045), '#A8F2D6', '#46C7A0', null);
+    }
+    if (s.filter !== undefined) s.filter = 'none';
+    for (let i = 0; i < 3; i++) {
+      const cx = (i + 0.55) * (W / 3) + (rnd() - 0.5) * W * 0.10;
+      dome(cx, horizon + 20, W * (0.10 + rnd() * 0.05), H * (0.080 + rnd() * 0.030), '#FFC2DD', '#FF7DB0', 'rgba(255,255,255,0.94)');
+    }
+    // 地平线雾带：让山丘和草地自然衔接
+    const haze = s.createLinearGradient(0, horizon - H * 0.055, 0, horizon + 8);
+    haze.addColorStop(0, 'rgba(220,250,235,0)');
+    haze.addColorStop(1, 'rgba(226,252,238,0.52)');
+    s.fillStyle = haze;
+    s.fillRect(0, horizon - H * 0.055, W, H * 0.055 + 8);
+
+    // 5) 草地：糖果绿 + 修剪条纹
+    const grass = s.createLinearGradient(0, horizon, 0, H);
+    grass.addColorStop(0, '#6BE3AC');
+    grass.addColorStop(0.20, '#3FCE8C');
+    grass.addColorStop(0.58, '#1FAE73');
+    grass.addColorStop(1, '#0B7A51');
+    s.fillStyle = grass;
+    s.fillRect(0, horizon, W, H - horizon);
+    s.save();
+    s.globalAlpha = 0.13;
+    s.fillStyle = '#FFFFFF';
+    const stripeH = (H - horizon) / 8;
+    for (let i = 0; i < 8; i++) s.fillRect(0, horizon + i * stripeH, W, stripeH * 0.55);
+    s.restore();
+    // 草地上的软光池（塔底更亮）
+    const pool = s.createRadialGradient(W / 2, gy, 0, W / 2, gy, Math.max(140, W * 0.36));
+    pool.addColorStop(0, 'rgba(255,248,198,0.34)');
+    pool.addColorStop(0.55, 'rgba(255,248,198,0.12)');
+    pool.addColorStop(1, 'rgba(255,248,198,0)');
+    s.fillStyle = pool;
+    s.fillRect(0, horizon, W, H - horizon);
+
+    // 草地上的糖霜小水塘：镜面糖果蓝 + 白糖边
+    const ponds = [[W * 0.13, 0.42], [W * 0.88, 0.62]];
+    for (const [px0, pt] of ponds) {
+      const py0 = horizon + (H - horizon) * pt;
+      const rx = Math.min(W, H) * (0.075 + rnd() * 0.035), ry = rx * 0.34;
+      s.save();
+      s.translate(px0, py0);
+      s.scale(1, ry / rx);
+      const wg = s.createRadialGradient(-rx * 0.25, -rx * 0.2, rx * 0.05, 0, 0, rx);
+      wg.addColorStop(0, '#BFF0FF');
+      wg.addColorStop(0.5, '#59C9F2');
+      wg.addColorStop(1, '#2A9FD6');
+      s.fillStyle = wg;
+      s.beginPath(); s.arc(0, 0, rx, 0, Math.PI * 2); s.fill();
+      s.strokeStyle = 'rgba(255,255,255,0.92)';
+      s.lineWidth = Math.max(1.6, rx * 0.055);
+      s.stroke();
+      s.fillStyle = 'rgba(255,255,255,0.72)';
+      s.beginPath();
+      s.ellipse(-rx * 0.30, -rx * 0.34, rx * 0.24, rx * 0.13, -0.4, 0, Math.PI * 2);
+      s.fill();
+      s.restore();
+    }
+
+    // 6) 棒棒糖树：站在地平线上，糖球带高光与白壳
+    const treeCols = ['#FF6FA5', '#FFC93C', '#9B6BFF', '#FF8A3D', '#3FD9A4', '#5CC8F5'];
+    const lollipop = (x, y, r, color) => {
+      s.save();
+      s.globalAlpha = 0.20;
+      s.fillStyle = '#0A5A3C';
+      s.beginPath();
+      s.ellipse(x + r * 0.25, y + r * 0.06, r * 0.85, r * 0.20, 0, 0, Math.PI * 2);
+      s.fill();
+      s.restore();
+      s.lineCap = 'round';
+      s.strokeStyle = 'rgba(255,255,255,0.94)';
+      s.lineWidth = Math.max(1.4, r * 0.20);
+      s.beginPath(); s.moveTo(x, y); s.lineTo(x, y - r * 0.95); s.stroke();
+      s.strokeStyle = 'rgba(120,74,40,0.22)';
+      s.lineWidth = Math.max(0.6, r * 0.06);
+      s.beginPath(); s.moveTo(x + r * 0.08, y); s.lineTo(x + r * 0.08, y - r * 0.9); s.stroke();
+      const cy2 = y - r * 1.30;
+      const g = s.createRadialGradient(x - r * 0.34, cy2 - r * 0.36, r * 0.06, x, cy2, r);
+      g.addColorStop(0, shade(color, 0.52));
+      g.addColorStop(0.42, color);
+      g.addColorStop(1, shade(color, -0.32));
+      s.fillStyle = g;
+      s.beginPath(); s.arc(x, cy2, r, 0, Math.PI * 2); s.fill();
+      s.strokeStyle = 'rgba(255,255,255,0.92)';
+      s.lineWidth = Math.max(1.3, r * 0.13);
+      s.beginPath(); s.arc(x, cy2, r, 0, Math.PI * 2); s.stroke();
+      s.fillStyle = 'rgba(255,255,255,0.88)';
+      s.beginPath();
+      s.ellipse(x - r * 0.32, cy2 - r * 0.36, r * 0.26, r * 0.17, -0.5, 0, Math.PI * 2);
+      s.fill();
+      // 糖球螺纹
+      s.save();
+      s.beginPath(); s.arc(x, cy2, r * 0.97, 0, Math.PI * 2); s.clip();
+      s.strokeStyle = 'rgba(255,255,255,0.55)';
+      s.lineWidth = Math.max(0.8, r * 0.09);
+      for (let k = 0; k < 2; k++) {
+        s.beginPath();
+        s.ellipse(x, cy2 + r * 0.10, r * (0.30 + k * 0.32), r * (0.16 + k * 0.32), 0.55, 0, Math.PI * 2);
+        s.stroke();
+      }
+      s.restore();
+    };
+    const treeSpots = [0.035, 0.075, 0.115, 0.185, 0.845, 0.895, 0.945];
+    for (let i = 0; i < treeSpots.length; i++) {
+      const tx = treeSpots[i] * W + (rnd() - 0.5) * W * 0.03;
+      const depth = rnd();
+      const r = Math.min(W, H) * (0.017 + depth * 0.013);
+      lollipop(tx, horizon + 2 + depth * (H - horizon) * 0.10, r, treeCols[i % treeCols.length]);
+    }
+
+    // 7) 草地上的软糖小丘：给近景一点糖果体积
+    const gumCols = ['#FF7FB2', '#5CC8F5', '#FFC93C', '#9B6BFF'];
+    for (let i = 0; i < 5; i++) {
+      const gx = W * (0.06 + rnd() * 0.88), gy2 = horizon + (H - horizon) * (0.34 + rnd() * 0.48);
+      const rx = Math.min(W, H) * (0.022 + rnd() * 0.020);
+      const ry = rx * (0.52 + rnd() * 0.18);
+      const col = gumCols[i % gumCols.length];
+      // 落地软影
+      s.save();
+      s.globalAlpha = 0.22;
+      s.fillStyle = '#0A5A3C';
+      s.beginPath();
+      s.ellipse(gx, gy2 + ry * 0.18, rx * 1.05, ry * 0.30, 0, 0, Math.PI * 2);
+      s.fill();
+      s.restore();
+      const g = s.createLinearGradient(0, gy2 - ry, 0, gy2);
+      g.addColorStop(0, shade(col, 0.42));
+      g.addColorStop(0.55, col);
+      g.addColorStop(1, shade(col, -0.28));
+      s.fillStyle = g;
+      s.beginPath(); s.ellipse(gx, gy2, rx, ry, 0, Math.PI, Math.PI * 2); s.fill();
+      // 白糖霜顶边（只描上半圈）
+      s.save();
+      s.beginPath();
+      s.rect(gx - rx - 4, gy2 - ry - 6, rx * 2 + 8, ry + 10);
+      s.clip();
+      s.strokeStyle = 'rgba(255,255,255,0.92)';
+      s.lineWidth = 2.2;
+      s.beginPath(); s.ellipse(gx, gy2, rx, ry, 0, 0, Math.PI * 2); s.stroke();
+      s.restore();
+      // 糖面高光
+      s.fillStyle = 'rgba(255,255,255,0.62)';
+      s.beginPath();
+      s.ellipse(gx - rx * 0.28, gy2 - ry * 0.42, rx * 0.24, ry * 0.24, -0.4, 0, Math.PI * 2);
+      s.fill();
+    }
+
+    // 8) 飘浮糖球：远处的小糖果，不抢塔的焦点
+    const orbCols = ['#FF6FA5', '#FFC93C', '#9B6BFF', '#3FD9A4', '#FF8A3D', '#5CC8F5'];
+    for (let i = 0; i < 9; i++) {
+      const ox = rnd() * W, oy = H * (0.03 + rnd() * 0.28);
+      const orr = Math.min(W, H) * (0.010 + rnd() * 0.022);
+      const col = orbCols[i % orbCols.length];
+      const og = s.createRadialGradient(ox - orr * 0.35, oy - orr * 0.40, orr * 0.1, ox, oy, orr);
+      og.addColorStop(0, shade(col, 0.5));
+      og.addColorStop(0.45, col);
+      og.addColorStop(1, shade(col, -0.3));
+      s.globalAlpha = 0.42;
+      s.fillStyle = og;
+      s.beginPath(); s.arc(ox, oy, orr, 0, Math.PI * 2); s.fill();
+      s.globalAlpha = 0.70;
+      s.fillStyle = 'rgba(255,255,255,0.88)';
+      s.beginPath();
+      s.ellipse(ox - orr * 0.34, oy - orr * 0.40, orr * 0.26, orr * 0.17, -0.5, 0, Math.PI * 2);
+      s.fill();
+      s.globalAlpha = 1;
+    }
+
+    // 9) 糖尘星点
+    for (let i = 0; i < 30; i++) {
+      const sx0 = rnd() * W, sy0 = rnd() * H * 0.82;
+      const r = 1 + rnd() * 2.4;
+      s.fillStyle = 'rgba(255,255,255,' + (0.25 + rnd() * 0.48).toFixed(2) + ')';
+      s.beginPath(); s.arc(sx0, sy0, r, 0, Math.PI * 2); s.fill();
+    }
+
+    // 10) 前景草叶 + 彩糖屑
+    s.strokeStyle = 'rgba(6,92,62,0.55)';
+    s.lineWidth = 2;
+    for (let i = 0; i < 52; i++) {
+      const gx = rnd() * W, gy3 = H - rnd() * 30;
+      s.beginPath();
+      s.moveTo(gx, gy3);
+      s.quadraticCurveTo(gx + 3, gy3 - 8, gx + 6, gy3 - 13);
+      s.stroke();
+    }
+    for (let i = 0; i < 16; i++) {
+      const dx = rnd() * W, dy = H - rnd() * (H - horizon) * 0.55;
+      s.fillStyle = orbCols[i % orbCols.length];
+      s.globalAlpha = 0.5;
+      s.beginPath();
+      s.ellipse(dx, dy, 2.4, 1.5, rnd() * 3, 0, Math.PI * 2);
+      s.fill();
+      s.globalAlpha = 1;
+    }
+
+    this.bgScene = scene;
+
+    // 糖粒纹理：96px 平铺的透明底细糖粒
     const c = document.createElement('canvas');
     c.width = c.height = 96;
     const cx = c.getContext('2d');
-    let s2 = 1337;
-    const rnd2 = () => { s2 = (Math.imul(s2, 1664525) + 1013904223) >>> 0; return s2 / 4294967296; };
+    const rnd2 = prng(1337);
     for (let i = 0; i < 700; i++) {
       const a = 0.02 + rnd2() * 0.05;
-      cx.fillStyle = 'rgba(255,240,255,' + a.toFixed(3) + ')';
+      cx.fillStyle = 'rgba(255,255,255,' + a.toFixed(3) + ')';
       cx.fillRect(Math.floor(rnd2() * 96), Math.floor(rnd2() * 96), 1, 1);
     }
     this.bgPattern = this.ctx.createPattern(c, 'repeat');
   }
-
   buildShadow() {
     const c = document.createElement('canvas');
     const s = Math.round(180 * this.dpr);
@@ -1940,8 +1894,8 @@ class Renderer {
       minX = Math.min(minX, v.x); maxX = Math.max(maxX, v.x);
       minY = Math.min(minY, v.y); maxY = Math.max(maxY, v.y);
     }
-    const ex = EXTRUDE_M * ppu;
-    const pad = 8;
+    const ex = EXTRUDE_M * ppu * 1.5;   // 挤出深度（纯视觉，不参与物理）
+    const pad = 14;
     const w = Math.ceil((maxX - minX) * ppu + ex + pad * 2);
     const h = Math.ceil((maxY - minY) * ppu + ex + pad * 2);
     const c = document.createElement('canvas');
@@ -1952,27 +1906,9 @@ class Renderer {
     const pts = outline.map((v) => ({ x: v.x * ppu + ox, y: v.y * ppu + oy }));
     const off = (p) => ({ x: p.x + ex, y: p.y + ex });
     const face = buff && BUFFS[buff] && BUFFS[buff].body ? BUFFS[buff].body : color;
-    const side = shade(face, -0.42);
-    const light = shade(face, 0.34);
-    const dark = shade(face, -0.24);
     const u = Math.max(1, this.dpr);
+    const LX = -0.50, LY = -0.86;   // 光源方向：左上前方
 
-    // 1) 右下挤出：糖果的深色底边
-    g.beginPath();
-    pts.forEach((p, i) => { const q = off(p); i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); });
-    g.closePath();
-    g.fillStyle = side;
-    g.fill();
-    g.beginPath();
-    for (let i = 0; i < pts.length; i++) {
-      const a = pts[i], b = pts[(i + 1) % pts.length];
-      const a2 = off(a), b2 = off(b);
-      g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.lineTo(b2.x, b2.y); g.lineTo(a2.x, a2.y);
-    }
-    g.fillStyle = side;
-    g.fill();
-
-    // 2) 正面：糖果渐变糖体（高饱和 + 顶部提亮 + 底部压深）
     const trace = () => {
       g.beginPath();
       pts.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
@@ -1980,30 +1916,61 @@ class Renderer {
     };
     const bx = minX * ppu + ox, by = minY * ppu + oy;
     const bw = (maxX - minX) * ppu, bh = (maxY - minY) * ppu;
+
+    // 轮廓中心 + 每条边的外法线（用于 3D 着色与边缘高光）
+    let ccx = 0, ccy = 0;
+    for (const p of pts) { ccx += p.x; ccy += p.y; }
+    ccx /= pts.length; ccy /= pts.length;
+    const edgeNormal = (a, b) => {
+      const dx = b.x - a.x, dy = b.y - a.y;
+      const len = Math.hypot(dx, dy) || 1;
+      let nx = dy / len, ny = -dx / len;
+      const mx = (a.x + b.x) / 2 - ccx, my = (a.y + b.y) / 2 - ccy;
+      if (nx * mx + ny * my < 0) { nx = -nx; ny = -ny; }
+      return { nx, ny };
+    };
+
+    // 1) 挤出体背面剪影
+    g.beginPath();
+    pts.forEach((p, i) => { const q = off(p); i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); });
+    g.closePath();
+    g.fillStyle = shade(face, -0.62);
+    g.fill();
+
+    // 2) 侧面：逐面兰伯特着色 → 真 3D 体积感
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      const a2 = off(a), b2 = off(b);
+      const n = edgeNormal(a, b);
+      const lam = Math.max(0, n.nx * LX + n.ny * LY);
+      g.beginPath();
+      g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.lineTo(b2.x, b2.y); g.lineTo(a2.x, a2.y);
+      g.closePath();
+      g.fillStyle = shade(face, -0.5 + lam * 0.52);
+      g.fill();
+      // 朝上的侧面边缘接住阳光
+      if (lam > 0.26) {
+        g.beginPath();
+        g.moveTo(a.x, a.y); g.lineTo(b.x, b.y);
+        g.strokeStyle = 'rgba(255,255,255,' + (0.16 + lam * 0.36).toFixed(2) + ')';
+        g.lineWidth = Math.max(1, 1.3 * u);
+        g.stroke();
+      }
+    }
+
+    // 3) 正面：斜向渐变（左上受光、右下入影）
     trace();
-    g.globalAlpha = buff === 'float' ? 0.86 : buff === 'ice' ? 0.9 : 1;
-    const fg = g.createLinearGradient(0, by, 0, by + bh);
-    fg.addColorStop(0, light);
-    fg.addColorStop(0.42, face);
-    fg.addColorStop(1, dark);
+    const fg = g.createLinearGradient(bx, by, bx + bw * 0.55, by + bh);
+    fg.addColorStop(0, shade(face, 0.46));
+    fg.addColorStop(0.30, shade(face, 0.13));
+    fg.addColorStop(0.66, face);
+    fg.addColorStop(1, shade(face, -0.27));
+    g.globalAlpha = buff === 'float' ? 0.90 : buff === 'ice' ? 0.92 : 1;
     g.fillStyle = fg;
     g.fill();
     g.globalAlpha = 1;
 
-    // 内侧柔和沉色：让糖体有厚度感（取代硬棱线）
-    g.save();
-    trace();
-    g.clip();
-    const ig = g.createLinearGradient(0, by, 0, by + bh);
-    ig.addColorStop(0, 'rgba(255,255,255,0.26)');
-    ig.addColorStop(0.30, 'rgba(255,255,255,0.03)');
-    ig.addColorStop(0.74, 'rgba(0,0,0,0.05)');
-    ig.addColorStop(1, 'rgba(0,0,0,0.22)');
-    g.fillStyle = ig;
-    g.fillRect(bx - ex, by - ex, bw + ex * 2, bh + ex * 2);
-    g.restore();
-
-    // 3) Buff 专属材质（无铆钉 / 无斑马纹，靠质感与光效分辨）
+    // 4) Buff 专属糖果材质
     if (buff) {
       g.save();
       trace();
@@ -2011,10 +1978,10 @@ class Renderer {
       if (buff === 'lead') {
         // 巧克力重块：深沉压暗 + 底部淋边 + 顶部窄反光
         const m = g.createLinearGradient(0, by, 0, by + bh);
-        m.addColorStop(0, 'rgba(255,228,205,0.24)');
-        m.addColorStop(0.30, 'rgba(255,228,205,0.03)');
+        m.addColorStop(0, 'rgba(255,236,214,0.26)');
+        m.addColorStop(0.30, 'rgba(255,236,214,0.03)');
         m.addColorStop(0.60, 'rgba(40,18,6,0.14)');
-        m.addColorStop(1, 'rgba(28,11,3,0.28)');
+        m.addColorStop(1, 'rgba(28,11,3,0.30)');
         g.fillStyle = m;
         g.fillRect(bx - ex, by - ex, bw + ex * 2, bh + ex * 2);
         const sg = g.createLinearGradient(bx, 0, bx + bw, 0);
@@ -2022,11 +1989,10 @@ class Renderer {
         sg.addColorStop(1, 'rgba(0,0,0,0.14)');
         g.fillStyle = sg;
         g.fillRect(bx - ex, by - ex, bw + ex * 2, bh + ex * 2);
-        // 融化的巧克力淋边
         const dh = Math.min(bh * 0.26, 13 * u);
         const span = bw + ex * 2;
         const nDrop = Math.max(2, Math.round(span / (24 * u)));
-        g.fillStyle = 'rgba(94,52,24,0.90)';
+        g.fillStyle = 'rgba(104,58,26,0.92)';
         g.beginPath();
         g.moveTo(bx - ex, by + bh - dh * 0.3);
         for (let i = 0; i <= nDrop; i++) {
@@ -2039,7 +2005,7 @@ class Renderer {
         g.fill();
       } else if (buff === 'glue') {
         // 蜂蜜糖：糖浆拉丝 + 糖滴
-        g.strokeStyle = 'rgba(255,238,182,0.55)';
+        g.strokeStyle = 'rgba(255,238,182,0.62)';
         g.lineWidth = Math.max(1, 1.25 * u);
         g.lineCap = 'round';
         const gap = Math.max(7, 11 * u);
@@ -2049,7 +2015,7 @@ class Renderer {
           g.lineTo(d + (bh + 4) * 0.72, by + bh + 2);
           g.stroke();
         }
-        g.fillStyle = 'rgba(255,248,220,0.55)';
+        g.fillStyle = 'rgba(255,250,222,0.62)';
         for (const t of [0.24, 0.47, 0.71]) {
           g.beginPath();
           g.ellipse(bx + bw * t, by + bh * 0.58, Math.max(1.6, 2.8 * u), Math.max(1.2, 2.0 * u), 0, 0, Math.PI * 2);
@@ -2058,32 +2024,32 @@ class Renderer {
       } else if (buff === 'float') {
         // 棉花糖：柔白云团 + 白色绒毛
         const fg2 = g.createRadialGradient(bx + bw * 0.5, by + bh * 0.72, 0, bx + bw * 0.5, by + bh * 0.72, Math.max(bw, bh) * 0.66);
-        fg2.addColorStop(0, 'rgba(255,255,255,0.44)');
+        fg2.addColorStop(0, 'rgba(255,255,255,0.50)');
         fg2.addColorStop(1, 'rgba(255,255,255,0)');
         g.fillStyle = fg2;
         g.fillRect(bx - ex, by - ex, bw + ex * 2, bh + ex * 2);
-        g.fillStyle = 'rgba(255,255,255,0.82)';
-        for (const c of [[0.30, 0.30, 0.17], [0.66, 0.24, 0.12], [0.48, 0.52, 0.10]]) {
+        g.fillStyle = 'rgba(255,255,255,0.88)';
+        for (const cc of [[0.30, 0.30, 0.17], [0.66, 0.24, 0.12], [0.48, 0.52, 0.10]]) {
           g.beginPath();
-          g.arc(bx + bw * c[0], by + bh * c[1], Math.max(1.6, Math.min(bw, bh) * c[2]), 0, Math.PI * 2);
+          g.arc(bx + bw * cc[0], by + bh * cc[1], Math.max(1.6, Math.min(bw, bh) * cc[2]), 0, Math.PI * 2);
           g.fill();
         }
       } else if (buff === 'ice') {
         // 糖玻璃：宽柔折射带 + 内侧边缘高光 + 星芒
         const band = g.createLinearGradient(bx - bw * 0.4, by + bh, bx + bw * 0.55, by);
         band.addColorStop(0, 'rgba(255,255,255,0)');
-        band.addColorStop(0.44, 'rgba(255,255,255,0.38)');
-        band.addColorStop(0.62, 'rgba(255,255,255,0.12)');
+        band.addColorStop(0.44, 'rgba(255,255,255,0.42)');
+        band.addColorStop(0.62, 'rgba(255,255,255,0.14)');
         band.addColorStop(1, 'rgba(255,255,255,0)');
         g.fillStyle = band;
         g.fillRect(bx - ex, by - ex, bw + ex * 2, bh + ex * 2);
         trace();
-        g.strokeStyle = 'rgba(255,255,255,0.62)';
+        g.strokeStyle = 'rgba(255,255,255,0.68)';
         g.lineWidth = Math.max(1.6, 2.2 * u);
         g.stroke();
         const spx = bx + bw * 0.68, spy = by + bh * 0.28;
         const sl = Math.max(3, Math.min(bw, bh) * 0.20);
-        g.strokeStyle = 'rgba(255,255,255,0.95)';
+        g.strokeStyle = 'rgba(255,255,255,0.98)';
         g.lineWidth = Math.max(1, 1.3 * u);
         g.beginPath();
         g.moveTo(spx - sl, spy); g.lineTo(spx + sl, spy);
@@ -2093,13 +2059,13 @@ class Renderer {
         // 跳跳糖：白色小颗粒 + 向外扩张箭头
         let sd = 991;
         const rg = () => { sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0; return sd / 4294967296; };
-        g.fillStyle = 'rgba(255,255,255,0.72)';
+        g.fillStyle = 'rgba(255,255,255,0.78)';
         for (let i = 0; i < 26; i++) {
           g.beginPath();
           g.arc(bx + rg() * bw, by + rg() * bh, Math.max(0.8, 1.7 * u), 0, Math.PI * 2);
           g.fill();
         }
-        g.strokeStyle = 'rgba(255,255,255,0.92)';
+        g.strokeStyle = 'rgba(255,255,255,0.95)';
         g.lineWidth = Math.max(1.3, 1.8 * u);
         g.lineCap = 'round';
         const cx0 = bx + bw / 2, cy0 = by + bh / 2;
@@ -2118,33 +2084,59 @@ class Renderer {
       g.restore();
     }
 
-    // 4) 白色糖霜边：整圈等宽的 icing 白边（Candy Crush 的标志性描边）
-    trace();
-    g.strokeStyle = 'rgba(255,255,255,0.94)';
-    g.lineWidth = Math.max(2, 2.1 * u);
-    g.lineJoin = 'round';
-    g.stroke();
-
-    // 5) 糖面高光：左上角一团柔白 + 固定位置的糖粒闪点
+    // 5) 内侧立体：四周暗边收口 + 朝上的边一条亮带
     g.save();
     trace();
     g.clip();
-    const hx = bx + bw * 0.33, hy = by + bh * 0.27;
-    const hr = Math.max(2, Math.min(bw, bh) * 0.46);
+    g.lineWidth = Math.max(3, 6 * u);
+    g.strokeStyle = 'rgba(40,22,72,0.26)';
+    trace(); g.stroke();
+    g.lineWidth = Math.max(2, 3 * u);
+    g.strokeStyle = 'rgba(255,255,255,0.66)';
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      const n = edgeNormal(a, b);
+      if (n.ny < -0.32) { g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+    }
+    g.restore();
+
+    // 6) 深色描边：贴在白壳外沿，任何背景上都立得住
+    trace();
+    g.strokeStyle = 'rgba(38,18,66,0.55)';
+    g.lineWidth = Math.max(2.8, 3.2 * u);
+    g.lineJoin = 'round';
+    g.stroke();
+
+    // 7) 白色糖霜壳
+    trace();
+    g.strokeStyle = 'rgba(255,255,255,0.97)';
+    g.lineWidth = Math.max(1.9, 2.0 * u);
+    g.lineJoin = 'round';
+    g.stroke();
+
+    // 8) 高光：柔白大团 + 硬光点 + 固定糖粒
+    g.save();
+    trace();
+    g.clip();
+    const hx = bx + bw * 0.32, hy = by + bh * 0.26;
+    const hr = Math.max(2, Math.min(bw, bh) * 0.5);
     const sg2 = g.createRadialGradient(hx, hy, 0, hx, hy, hr);
-    sg2.addColorStop(0, 'rgba(255,255,255,0.88)');
-    sg2.addColorStop(0.5, 'rgba(255,255,255,0.30)');
+    sg2.addColorStop(0, 'rgba(255,255,255,0.92)');
+    sg2.addColorStop(0.45, 'rgba(255,255,255,0.32)');
     sg2.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = sg2;
     g.beginPath();
-    g.ellipse(hx, hy, hr * 1.15, hr * 0.78, -0.4, 0, Math.PI * 2);
+    g.ellipse(hx, hy, hr * 1.2, hr * 0.82, -0.42, 0, Math.PI * 2);
     g.fill();
-    // 糖粒闪点：同一形状/配色下位置固定，避免逐帧噪点
+    g.fillStyle = 'rgba(255,255,255,0.95)';
+    g.beginPath();
+    g.ellipse(hx - hr * 0.16, hy - hr * 0.22, hr * 0.18, hr * 0.12, -0.4, 0, Math.PI * 2);
+    g.fill();
     let sd = 0;
     const seedKey = shape.id + '|' + color + '|' + (buff || '');
     for (let i = 0; i < seedKey.length; i++) sd = (Math.imul(sd, 31) + seedKey.charCodeAt(i)) >>> 0;
     const rg = () => { sd = (Math.imul(sd, 1664525) + 1013904223) >>> 0; return sd / 4294967296; };
-    g.fillStyle = 'rgba(255,255,255,0.72)';
+    g.fillStyle = 'rgba(255,255,255,0.78)';
     for (let i = 0; i < 7; i++) {
       g.beginPath();
       g.arc(bx + rg() * bw, by + rg() * bh, Math.max(0.7, 1.3 * u), 0, Math.PI * 2);
@@ -2154,8 +2146,6 @@ class Renderer {
 
     return { canvas: c, ox, oy, w, h, ppu };
   }
-
-  // 镜头目标：优先拉远缩放把"底座 + 整座塔 + 顶部落点"同框，实在放不下才轻微上移
   cameraTarget(topY) {
     const top = Math.max(0, topY);
     const base = PX_PER_M * this.scale;
@@ -2207,6 +2197,23 @@ class Renderer {
       sy += 0.08 * k;
       sx -= 0.05 * k;
     }
+    // 接触阴影：积木压在支撑面上的软影（3D 落地感）
+    if (!preview && !this.lowGfx) {
+      const sf = block.scale || 1;
+      const hw = (block.shape.halfW || 0.35) * sf * this.unit();
+      const hh = (block.shape.halfH || 0.3) * sf * this.unit();
+      ctx.save();
+      ctx.translate(this.sx(x), this.sy(y) + hh * 0.95);
+      ctx.rotate(-a);
+      ctx.scale(Math.max(4, hw * 0.95), Math.max(3, hh * 0.26));
+      const shg = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
+      shg.addColorStop(0, 'rgba(16,44,80,0.30)');
+      shg.addColorStop(0.6, 'rgba(16,44,80,0.12)');
+      shg.addColorStop(1, 'rgba(16,44,80,0)');
+      ctx.fillStyle = shg;
+      ctx.beginPath(); ctx.arc(0, 0, 1, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
     ctx.save();
     ctx.translate(this.sx(x), this.sy(y));
     ctx.rotate(-a);
@@ -2217,10 +2224,10 @@ class Renderer {
     ctx.translate(-sprite.ox, -sprite.oy);
     ctx.globalAlpha = preview ? 0.85 : 1;
     if (!preview && !this.lowGfx) {
-      ctx.shadowColor = 'rgba(40,10,70,0.45)';
-      ctx.shadowBlur = Math.max(4, 6 * this.scale);
-      ctx.shadowOffsetX = 1.4 * this.scale;
-      ctx.shadowOffsetY = 3 * this.scale;
+      ctx.shadowColor = 'rgba(14,50,90,0.34)';
+      ctx.shadowBlur = Math.max(5, 8 * this.scale);
+      ctx.shadowOffsetX = 1.6 * this.scale;
+      ctx.shadowOffsetY = 3.4 * this.scale;
     }
     ctx.drawImage(sprite.canvas, 0, 0);
     ctx.restore();
@@ -2353,13 +2360,43 @@ class Renderer {
     const px1 = this.sx(-halfPlinth), px2 = this.sx(halfPlinth);
     const plinthH = Math.max(8, 0.2 * ppu);
 
-    // 地面阴影
+    // 前景草坡阴影：把台面稳稳压在草地上（取代黑洞深渊）
+    const fg3 = ctx.createLinearGradient(0, this.h - 40, 0, this.h);
+    fg3.addColorStop(0, 'rgba(8,70,52,0)');
+    fg3.addColorStop(1, 'rgba(6,58,44,0.48)');
+    ctx.fillStyle = fg3;
+    ctx.fillRect(0, this.h - 40, this.w, 40);
+
+    // 糖果圆台：草地上一块奶油色糖霜垫，台子稳稳落在上面
+    const plazaY = yPlinth + plinthH * 1.5;
+    const pw = (px2 - px1) * 2.05, ph = Math.max(20, 34 * u);
+    ctx.save();
+    ctx.translate((px1 + px2) / 2, plazaY);
+    ctx.scale(1, ph / pw);
+    const pg = ctx.createRadialGradient(0, 0, 0, 0, 0, pw / 2);
+    pg.addColorStop(0, 'rgba(255,250,214,0.92)');
+    pg.addColorStop(0.62, 'rgba(255,238,186,0.74)');
+    pg.addColorStop(1, 'rgba(255,232,170,0)');
+    ctx.fillStyle = pg;
+    ctx.beginPath(); ctx.arc(0, 0, pw / 2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    // 草地接触阴影：椭圆软影
     if (!this.lowGfx) {
-      const sw = (px2 - px1) * 1.4, sh = Math.max(16, 24 * u);
-      ctx.drawImage(this.shadowSprite, (px1 + px2) / 2 - sw / 2, yPlinth - sh * 0.35, sw, sh);
+      const sw = (px2 - px1) * 1.8, sh = Math.max(16, 26 * u);
+      ctx.save();
+      ctx.translate((px1 + px2) / 2, yPlinth + plinthH * 1.5);
+      ctx.scale(1, sh / sw);
+      const cg = ctx.createRadialGradient(0, 0, 0, 0, 0, sw / 2);
+      cg.addColorStop(0, 'rgba(6,58,44,0.42)');
+      cg.addColorStop(0.55, 'rgba(6,58,44,0.18)');
+      cg.addColorStop(1, 'rgba(6,58,44,0)');
+      ctx.fillStyle = cg;
+      ctx.beginPath(); ctx.arc(0, 0, sw / 2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
     }
 
-    // 三角支点：糖果楔块（白边 + 高光；倾斜接近阈值时切黄/红警示）
+    // 三角支点：糖果棱柱（侧面 + 正面 + 白壳；倾斜接近阈值时切黄/红警示）
     const lvl = this.tiltLevel || 0;
     const pivotCol = lvl >= 2 ? COLORS.warn : lvl === 1 ? COLORS.warnY : COLORS.amber;
     const pivX = this.sx(0), pivY = this.sy(PIVOT_Y);
@@ -2370,66 +2407,96 @@ class Renderer {
       ctx.lineTo(pivX, pivY);
       ctx.closePath();
     };
+    // 棱柱侧面（整体右下偏移）
+    ctx.beginPath();
+    ctx.moveTo(this.sx(-0.36) + 5 * u, yPlinth + 4 * u);
+    ctx.lineTo(this.sx(0.36) + 5 * u, yPlinth + 4 * u);
+    ctx.lineTo(pivX + 5 * u, pivY + 4 * u);
+    ctx.closePath();
+    ctx.fillStyle = shade(pivotCol, -0.45);
+    ctx.fill();
+    // 正面
     pivPath();
     const pg2 = ctx.createLinearGradient(pivX, pivY, pivX, yPlinth);
-    pg2.addColorStop(0, '#FFFFFF');
-    pg2.addColorStop(0.45, shade(pivotCol, 0.22));
-    pg2.addColorStop(1, pivotCol);
+    pg2.addColorStop(0, shade(pivotCol, 0.52));
+    pg2.addColorStop(0.42, pivotCol);
+    pg2.addColorStop(1, shade(pivotCol, -0.16));
     ctx.fillStyle = pg2;
     ctx.fill();
     if (lvl > 0) {
       const pr = Math.max(12, 0.3 * ppu);
       const pg = ctx.createRadialGradient(pivX, pivY, 0, pivX, pivY, pr);
-      pg.addColorStop(0, rgba(pivotCol, lvl >= 2 ? 0.45 : 0.28));
+      pg.addColorStop(0, rgba(pivotCol, lvl >= 2 ? 0.48 : 0.30));
       pg.addColorStop(1, rgba(pivotCol, 0));
       ctx.fillStyle = pg;
       ctx.beginPath();
       ctx.arc(pivX, pivY, pr, 0, Math.PI * 2);
       ctx.fill();
     }
-    // 白色糖霜边
+    // 白色糖霜壳
     pivPath();
-    ctx.strokeStyle = 'rgba(255,255,255,0.92)';
-    ctx.lineWidth = Math.max(1.6, 1.8 * u);
+    ctx.strokeStyle = 'rgba(255,255,255,0.96)';
+    ctx.lineWidth = Math.max(1.6, 1.9 * u);
     ctx.lineJoin = 'round';
     ctx.stroke();
     // 轴心糖珠
     ctx.fillStyle = '#FFFFFF';
     ctx.beginPath();
-    ctx.arc(pivX, pivY, Math.max(2.4, 3 * u), 0, Math.PI * 2);
+    ctx.arc(pivX, pivY, Math.max(2.6, 3.2 * u), 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = pivotCol;
     ctx.beginPath();
-    ctx.arc(pivX, pivY, Math.max(1.4, 1.8 * u), 0, Math.PI * 2);
+    ctx.arc(pivX, pivY, Math.max(1.5, 1.9 * u), 0, Math.PI * 2);
     ctx.fill();
 
-    // 基座台体：糖霜白台面 + 糖果条纹侧壁
+    // 基座：3D 糖果台（正面条纹 + 俯视顶面 + 右侧斜切 + 支脚）
     const plinthW = px2 - px1;
-    ctx.fillStyle = 'rgba(255,255,255,0.20)';
-    this.roundRect(px1, yPlinth + plinthH * 0.40, plinthW, plinthH * 0.76, 5 * u);
+    const topH = plinthH * 0.48, frontH = plinthH * 0.74;
+    // 右侧斜切面
+    ctx.fillStyle = 'rgba(58,36,110,0.26)';
+    ctx.beginPath();
+    ctx.moveTo(px2, yPlinth + topH);
+    ctx.lineTo(px2 + 6 * u, yPlinth + topH + 4 * u);
+    ctx.lineTo(px2 + 6 * u, yPlinth + topH + frontH + 4 * u);
+    ctx.lineTo(px2, yPlinth + topH + frontH);
+    ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = 'rgba(255,111,165,0.55)';
-    for (let i = 0; i < 7; i++) {
-      ctx.fillRect(px1 + plinthW * (0.06 + i * 0.135), yPlinth + plinthH * 0.52, plinthW * 0.05, plinthH * 0.58);
+    // 正面
+    const fg2 = ctx.createLinearGradient(0, yPlinth, 0, yPlinth + topH + frontH);
+    fg2.addColorStop(0, '#FFFFFF');
+    fg2.addColorStop(0.38, '#F3E9FF');
+    fg2.addColorStop(1, '#C6B2EE');
+    ctx.fillStyle = fg2;
+    this.roundRect(px1, yPlinth + topH, plinthW, frontH, 5 * u);
+    ctx.fill();
+    // 糖果条纹
+    ctx.save();
+    this.roundRect(px1, yPlinth + topH, plinthW, frontH, 5 * u);
+    ctx.clip();
+    for (let i = 0; i < 9; i++) {
+      ctx.fillStyle = i % 2 ? 'rgba(255,111,165,0.55)' : 'rgba(92,200,255,0.42)';
+      ctx.fillRect(px1 + plinthW * (0.01 + i * 0.108), yPlinth + topH, plinthW * 0.052, frontH);
     }
-    const tg2 = ctx.createLinearGradient(0, yPlinth, 0, yPlinth + plinthH * 0.5);
+    ctx.restore();
+    // 俯视顶面
+    const tg2 = ctx.createLinearGradient(0, yPlinth, 0, yPlinth + topH);
     tg2.addColorStop(0, '#FFFFFF');
-    tg2.addColorStop(1, '#F0D2FF');
+    tg2.addColorStop(1, '#E6D6FF');
     ctx.fillStyle = tg2;
-    this.roundRect(px1, yPlinth, plinthW, plinthH * 0.46, 4 * u);
+    this.roundRect(px1, yPlinth, plinthW, topH, 4 * u);
     ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+    ctx.strokeStyle = 'rgba(255,255,255,0.95)';
     ctx.lineWidth = Math.max(1.2, 1.4 * u);
     ctx.stroke();
     // 支脚
     const footW = Math.max(10, 14 * u), footH = Math.max(4, 6 * u);
     for (const fx of [px1 + (px2 - px1) * 0.14, px1 + (px2 - px1) * 0.86 - footW]) {
-      ctx.fillStyle = 'rgba(255,255,255,0.45)';
-      this.roundRect(fx, yPlinth + plinthH * 1.16, footW, footH, 2 * u);
+      ctx.fillStyle = 'rgba(96,62,160,0.45)';
+      this.roundRect(fx, yPlinth + topH + frontH, footW, footH, 2 * u);
       ctx.fill();
     }
 
-    // 横梁（跟随物理角度倾斜）
+    // 横梁：糖果棒（跟随物理角度倾斜）
     const bx = world && world.beam ? world.beam.getPosition().x : 0;
     const by = world && world.beam ? world.beam.getPosition().y : PIVOT_Y;
     const ba = world && world.beam ? world.beam.getAngle() : 0;
@@ -2437,23 +2504,27 @@ class Renderer {
     ctx.save();
     ctx.translate(this.sx(bx), this.sy(by));
     ctx.rotate(-ba);
-    const br = Math.min(bh / 2, 7 * u);
-    // 厚度底边
-    ctx.fillStyle = 'rgba(58,20,92,0.45)';
-    this.roundRect(-bw / 2 + 1.5 * u, -bh / 2 + 3 * u, bw, bh, br);
+    const br = Math.min(bh / 2, 8 * u);
+    // 底部厚度
+    ctx.fillStyle = 'rgba(58,30,100,0.28)';
+    this.roundRect(-bw / 2 + 2 * u, -bh / 2 + 4 * u, bw, bh, br);
     ctx.fill();
-    // 梁身：糖果棒渐变
+    // 梁身糖果渐变
     const bg2 = ctx.createLinearGradient(0, -bh / 2, 0, bh / 2);
     bg2.addColorStop(0, '#FFFFFF');
-    bg2.addColorStop(0.38, '#FFC7E2');
-    bg2.addColorStop(1, '#FF7FB6');
+    bg2.addColorStop(0.30, '#FFC7E2');
+    bg2.addColorStop(1, '#FF5FA8');
     ctx.fillStyle = bg2;
     this.roundRect(-bw / 2, -bh / 2, bw, bh, br);
     ctx.fill();
     // 白色糖霜边
-    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-    ctx.lineWidth = Math.max(1.2, 1.4 * u);
+    ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+    ctx.lineWidth = Math.max(1.3, 1.6 * u);
     ctx.stroke();
+    // 顶面亮带
+    ctx.fillStyle = 'rgba(255,255,255,0.55)';
+    this.roundRect(-bw / 2 + 3 * u, -bh / 2 + 1.2 * u, bw - 6 * u, Math.max(1.6, bh * 0.22), br * 0.5);
+    ctx.fill();
     // 中心刻度
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(-Math.max(1, u), -bh / 2, Math.max(2, 2 * u), bh);
@@ -2466,17 +2537,7 @@ class Renderer {
       ctx.beginPath(); ctx.moveTo(tx, -bh / 2); ctx.lineTo(tx, -bh / 2 + th); ctx.stroke();
     }
     ctx.restore();
-
-    // 深渊
-    const bottom = yPlinth + plinthH * 1.16 + footH;
-    const g = ctx.createLinearGradient(0, bottom, 0, this.h);
-    g.addColorStop(0, 'rgba(27,11,46,0.55)');
-    g.addColorStop(1, COLORS.shadow);
-    ctx.fillStyle = g;
-    ctx.fillRect(0, bottom, this.w, this.h);
   }
-
-  // 右侧高度参照：糖果胶囊标尺（越过时高亮弹跳）
   drawMilestoneRuler(game) {
     const got = game.milestones || new Set();
     const ctx = this.ctx;
@@ -2500,14 +2561,14 @@ class Renderer {
       const mCol = MILESTONE_COLORS[mi % MILESTONE_COLORS.length];
 
       // 锚线：极淡，只把胶囊钉在高度上
-      ctx.strokeStyle = on ? rgba(mCol, 0.35) : 'rgba(255,255,255,0.10)';
+      ctx.strokeStyle = on ? rgba(mCol, 0.55) : 'rgba(255,255,255,0.42)';
       ctx.lineWidth = 1;
       ctx.beginPath();
       ctx.moveTo(Math.max(0, x0 - 8), cy);
       ctx.lineTo(x0 + 2, cy);
       ctx.stroke();
 
-      // 胶囊：糖霜白底，越过后换成糖果色
+      // 胶囊：磨砂玻璃白底，越过后换成糖果色
       const s = 1 + pulse * 0.09;
       ctx.save();
       ctx.translate((x0 + x1) / 2, cy);
@@ -2515,18 +2576,18 @@ class Renderer {
       ctx.translate(-(x0 + x1) / 2, -cy);
       if (on) {
         const mg = ctx.createLinearGradient(0, cy - h / 2, 0, cy + h / 2);
-        mg.addColorStop(0, shade(mCol, 0.3));
+        mg.addColorStop(0, shade(mCol, 0.32));
         mg.addColorStop(1, mCol);
         ctx.fillStyle = mg;
       } else {
-        ctx.fillStyle = 'rgba(255,255,255,0.16)';
+        ctx.fillStyle = 'rgba(255,255,255,0.30)';
       }
       this.roundRect(x0, cy - h / 2, w, h, h / 2);
       ctx.fill();
-      ctx.strokeStyle = on ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.30)';
-      ctx.lineWidth = on ? 1.6 : 1;
+      ctx.strokeStyle = on ? 'rgba(255,255,255,0.96)' : 'rgba(255,255,255,0.55)';
+      ctx.lineWidth = on ? 1.8 : 1.1;
       ctx.stroke();
-      ctx.fillStyle = on ? inkOn(mCol) : 'rgba(255,255,255,0.82)';
+      ctx.fillStyle = on ? '#FFFFFF' : 'rgba(255,255,255,0.92)';
       ctx.textAlign = 'center';
       ctx.fillText(text, (x0 + x1) / 2, cy + 0.5);
       ctx.restore();
@@ -2609,10 +2670,10 @@ class Renderer {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.font = '800 13px ui-sans-serif, system-ui, sans-serif';
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(255,255,255,0.85)';
+      ctx.lineWidth = 3.4;
+      ctx.strokeStyle = 'rgba(28,56,110,0.55)';
       ctx.strokeText(f.text, x, y);
-      ctx.fillStyle = COLORS.lime;
+      ctx.fillStyle = '#FFFFFF';
       ctx.fillText(f.text, x, y);
       ctx.restore();
     }
@@ -2626,11 +2687,11 @@ class Renderer {
     if (y < 14 || y > this.h - 8) return;
     ctx.save();
     ctx.setLineDash([2, 5]);
-    ctx.strokeStyle = 'rgba(255,210,74,0.45)';
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(20,90,170,0.55)';
+    ctx.lineWidth = 1.2;
     ctx.beginPath(); ctx.moveTo(10, y + 0.5); ctx.lineTo(this.w - 12, y + 0.5); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = 'rgba(255,228,140,0.95)';
+    ctx.fillStyle = 'rgba(255,255,255,0.95)';
     ctx.font = '700 9px ui-monospace, Consolas, monospace';
     ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
     ctx.fillText('PB ' + Math.round(cm) + ' cm', 10, y - 3);
@@ -2688,7 +2749,7 @@ class Renderer {
     const overlap = Math.min(preview.x + hw, sup.center + sup.halfW) - Math.max(preview.x - hw, sup.center - sup.halfW);
     const fit = Math.max(0, Math.min(1, overlap / (hw * 2)));
     const aligned = !!sup.support && fit > 0.55;
-    const col = aligned ? '107,240,198' : '255,111,165';
+    const col = aligned ? '12,168,128' : '255,61,110';
 
     // EXPAND：落点前先画出膨胀范围虚线框
     if (preview.buff === 'expand') {
@@ -2744,12 +2805,12 @@ class Renderer {
       const tw = ctx.measureText(label).width;
       const bx = Math.min(this.w - tw - 20, lx + 12), by = Math.max(14, ly - 26);
       this.roundRect(bx, by - 8, tw + 13, 16, 8);
-      ctx.fillStyle = 'rgba(107,240,198,0.92)';
+      ctx.fillStyle = 'rgba(16,190,145,0.95)';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+      ctx.lineWidth = 1.4;
       ctx.stroke();
-      ctx.fillStyle = '#063D2E';
+      ctx.fillStyle = '#04382A';
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
       ctx.fillText(label, bx + 6.5, by + 0.5);
     }
@@ -2767,8 +2828,8 @@ class Renderer {
     const cx = this.sx(x), cy = this.sy(y);
     const halo = Math.max(18, 0.85 * this.unit());
     const hg = ctx.createRadialGradient(cx, cy, 0, cx, cy, halo);
-    hg.addColorStop(0, 'rgba(255,111,165,0.26)');
-    hg.addColorStop(1, 'rgba(255,111,165,0)');
+    hg.addColorStop(0, 'rgba(255,226,120,0.40)');
+    hg.addColorStop(1, 'rgba(255,226,120,0)');
     ctx.fillStyle = hg;
     ctx.beginPath(); ctx.arc(cx, cy, halo, 0, Math.PI * 2); ctx.fill();
     this.drawBlock({
@@ -2847,7 +2908,7 @@ class Renderer {
     if (!lvl) return;
     const ctx = this.ctx;
     const pulse = 0.5 + 0.5 * Math.sin(performance.now() / (lvl >= 2 ? 110 : 190));
-    const rgb = lvl >= 2 ? '255,77,109' : '255,201,60';
+    const rgb = lvl >= 2 ? '255,45,80' : '255,190,20';
     const a = (lvl >= 2 ? 0.30 : 0.16) * (0.55 + pulse * 0.45);
     const g1 = ctx.createLinearGradient(0, 0, 26, 0);
     g1.addColorStop(0, 'rgba(' + rgb + ',' + a.toFixed(3) + ')');
@@ -2865,11 +2926,11 @@ class Renderer {
     const ctx = this.ctx;
     this._lang = game.lang;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    // 糖果天空 + 糖粒纹理
-    if (this.bgSky) {
-      ctx.drawImage(this.bgSky, 0, 0, this.w, this.h);
+    // 糖果世界 + 糖粒纹理
+    if (this.bgScene) {
+      ctx.drawImage(this.bgScene, 0, 0, this.w, this.h);
     } else {
-      ctx.fillStyle = COLORS.canvas0;
+      ctx.fillStyle = COLORS.canvas1;
       ctx.fillRect(0, 0, this.w, this.h);
     }
     if (this.bgPattern) {
@@ -2877,14 +2938,14 @@ class Renderer {
       ctx.fillRect(0, 0, this.w, this.h);
     }
 
-    // 顶部糖果柔光 + 四周深紫暗角
+    // 顶部暖光 + 四周柔和收边（不压成黑角）
     const g = ctx.createLinearGradient(0, 0, 0, this.h * 0.5);
-    g.addColorStop(0, 'rgba(255,150,205,0.10)');
-    g.addColorStop(1, 'rgba(255,150,205,0)');
+    g.addColorStop(0, 'rgba(255,240,190,0.14)');
+    g.addColorStop(1, 'rgba(255,240,190,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, this.w, this.h * 0.5);
-    const vg = ctx.createRadialGradient(this.w / 2, this.h * 0.45, this.h * 0.2, this.w / 2, this.h * 0.5, this.h * 0.95);
-    vg.addColorStop(0, 'rgba(43,17,74,0)');
-    vg.addColorStop(1, 'rgba(43,17,74,0.42)');
+    const vg = ctx.createRadialGradient(this.w / 2, this.h * 0.42, this.h * 0.28, this.w / 2, this.h * 0.5, this.h * 0.98);
+    vg.addColorStop(0, 'rgba(18,58,94,0)');
+    vg.addColorStop(1, 'rgba(18,58,94,0.26)');
     ctx.fillStyle = vg; ctx.fillRect(0, 0, this.w, this.h);
 
     // 倾斜预警：边缘先染色，和支点一起提示
@@ -3139,26 +3200,106 @@ function shareImage(g) {
   const c = document.createElement('canvas');
   c.width = 1080; c.height = 1350;
   const x = c.getContext('2d');
-  const bg0 = x.createLinearGradient(0, 0, 1080 * 0.3, 1350);
-  bg0.addColorStop(0, COLORS.canvas0);
-  bg0.addColorStop(0.55, '#4A1568');
-  bg0.addColorStop(1, COLORS.canvas1);
-  x.fillStyle = bg0; x.fillRect(0, 0, 1080, 1350);
-  // 散景糖果光斑
-  const bokeh = ['rgba(255,111,165,0.30)', 'rgba(92,200,255,0.24)', 'rgba(95,227,192,0.20)',
-                 'rgba(255,210,74,0.18)', 'rgba(185,140,255,0.26)'];
-  for (let i = 0; i < 14; i++) {
-    const bxx = (i * 271 + 120) % 1080, byy = (i * 437 + 90) % 1350;
-    const br = 60 + (i % 5) * 45;
-    const bg2 = x.createRadialGradient(bxx, byy, 0, bxx, byy, br);
-    bg2.addColorStop(0, bokeh[i % bokeh.length]);
-    bg2.addColorStop(1, 'rgba(255,255,255,0)');
-    x.fillStyle = bg2;
-    x.beginPath(); x.arc(bxx, byy, br, 0, Math.PI * 2); x.fill();
+
+  // 糖果天空 + 阳光
+  const sky = x.createLinearGradient(0, 0, 1080 * 0.2, 1350);
+  sky.addColorStop(0, '#0F7FD6');
+  sky.addColorStop(0.30, '#37ABEC');
+  sky.addColorStop(0.62, '#9BE3FB');
+  sky.addColorStop(1, '#ECF9EA');
+  x.fillStyle = sky; x.fillRect(0, 0, 1080, 1350);
+  const halo = x.createRadialGradient(180, 120, 0, 180, 120, 620);
+  halo.addColorStop(0, 'rgba(255,252,224,0.92)');
+  halo.addColorStop(0.18, 'rgba(255,240,170,0.34)');
+  halo.addColorStop(1, 'rgba(255,240,170,0)');
+  x.fillStyle = halo; x.fillRect(0, 0, 1080, 1350);
+
+  // 彩糖山丘：远紫蓝 / 中薄荷 / 近草莓（顶边白糖霜）
+  const hill = (cx, base, rx, ry, top, bottom, frost) => {
+    const hg = x.createLinearGradient(0, base - ry, 0, base);
+    hg.addColorStop(0, top);
+    hg.addColorStop(1, bottom);
+    x.beginPath();
+    x.ellipse(cx, base, rx, ry, 0, Math.PI, Math.PI * 2);
+    x.fillStyle = hg;
+    x.fill();
+    if (frost) {
+      x.strokeStyle = frost;
+      x.lineWidth = 3.5;
+      x.stroke();
+    }
+  };
+  hill(210, 900, 320, 165, '#C6D8FF', '#93A9F0', null);
+  hill(660, 906, 270, 130, '#A8F2D6', '#46C7A0', null);
+  hill(980, 898, 330, 175, '#FFC2DD', '#FF7DB0', 'rgba(255,255,255,0.94)');
+  hill(430, 930, 230, 105, '#FFC2DD', '#FF7DB0', 'rgba(255,255,255,0.94)');
+  hill(830, 926, 250, 112, '#FFC2DD', '#FF7DB0', 'rgba(255,255,255,0.94)');
+
+  // 草地
+  const grass = x.createLinearGradient(0, 880, 0, 1350);
+  grass.addColorStop(0, '#63E0A6');
+  grass.addColorStop(0.22, '#3FCE8C');
+  grass.addColorStop(0.58, '#1FAE73');
+  grass.addColorStop(1, '#0B7A51');
+  x.fillStyle = grass; x.fillRect(0, 880, 1080, 470);
+  x.save();
+  x.globalAlpha = 0.10;
+  x.fillStyle = '#FFFFFF';
+  for (let i = 0; i < 8; i++) x.fillRect(0, 880 + i * 59, 1080, 32);
+  x.restore();
+  const pool = x.createRadialGradient(540, 1050, 0, 540, 1050, 460);
+  pool.addColorStop(0, 'rgba(255,250,200,0.34)');
+  pool.addColorStop(1, 'rgba(255,250,200,0)');
+  x.fillStyle = pool; x.fillRect(0, 880, 1080, 470);
+
+  // 棒棒糖树：站在地平线上
+  const treeCols = ['#FF6FA5', '#FFC93C', '#9B6BFF', '#FF8A3D', '#3FD9A4', '#5CC8F5'];
+  const lollipop = (tx, ty, r, col) => {
+    x.lineCap = 'round';
+    x.strokeStyle = 'rgba(255,255,255,0.94)';
+    x.lineWidth = Math.max(1.6, r * 0.2);
+    x.beginPath(); x.moveTo(tx, ty); x.lineTo(tx, ty - r * 0.95); x.stroke();
+    const tg = x.createRadialGradient(tx - r * 0.34, ty - r * 1.64, r * 0.06, tx, ty - r * 1.30, r);
+    tg.addColorStop(0, shade(col, 0.52));
+    tg.addColorStop(0.42, col);
+    tg.addColorStop(1, shade(col, -0.32));
+    x.fillStyle = tg;
+    x.beginPath(); x.arc(tx, ty - r * 1.30, r, 0, Math.PI * 2); x.fill();
+    x.strokeStyle = 'rgba(255,255,255,0.92)';
+    x.lineWidth = Math.max(1.3, r * 0.13);
+    x.beginPath(); x.arc(tx, ty - r * 1.30, r, 0, Math.PI * 2); x.stroke();
+    x.fillStyle = 'rgba(255,255,255,0.88)';
+    x.beginPath();
+    x.ellipse(tx - r * 0.32, ty - r * 1.66, r * 0.26, r * 0.17, -0.5, 0, Math.PI * 2);
+    x.fill();
+  };
+  const treeSpots = [0.06, 0.13, 0.21, 0.79, 0.88, 0.95];
+  for (let i = 0; i < treeSpots.length; i++) {
+    const tx = treeSpots[i] * 1080;
+    const r = 17 + (i % 3) * 7;
+    lollipop(tx, 892 + (i % 2) * 8, r, treeCols[i % treeCols.length]);
   }
-  const g2 = x.createRadialGradient(540, -140, 0, 540, -140, 950);
-  g2.addColorStop(0, 'rgba(255,225,250,0.24)'); g2.addColorStop(1, 'rgba(255,225,250,0)');
-  x.fillStyle = g2; x.fillRect(0, 0, 1080, 1350);
+
+  // 飘浮糖球
+  const orbCols = ['#FF6FA5', '#FFC93C', '#9B6BFF', '#3FD9A4', '#FF8A3D', '#5CC8F5'];
+  for (let i = 0; i < 10; i++) {
+    const ox = (i * 271 + 90) % 1080, oy = (i * 337 + 60) % 780;
+    const orr = 16 + (i % 4) * 13;
+    const col = orbCols[i % orbCols.length];
+    const og = x.createRadialGradient(ox - orr * 0.35, oy - orr * 0.4, orr * 0.1, ox, oy, orr);
+    og.addColorStop(0, shade(col, 0.5));
+    og.addColorStop(0.45, col);
+    og.addColorStop(1, shade(col, -0.3));
+    x.globalAlpha = 0.6;
+    x.fillStyle = og;
+    x.beginPath(); x.arc(ox, oy, orr, 0, Math.PI * 2); x.fill();
+    x.globalAlpha = 0.85;
+    x.fillStyle = 'rgba(255,255,255,0.9)';
+    x.beginPath();
+    x.ellipse(ox - orr * 0.34, oy - orr * 0.40, orr * 0.24, orr * 0.16, -0.5, 0, Math.PI * 2);
+    x.fill();
+    x.globalAlpha = 1;
+  }
 
   const snaps = g.finalSnapshots || [];
   if (snaps.length) {
@@ -3172,18 +3313,31 @@ function shareImage(g) {
     const ppu = Math.min(230, (bottom - topLimit) / Math.max(1.8, maxY - minY),
                          760 / Math.max(1.2, maxX - minX));
     const cx = (minX + maxX) / 2;      // 按塔身包围盒水平居中
+    // 草地接触阴影
+    const shw = 3.4 * ppu;
+    const shg = x.createRadialGradient(540, bottom + 10, 0, 540, bottom + 10, shw / 2);
+    shg.addColorStop(0, 'rgba(6,58,44,0.42)');
+    shg.addColorStop(1, 'rgba(6,58,44,0)');
+    x.fillStyle = shg;
+    x.beginPath();
+    x.ellipse(540, bottom + 10, shw / 2, shw / 9, 0, 0, Math.PI * 2);
+    x.fill();
     // 跷跷板底座：糖果棒
-    const beamH = Math.min(20, Math.max(7, 0.16 * ppu));
-    x.fillStyle = 'rgba(58,20,92,0.45)';
-    x.fillRect(540 - 1.55 * ppu, bottom + 3, 3.1 * ppu, beamH);
+    const beamH = Math.min(22, Math.max(8, 0.16 * ppu));
+    x.fillStyle = 'rgba(58,30,100,0.28)';
+    x.fillRect(540 - 1.55 * ppu, bottom + 4, 3.1 * ppu, beamH);
     const bgrad = x.createLinearGradient(0, bottom, 0, bottom + beamH);
     bgrad.addColorStop(0, '#FFFFFF');
-    bgrad.addColorStop(0.4, '#FFC7E2');
-    bgrad.addColorStop(1, '#FF7FB6');
+    bgrad.addColorStop(0.32, '#FFC7E2');
+    bgrad.addColorStop(1, '#FF5FA8');
     x.fillStyle = bgrad;
     x.fillRect(540 - 1.55 * ppu, bottom, 3.1 * ppu, beamH);
+    x.strokeStyle = 'rgba(255,255,255,0.95)';
+    x.lineWidth = 3;
+    x.strokeRect(540 - 1.55 * ppu, bottom, 3.1 * ppu, beamH);
     x.fillStyle = '#FFFFFF';
     x.fillRect(540 - 0.04 * ppu, bottom - 3, Math.max(2, 0.07 * ppu), 6);
+    // 塔身：糖果块 + 白壳 + 暗轮廓
     for (const s of snaps) {
       x.beginPath();
       for (let i = 0; i < s.points.length; i++) {
@@ -3192,12 +3346,18 @@ function shareImage(g) {
         i ? x.lineTo(px, py) : x.moveTo(px, py);
       }
       x.closePath();
-      x.fillStyle = BLOCK_PALETTE[(s.colorSlot || 0) % BLOCK_PALETTE.length];
-      x.globalAlpha = 0.95; x.fill(); x.globalAlpha = 1;
-      // 白色糖霜边
-      x.strokeStyle = 'rgba(255,255,255,0.92)';
-      x.lineWidth = Math.max(3, 0.05 * ppu);
+      const col = BLOCK_PALETTE[(s.colorSlot || 0) % BLOCK_PALETTE.length];
+      const bgc = x.createLinearGradient(0, bottom - maxY * ppu, 0, bottom);
+      bgc.addColorStop(0, shade(col, 0.35));
+      bgc.addColorStop(1, shade(col, -0.18));
+      x.fillStyle = bgc;
+      x.fill();
+      x.strokeStyle = 'rgba(38,18,66,0.5)';
+      x.lineWidth = Math.max(5, 0.07 * ppu);
       x.lineJoin = 'round';
+      x.stroke();
+      x.strokeStyle = 'rgba(255,255,255,0.97)';
+      x.lineWidth = Math.max(3, 0.045 * ppu);
       x.stroke();
     }
   }
@@ -3205,21 +3365,24 @@ function shareImage(g) {
   x.textAlign = 'center';
   x.font = '800 130px ui-sans-serif, system-ui, sans-serif';
   x.lineJoin = 'round';
-  x.lineWidth = 12;
-  x.strokeStyle = 'rgba(255,255,255,0.9)';
+  x.lineWidth = 14;
+  x.strokeStyle = 'rgba(255,255,255,0.95)';
   x.strokeText(Math.round(g.finalHeightCm) + ' cm', 540, 250);
-  x.fillStyle = COLORS.amber;
+  x.fillStyle = '#2A1A4E';
   x.fillText(Math.round(g.finalHeightCm) + ' cm', 540, 250);
-  x.fillStyle = COLORS.inkDim;
+  x.fillStyle = 'rgba(30,58,110,0.85)';
   x.font = '600 40px ui-sans-serif, system-ui, sans-serif';
   const mode = g.mode === 'daily' ? 'Daily ' + g.dayId + ' (r' + RULES_VERSION + ')' : 'Endless Sandbox';
   x.fillText(mode, 540, 310);
-  x.fillStyle = COLORS.ink;
-  x.font = '700 44px ui-sans-serif, system-ui, sans-serif';
-  x.fillText(endingName(g.ending, g.lang) + ' · ' + g.placed + (g.mode === 'daily' ? '/12' : '') + ' blocks', 540, 1140);
-  x.fillStyle = COLORS.inkDim;
+  x.fillStyle = '#FFFFFF';
+  x.font = '700 46px ui-sans-serif, system-ui, sans-serif';
+  x.lineWidth = 8;
+  x.strokeStyle = 'rgba(20,60,110,0.45)';
+  x.strokeText(endingName(g.ending, g.lang) + ' · ' + g.placed + (g.mode === 'daily' ? '/12' : '') + ' blocks', 540, 1150);
+  x.fillText(endingName(g.ending, g.lang) + ' · ' + g.placed + (g.mode === 'daily' ? '/12' : '') + ' blocks', 540, 1150);
+  x.fillStyle = 'rgba(255,255,255,0.92)';
   x.font = '600 30px ui-sans-serif, system-ui, sans-serif';
-  x.fillText('buffnook.com', 540, 1240);
+  x.fillText('buffnook.com', 540, 1250);
 
   c.toBlob((blob) => {
     if (!blob) return;

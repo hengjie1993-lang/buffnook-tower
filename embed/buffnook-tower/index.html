@@ -642,6 +642,244 @@ html.embed-mode { --topbar: 48px; }
   }
   .embed-mode .topbar .s-label { font-size: 9px; letter-spacing: .06em; }
 }
+
+/* ============================================================
+   BuffNook Tower · v2 视觉收口
+   暖纸 + 墨线 + 搪瓷质感；去掉标定台 / 仪表盘语汇。
+   ============================================================ */
+:root {
+  --canvas-0: #141110;
+  --canvas-1: #1E1916;
+  --warn-y: #E8C24A;
+  --ok-lime: #C6E03A;
+}
+
+/* 数字防抖：所有会跳动的数值强制等宽数字 */
+.statbar, .s-value, .s-label, .countdown, .p-meta, .p-big,
+.r-score, .r-ratio, .cmp-labels, .lock-sub, .next-name {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+.s-value { letter-spacing: 0; }
+.countdown { font-family: var(--mono); font-size: 10px; letter-spacing: .02em; }
+
+/* ---------- NOW DROPPING / NEXT UP：图标 + 一个词 ---------- */
+.next-card {
+  width: 170px;
+  gap: 9px;
+  padding: 8px 10px 8px 7px;
+  background: rgba(20, 17, 16, 0.80);
+  border-color: rgba(237, 230, 218, 0.10);
+  border-radius: 14px;
+}
+.next-label { font-size: 8px; letter-spacing: .16em; }
+.next-name {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: .07em;
+  color: var(--ink-dim);
+  background: rgba(237, 230, 218, 0.07);
+  border: 1px solid rgba(237, 230, 218, 0.12);
+}
+.next-name.buff-glue   { color: #F0C75E; border-color: rgba(240, 199, 94, .45);  background: rgba(240, 199, 94, .12); }
+.next-name.buff-lead   { color: #DCD3C5; border-color: rgba(220, 211, 197, .40); background: rgba(220, 211, 197, .09); }
+.next-name.buff-float  { color: #9BDCEC; border-color: rgba(155, 220, 236, .45); background: rgba(155, 220, 236, .12); }
+.next-name.buff-ice    { color: #CDEEF5; border-color: rgba(205, 238, 245, .45); background: rgba(205, 238, 245, .12); }
+.next-name.buff-expand { color: var(--ok-lime); border-color: rgba(198, 224, 58, .45); background: rgba(198, 224, 58, .10); }
+.next-line { margin-top: 6px; padding-top: 5px; gap: 5px; }
+.next-line-label { font-size: 8px; }
+.next-next {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  color: var(--ink-dim);
+}
+.next-next.buff-glue   { color: #F0C75E; }
+.next-next.buff-lead   { color: #DCD3C5; }
+.next-next.buff-float  { color: #9BDCEC; }
+.next-next.buff-ice    { color: #CDEEF5; }
+.next-next.buff-expand { color: var(--ok-lime); }
+
+/* ---------- 止盈按钮状态机：弱灰 → 高亮琥珀 ---------- */
+.keycap.lock { width: 136px; flex: 0 0 136px; }
+.keycap.lock.ready {
+  color: #1B1714;
+  background: linear-gradient(180deg, #F5AC57, var(--amber));
+  border-color: #F7B868;
+  box-shadow: 0 3px 0 var(--amber-deep), inset 0 1px 0 rgba(255, 255, 255, .40), 0 0 22px rgba(232, 150, 58, .24);
+  animation: bankGlow 1.8s ease-in-out infinite;
+}
+@keyframes bankGlow { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.07); } }
+.keycap.lock.ready .lock-title { color: #1B1714; }
+.keycap.lock.ready .lock-sub { display: block; color: rgba(27, 23, 20, .74); }
+.keycap.lock.locking {
+  color: var(--ink);
+  border-color: var(--warn-y);
+  box-shadow: 0 3px 0 #6E5A16, inset 0 1px 0 rgba(255, 255, 255, .06);
+}
+.keycap.lock.locking .lock-title { color: var(--warn-y); }
+.lock-bar {
+  display: none;
+  height: 3px;
+  margin-top: 5px;
+  border-radius: 999px;
+  background: rgba(237, 230, 218, .16);
+  overflow: hidden;
+}
+.keycap.lock.locking .lock-bar { display: block; }
+.lock-bar i { display: block; height: 100%; width: 0; background: var(--warn-y); border-radius: 999px; }
+
+/* ---------- 结算：对比纪念卡 ---------- */
+.panel { padding-top: 20px; }
+.p-back {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(237, 230, 218, .14);
+  background: rgba(24, 20, 17, .55);
+  color: var(--ink-dim);
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color .15s, border-color .15s, background .15s;
+}
+.p-back:hover { color: var(--ink); border-color: rgba(237, 230, 218, .3); background: rgba(237, 230, 218, .08); }
+
+.r-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-right: 92px;
+}
+.r-chip {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  border: 1px solid;
+}
+.r-chip.banked    { color: var(--ok-lime); border-color: rgba(198, 224, 58, .45); background: rgba(198, 224, 58, .10); }
+.r-chip.collapsed { color: var(--warn);   border-color: rgba(232, 116, 94, .45); background: rgba(232, 116, 94, .10); }
+.r-chip.completed { color: var(--amber);  border-color: rgba(232, 150, 58, .45); background: rgba(232, 150, 58, .10); }
+.r-mode { margin-left: auto; font-size: 10px; color: var(--ink-dim); text-align: right; line-height: 1.35; }
+
+.r-score {
+  font-family: var(--mono);
+  font-size: 52px;
+  font-weight: 700;
+  letter-spacing: -.035em;
+  line-height: 1;
+  color: var(--ink);
+  margin: 12px 0 5px;
+}
+.r-score .u { font-size: 19px; color: var(--ink-dim); margin-left: 5px; letter-spacing: 0; }
+.r-ratio { font-size: 11.5px; color: var(--ink-dim); line-height: 1.5; }
+.r-ratio b { color: var(--ink); font-weight: 700; }
+.r-ratio .down { color: var(--warn); }
+
+.cmp-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+  font-size: 10.5px;
+  color: var(--ink-dim);
+}
+.cmp-labels b { color: var(--ink); font-weight: 700; }
+.cmp-track {
+  position: relative;
+  height: 12px;
+  margin: 6px 0 8px;
+  border-radius: 999px;
+  background: rgba(237, 230, 218, .07);
+  overflow: hidden;
+}
+.cmp-track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; }
+.cmp-peak { background: repeating-linear-gradient(90deg, rgba(237, 230, 218, .26) 0 5px, rgba(237, 230, 218, .10) 5px 10px); }
+.cmp-locked { background: linear-gradient(90deg, var(--amber), #F5AC57); }
+.r-note { font-size: 10.5px; color: var(--ink-dim); line-height: 1.5; }
+
+/* Buff 徽章墙 */
+.r-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 15px; }
+.badge-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 26px;
+  padding: 0 9px 0 4px;
+  border-radius: 999px;
+  border: 1px solid;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .05em;
+}
+.badge-chip i {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-style: normal;
+  font-size: 9.5px;
+  background: rgba(0, 0, 0, .28);
+}
+.badge-chip b { font-weight: 700; opacity: .75; font-variant-numeric: tabular-nums; }
+.badge-chip.buff-glue   { color: #F0C75E; border-color: rgba(240, 199, 94, .40);  background: rgba(240, 199, 94, .09); }
+.badge-chip.buff-lead   { color: #DCD3C5; border-color: rgba(220, 211, 197, .36); background: rgba(220, 211, 197, .08); }
+.badge-chip.buff-float  { color: #9BDCEC; border-color: rgba(155, 220, 236, .40); background: rgba(155, 220, 236, .09); }
+.badge-chip.buff-ice    { color: #CDEEF5; border-color: rgba(205, 238, 245, .40); background: rgba(205, 238, 245, .09); }
+.badge-chip.buff-expand { color: var(--ok-lime); border-color: rgba(198, 224, 58, .40); background: rgba(198, 224, 58, .09); }
+
+.r-actions { display: grid; gap: 7px; margin-top: 17px; }
+.p-btn.accent {
+  border-color: rgba(232, 150, 58, .55);
+  color: var(--amber);
+  background: rgba(232, 150, 58, .10);
+  font-weight: 700;
+}
+.p-btn.accent:hover { background: rgba(232, 150, 58, .17); }
+.p-btn.ghost { color: var(--ink-dim); }
+
+/* 矮屏双列：结果卡的新结构也要分列 */
+@media (max-height: 640px) and (min-width: 640px) {
+  .panel > .r-head, .panel > .r-score, .panel > .r-ratio,
+  .panel > .r-compare, .panel > .r-badges { grid-column: 1; }
+  .panel > .r-actions { grid-column: 2; }
+  .r-score { font-size: 38px; }
+}
+
+/* ---------- 移动端：单手视口，触控热区不被挤压 ---------- */
+@media (max-width: 720px) {
+  .next-card { width: 150px; transform: scale(.94); transform-origin: top left; }
+  .keycap.lock { width: 122px; flex: 0 0 122px; }
+  .r-score { font-size: 44px; }
+  .r-head { padding-right: 84px; }
+  .p-back { top: 12px; right: 12px; height: 30px; }
+}
+@media (max-height: 620px) {
+  .next-card { transform: scale(.86); }
+}
+.embed-mode .workbench {
+  padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+}
+.embed-mode .controls { padding-bottom: env(safe-area-inset-bottom, 0px); }
 </style>
 </head>
 <body>
@@ -712,8 +950,7 @@ html.embed-mode { --topbar: 48px; }
         <canvas id="next-canvas" aria-hidden="true"></canvas>
         <div class="next-body">
           <span class="next-label" id="t-next">Now dropping</span>
-          <b class="next-name" id="next-name">Beam</b>
-          <span class="next-buff" id="next-buff">Plain block</span>
+          <b class="next-name" id="next-name">PLAIN</b>
           <div class="next-line">
             <span class="next-line-label" id="t-nextline">Next up</span>
             <b class="next-next" id="next-next-name">—</b>
@@ -738,6 +975,7 @@ html.embed-mode { --topbar: 48px; }
       <button class="keycap lock" id="btn-lock" type="button" disabled>
         <span class="lock-title"><span aria-hidden="true">🔒</span> <span id="t-lock">Bank it</span></span>
         <span class="lock-sub" id="lock-sub"></span>
+        <span class="lock-bar" aria-hidden="true"><i id="lock-bar-fill"></i></span>
       </button>
     </div>
     <p class="keys" id="t-keys">← → aim · Q E rotate · Space drop · L bank · P pause</p>
@@ -793,8 +1031,8 @@ html.embed-mode { --topbar: 48px; }
         <article class="buff-card lead">
           <span class="buff-glyph">Pb</span>
           <h3 class="lang-en">Heavy Lead</h3><h3 class="lang-zh">3× 铅块</h3>
-          <p class="lang-en">Three times denser, four rivets and a steel-gray shell. It slams the beam down on its side.</p>
-          <p class="lang-zh">密度 3 倍，铁灰铆钉外壳。落在一侧就把跷跷板狠狠压沉，是配重博弈的关键。</p>
+          <p class="lang-en">Three times denser, a heavy enamel shell and a deep shadow. It slams the beam down on its side.</p>
+          <p class="lang-zh">密度 3 倍，厚重搪瓷外壳与深沉阴影。落在一侧就把跷跷板狠狠压沉，是配重博弈的关键。</p>
           <span class="buff-tag lang-en">Favorable</span><span class="buff-tag lang-zh">增益</span>
         </article>
         <article class="buff-card float">
@@ -807,15 +1045,15 @@ html.embed-mode { --topbar: 48px; }
         <article class="buff-card ice">
           <span class="buff-glyph">*</span>
           <h3 class="lang-en">Ice Block</h3><h3 class="lang-zh">滑溜冰块</h3>
-          <p class="lang-en">Ice-blue gloss stripes and almost zero friction. It will slide, spin and take the tower with it.</p>
-          <p class="lang-zh">冰蓝高光斜条纹，摩擦系数接近零。它会滑动、打转，并带着整座塔一起走。</p>
+          <p class="lang-en">Translucent ice-blue refraction, a glossy rim and almost zero friction. It will slide, spin and take the tower with it.</p>
+          <p class="lang-zh">冰蓝半透折射质感，边缘高光，摩擦系数接近零。它会滑动、打转，并带着整座塔一起走。</p>
           <span class="buff-tag lang-en">Risky</span><span class="buff-tag lang-zh">风险</span>
         </article>
         <article class="buff-card expand">
           <span class="buff-glyph">+</span>
           <h3 class="lang-en">Expand</h3><h3 class="lang-zh">膨胀块</h3>
-          <p class="lang-en">Acid-lime with outward arrows. Swells 35% about 0.8 s after it lands — a wide cap, or a slow-motion explosion.</p>
-          <p class="lang-zh">酸柠绿配向外扩张箭头。落地约 0.8 秒后肉眼可见地膨胀 35%——可以当宽帽檐，也可能变成慢动作爆炸。</p>
+          <p class="lang-en">Acid-lime with outward arrows. Swells 35% about 0.8 s after it lands — the dashed outline on the bench shows the range it will cover before you drop it.</p>
+          <p class="lang-zh">酸柠绿配向外扩张箭头。落地约 0.8 秒后肉眼可见地膨胀 35%——落点前的虚线框，就是它将要覆盖的范围。</p>
           <span class="buff-tag lang-en">Risky</span><span class="buff-tag lang-zh">风险</span>
         </article>
       </div>
@@ -918,8 +1156,8 @@ const PLINTH_TOP = -0.94;      // 实验台基座顶面
 const MILESTONES = [
   { cm: 80, en: 'Coffee Mug', zh: '咖啡杯' },
   { cm: 160, en: 'Office Cat', zh: '办公猫' },
-  { cm: 250, en: 'Bicycle', zh: '自行车' },
-  { cm: 380, en: 'Giraffe', zh: '长颈鹿' },
+  { cm: 258, en: 'Bicycle', zh: '自行车' },
+  { cm: 388, en: 'Giraffe', zh: '长颈鹿' },
   { cm: 550, en: 'Street Lamp', zh: '路灯' },
   { cm: 750, en: 'Double-decker', zh: '双层巴士' },
   { cm: 1000, en: 'Office Block', zh: '办公楼' }
@@ -929,7 +1167,9 @@ const COLORS = {
   bg0: '#1B1714', bg1: '#26201B', ink: '#EDE6DA', inkDim: '#B3A99A',
   amber: '#E8963A', lime: '#C6E03A', warn: '#E8745E',
   lead: '#6E6A63', ice: '#CBD2D2', float: '#A9C7D6',
-  line: '#4A4038', shadow: '#100D0B'
+  line: '#4A4038', shadow: '#100D0B',
+  // v2：画布内部深暖炭底色 + 暖色胶囊标尺
+  canvas0: '#141110', canvas1: '#1E1916', warm: '#F0C75E', warnY: '#E8C24A'
 };
 
 // 积木轮换配色：暖骨白 / 琥珀橙 / 酸柠绿 / 哑光石板蓝
@@ -1057,21 +1297,27 @@ const TILT_POOL = [15, 15, 15, 30, 30, -15, -15, -15, -30, -30, 45, -45];
 
 /* ---------- Buff 库 ---------- */
 // body：Buff 专属主体色（一眼分辨）；badge：积木上的醒目标签
+// wordEn/wordZh：UI 上的唯一短标签；symbol：战绩文本里的符号
 const BUFFS = {
-  glue:   { id: 'glue',   en: 'Sticky Glue', zh: '强力胶', glyph: 'G', favorable: true,  tone: 'lime',
-            body: '#E0A32E', edge: '#FFE7A6', badgeEn: 'GLUE', badgeZh: '粘合',
+  glue:   { id: 'glue',   en: 'Sticky Glue', zh: '强力胶', glyph: 'G', symbol: '🧲', favorable: true,  tone: 'lime',
+            body: '#E3A63A', edge: '#FFE7A6', badgeEn: 'GLUE', badgeZh: '粘合',
+            wordEn: 'GLUE', wordZh: '胶水',
             hintEn: 'Welds to the block it lands on', hintZh: '落地立即粘死下方积木' },
-  lead:   { id: 'lead',   en: 'Heavy Lead',  zh: '铅块', glyph: 'Pb', favorable: true, tone: 'lead',
-            body: '#5C5955', edge: '#8E8981', badgeEn: '3× LEAD', badgeZh: '3× 铅块',
+  lead:   { id: 'lead',   en: 'Heavy Lead',  zh: '铅块', glyph: 'Pb', symbol: '⚙', favorable: true, tone: 'lead',
+            body: '#6F6659', edge: '#B9B0A2', badgeEn: 'HEAVY', badgeZh: '重铅',
+            wordEn: 'HEAVY', wordZh: '重铅',
             hintEn: '3× denser — sinks the beam', hintZh: '3 倍重量，压沉跷跷板' },
-  float:  { id: 'float',  en: 'Helium Float',zh: '反重力浮块', glyph: 'He', favorable: true, tone: 'float',
-            body: '#8CD3E6', edge: '#E4F7FD', badgeEn: 'FLOAT', badgeZh: '浮块',
+  float:  { id: 'float',  en: 'Helium Float',zh: '反重力浮块', glyph: 'He', symbol: '🎈', favorable: true, tone: 'float',
+            body: '#8FD6EA', edge: '#E4F7FD', badgeEn: 'FLOAT', badgeZh: '浮力',
+            wordEn: 'FLOAT', wordZh: '浮力',
             hintEn: 'Floats upward, 80% lighter', hintZh: '上浮 80%，轻到会飘' },
-  ice:    { id: 'ice',    en: 'Ice Block',   zh: '滑溜冰块', glyph: '*', favorable: false, tone: 'ice',
-            body: '#B4D4E4', edge: '#F0FBFF', badgeEn: 'ICE', badgeZh: '冰块',
+  ice:    { id: 'ice',    en: 'Ice Block',   zh: '滑溜冰块', glyph: '*', symbol: '❄', favorable: false, tone: 'ice',
+            body: '#B9DCEB', edge: '#F0FBFF', badgeEn: 'ICE', badgeZh: '冰',
+            wordEn: 'ICE', wordZh: '冰',
             hintEn: 'Near-zero friction — very slippery', hintZh: '几乎零摩擦，超滑' },
-  expand: { id: 'expand', en: 'Expand',      zh: '膨胀块', glyph: '+', favorable: false, tone: 'amber',
+  expand: { id: 'expand', en: 'Expand',      zh: '膨胀块', glyph: '+', symbol: '⤢', favorable: false, tone: 'amber',
             body: '#C6E03A', edge: '#EDF9A8', badgeEn: 'EXPAND', badgeZh: '膨胀',
+            wordEn: 'EXPAND', wordZh: '膨胀',
             hintEn: 'Swells 35% after 0.8 seconds', hintZh: '落地 0.8 秒后膨胀 35%' }
 };
 const BUFF_IDS = Object.keys(BUFFS);
@@ -1157,7 +1403,7 @@ const I18N = {
     nowBank: 'If bank now', ifFall: 'If it falls', tapDrop: 'Tap to drop',
     tapStart: 'Tap / click to drop', dragHint: 'Drag to aim, release to drop',
     ended: 'Run over', locked: 'Banked', collapsed: 'Collapsed', completed: 'Completed',
-    playAgain: 'Play again', backMenu: 'Modes', shareText: 'Copy result',
+    playAgain: 'Play again', backMenu: 'Modes', shareText: 'Copy Result',
     shareImage: 'Save image', share: 'Share', copied: 'Copied',
     restart: 'Retry', utcReset: 'Next set in', localTime: 'local',
     tooSoon: 'Need 3 blocks to bank', unstable: 'Tower not steady',
@@ -1166,7 +1412,13 @@ const I18N = {
     confirmReset: 'Erase all local progress?', keyHint: '← → aim · Q E rotate · Space drop · L bank · P pause',
     goto: 'Play at buffnook.com', frameBlocked: 'This game must be played on buffnook.com',
     reduced: 'Reduced motion', auto: 'Auto', on: 'On', off: 'Off',
-    buffNone: 'No buff', tabAim: 'Aim'
+    buffNone: 'No buff', tabAim: 'Aim',
+    // v2
+    plainWord: 'PLAIN', bankPreview: 'Lock ≈', aligned: 'ALIGNED',
+    peakLabel: 'Peak', lockedLabel: 'Locked', kept: 'kept', vsPeak: 'vs peak',
+    collapseNote: 'Collapsed before you banked', lockFailNote: 'Collapsed while confirming the lock',
+    bankedNote: 'Height locked in full',
+    goBack: 'Go back', sandboxRun: 'Sandbox', dailyRun: 'Daily challenge'
   },
   'zh-CN': {
     title: 'BuffNook 高塔', tagline: '盖得高，更要懂得收手。',
@@ -1194,7 +1446,13 @@ const I18N = {
     confirmReset: '确定清空全部本地进度？', keyHint: '← → 移动 · Q E 旋转 · 空格 放下 · L 锁定 · P 暂停',
     goto: '前往 buffnook.com 游玩', frameBlocked: '请在 buffnook.com 游玩本游戏',
     reduced: '减少动效', auto: '自动', on: '开', off: '关',
-    buffNone: '无 Buff', tabAim: '瞄准'
+    buffNone: '无 Buff', tabAim: '瞄准',
+    // v2
+    plainWord: '普通', bankPreview: '锁定 ≈', aligned: '已对齐',
+    peakLabel: '最高摸到', lockedLabel: '实际锁定', kept: '保留', vsPeak: '较峰值',
+    collapseNote: '未封顶即坠塌', lockFailNote: '确认锁定时坠塌',
+    bankedNote: '高度已全额锁定',
+    goBack: '返回', sandboxRun: '沙盒', dailyRun: '每日挑战'
   }
 };
 
@@ -1203,6 +1461,11 @@ function buffName(id, lang) {
 }
 function buffHint(id, lang) {
   return BUFFS[id] ? (lang === 'zh-CN' ? BUFFS[id].hintZh : BUFFS[id].hintEn) : '';
+}
+// UI 上的唯一短标签：GLUE / HEAVY / FLOAT / ICE / EXPAND
+function buffWord(id, lang) {
+  if (!BUFFS[id]) return '';
+  return lang === 'zh-CN' ? BUFFS[id].wordZh : BUFFS[id].wordEn;
 }
 function shapeName(id, lang) {
   const s = SHAPES.find((x) => x.id === id);
@@ -1329,6 +1592,7 @@ class TowerWorld {
       // 焊点信息供渲染层画出金色连接线：只挂在较高的一块上，避免重复绘制
       const upper = pa.y >= pb.y ? a : b;
       upper.weld = { x: anchor.x, y: anchor.y };
+      upper.weldAt = performance.now();
       this.events.push({ type: 'buffTriggered', buff: 'glue', block: b });
     }
     this.pendingGlue.length = 0;
@@ -1379,13 +1643,28 @@ class TowerWorld {
   step(dt) {
     this.events.length = 0;
     this.time += dt;
+    // 记录落地前的竖直速度：用来判断“刚刚砸到支撑面”
+    for (const b of this.blocks) b._prevVy = b.body.getLinearVelocity().y;
     this._applyBuffs(dt);
     // 支点回正力矩：小偏差 → 小倾斜，大偏差才压到限位，手感更可读
     if (this.beam) this.beam.applyTorque(-this.beam.getAngle() * BEAM_SPRING);
     this.world.step(dt, 8, 3);
+    this._detectLanding();
     this._applyGlue();
     this._cull();
     return this.events;
+  }
+
+  // 刚砸到支撑面：抛一次落地事件（压缩回弹 + 碎屑 + 音效）
+  _detectLanding() {
+    for (const b of this.blocks) {
+      if (b.landed || b._prevVy === undefined) continue;
+      const vy = b.body.getLinearVelocity().y;
+      if (b._prevVy < -1.1 && vy > -0.28) {
+        b.landed = true;
+        this.events.push({ type: 'blockLanded', block: b });
+      }
+    }
   }
 
   // 坠落/出界的积木直接移除：跷跷板上滑落不再等于整局结束
@@ -1501,6 +1780,9 @@ class Renderer {
     this.shadowSprite = null;
     this.floaters = [];
     this.flash = null;
+    this.particles = [];
+    this.tiltLevel = 0;
+    this.tiltSince = 0;
     this.w = 0; this.h = 0;
     this.resize();
   }
@@ -1523,7 +1805,7 @@ class Renderer {
     this.buildShadow();
   }
 
-  setLowGfx(v) { this.lowGfx = !!v; this.sprites.clear(); }
+  setLowGfx(v) { this.lowGfx = !!v; this.sprites.clear(); this.particles.length = 0; }
 
   sx(x) { return this.w / 2 + (x - this.cameraX) * this.unit(); }
   sy(y) { return this.groundScreenY - (y - this.cameraY) * this.unit(); }
@@ -1535,12 +1817,21 @@ class Renderer {
     const c = document.createElement('canvas');
     c.width = c.height = 96;
     const cx = c.getContext('2d');
-    cx.fillStyle = COLORS.bg0;
+    // 画布内部：深暖炭底色
+    cx.fillStyle = COLORS.canvas0;
     cx.fillRect(0, 0, 96, 96);
+    // 静态网格：保留结构感，但对比度压到几乎不可察，绝不与积木抢焦点
+    cx.strokeStyle = 'rgba(237,230,218,0.035)';
+    cx.lineWidth = 1;
+    for (let i = 0; i <= 96; i += 24) {
+      cx.beginPath(); cx.moveTo(i + 0.5, 0); cx.lineTo(i + 0.5, 96); cx.stroke();
+      cx.beginPath(); cx.moveTo(0, i + 0.5); cx.lineTo(96, i + 0.5); cx.stroke();
+    }
+    // 暖纸颗粒：极轻
     let seed = 1337;
     const rnd = () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
     for (let i = 0; i < 900; i++) {
-      const a = 0.02 + rnd() * 0.035;
+      const a = 0.012 + rnd() * 0.022;
       cx.fillStyle = 'rgba(237,230,218,' + a.toFixed(3) + ')';
       cx.fillRect(Math.floor(rnd() * 96), Math.floor(rnd() * 96), 1, 1);
     }
@@ -1592,7 +1883,7 @@ class Renderer {
     const pts = outline.map((v) => ({ x: v.x * ppu + ox, y: v.y * ppu + oy }));
     const off = (p) => ({ x: p.x + ex, y: p.y + ex });
     const face = buff && BUFFS[buff] && BUFFS[buff].body ? BUFFS[buff].body : color;
-    const side = shade(face, -0.34);
+    const side = shade(face, -0.30);
     const u = Math.max(1, this.dpr);
 
     // 1) 右下挤出：偏移后的剪影 + 每条边的连接面，统一暗面实色
@@ -1610,78 +1901,106 @@ class Renderer {
     g.fillStyle = side;
     g.fill();
 
-    // 2) 正面：哑光纯色；浮块半透明，一眼看出“轻”
+    // 2) 正面：搪瓷平涂 + 柔和内高光；浮块/冰块半透
     const trace = () => {
       g.beginPath();
       pts.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
       g.closePath();
     };
+    const bx = minX * ppu + ox, by = minY * ppu + oy;
+    const bw = (maxX - minX) * ppu, bh = (maxY - minY) * ppu;
     trace();
-    g.globalAlpha = buff === 'float' ? 0.78 : 1;
+    g.globalAlpha = buff === 'float' ? 0.82 : buff === 'ice' ? 0.88 : 1;
     g.fillStyle = face;
     g.fill();
     g.globalAlpha = 1;
 
-    // 3) Buff 专属纹理（高辨识度）
+    // 柔和内高光：搪瓷面上缘反光 + 下缘沉色（取代硬棱线）
+    g.save();
+    trace();
+    g.clip();
+    const ig = g.createLinearGradient(0, by, 0, by + bh);
+    ig.addColorStop(0, 'rgba(255,250,240,0.34)');
+    ig.addColorStop(0.34, 'rgba(255,250,240,0.07)');
+    ig.addColorStop(0.72, 'rgba(0,0,0,0.03)');
+    ig.addColorStop(1, 'rgba(0,0,0,0.18)');
+    g.fillStyle = ig;
+    g.fillRect(bx - ex, by - ex, bw + ex * 2, bh + ex * 2);
+    g.restore();
+
+    // 3) Buff 专属材质（无铆钉 / 无斑马纹，靠质感与光效分辨）
     if (buff) {
-      const bx = minX * ppu + ox, by = minY * ppu + oy;
-      const bw = (maxX - minX) * ppu, bh = (maxY - minY) * ppu;
       g.save();
       trace();
       g.clip();
       if (buff === 'lead') {
-        // 冷金属斜光 + 四角铆钉
+        // 更深沉的重物阴影：上缘冷光 + 下半部压暗 + 右侧沉边
         const m = g.createLinearGradient(0, by, 0, by + bh);
-        m.addColorStop(0, 'rgba(255,255,255,0.20)');
-        m.addColorStop(0.42, 'rgba(255,255,255,0.02)');
-        m.addColorStop(1, 'rgba(0,0,0,0.28)');
+        m.addColorStop(0, 'rgba(255,255,255,0.16)');
+        m.addColorStop(0.34, 'rgba(255,255,255,0.02)');
+        m.addColorStop(0.62, 'rgba(0,0,0,0.20)');
+        m.addColorStop(1, 'rgba(0,0,0,0.46)');
         g.fillStyle = m;
         g.fillRect(bx - ex, by - ex, bw + ex * 2, bh + ex * 2);
-        const inset = Math.min(bw, bh) * 0.17;
-        for (const [rx, ry] of [[bx + inset, by + inset], [bx + bw - inset, by + inset],
-                                [bx + inset, by + bh - inset], [bx + bw - inset, by + bh - inset]]) {
-          g.fillStyle = 'rgba(12,11,10,0.9)';
-          g.beginPath(); g.arc(rx, ry, Math.max(2.1, 3 * u), 0, Math.PI * 2); g.fill();
-          g.fillStyle = 'rgba(236,230,220,0.92)';
-          g.beginPath(); g.arc(rx - 0.5 * u, ry - 0.5 * u, Math.max(1.1, 1.6 * u), 0, Math.PI * 2); g.fill();
-        }
+        const sg = g.createLinearGradient(bx, 0, bx + bw, 0);
+        sg.addColorStop(0, 'rgba(0,0,0,0)');
+        sg.addColorStop(1, 'rgba(0,0,0,0.24)');
+        g.fillStyle = sg;
+        g.fillRect(bx - ex, by - ex, bw + ex * 2, bh + ex * 2);
       } else if (buff === 'glue') {
-        // 琥珀金流光 + 胶滴
-        g.strokeStyle = 'rgba(255,224,150,0.55)';
-        g.lineWidth = Math.max(1.2, 1.4 * u);
-        const gap = Math.max(6, 8 * u);
+        // 胶水拉丝高光：暖色斜丝线 + 胶滴
+        g.strokeStyle = 'rgba(255,232,168,0.40)';
+        g.lineWidth = Math.max(1, 1.15 * u);
+        g.lineCap = 'round';
+        const gap = Math.max(7, 11 * u);
         for (let d = -h; d < w + h; d += gap) {
-          g.beginPath(); g.moveTo(d, 0); g.lineTo(d + h, h); g.stroke();
+          g.beginPath();
+          g.moveTo(d, by - 2);
+          g.lineTo(d + (bh + 4) * 0.72, by + bh + 2);
+          g.stroke();
         }
-        for (const t of [0.26, 0.52, 0.76]) {
-          g.fillStyle = 'rgba(255,240,190,0.55)';
-          g.beginPath(); g.arc(bx + bw * t, by + bh * 0.62, Math.max(1.4, 2.2 * u), 0, Math.PI * 2); g.fill();
+        g.fillStyle = 'rgba(255,244,206,0.42)';
+        for (const t of [0.24, 0.47, 0.71]) {
+          g.beginPath();
+          g.ellipse(bx + bw * t, by + bh * 0.58, Math.max(1.6, 2.6 * u), Math.max(1.2, 1.9 * u), 0, 0, Math.PI * 2);
+          g.fill();
         }
       } else if (buff === 'float') {
-        // 向上箭头纹样
-        g.strokeStyle = 'rgba(255,255,255,0.85)';
-        g.lineWidth = Math.max(1.8, 2.2 * u);
+        // 微弱上浮光晕 + 丝网印刷向上箭头
+        const fg = g.createRadialGradient(bx + bw * 0.5, by + bh * 0.74, 0, bx + bw * 0.5, by + bh * 0.74, Math.max(bw, bh) * 0.62);
+        fg.addColorStop(0, 'rgba(255,255,255,0.36)');
+        fg.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = fg;
+        g.fillRect(bx - ex, by - ex, bw + ex * 2, bh + ex * 2);
+        g.strokeStyle = 'rgba(255,255,255,0.72)';
+        g.lineWidth = Math.max(1.4, 1.8 * u);
         g.lineCap = 'round';
-        for (const t of [0.3, 0.62]) {
-          const ax = bx + bw * t, ay = by + bh * 0.72;
+        for (const t of [0.34, 0.64]) {
+          const ax = bx + bw * t, ay = by + bh * 0.64;
           g.beginPath();
-          g.moveTo(ax - 5 * u, ay); g.lineTo(ax, ay - 7 * u); g.lineTo(ax + 5 * u, ay);
+          g.moveTo(ax - 4.5 * u, ay); g.lineTo(ax, ay - 6.5 * u); g.lineTo(ax + 4.5 * u, ay);
           g.stroke();
         }
       } else if (buff === 'ice') {
-        // 冰蓝高光斜条纹
-        g.strokeStyle = 'rgba(255,255,255,0.62)';
-        g.lineWidth = Math.max(2, 3.2 * u);
-        for (let d = -h; d < w + h; d += Math.max(10, 13 * u)) {
-          g.beginPath(); g.moveTo(d, bh + by); g.lineTo(d + bh, by); g.stroke();
-        }
+        // 半透折射：一条宽而柔的折射带 + 内侧边缘高光（不是斑马纹）
+        const band = g.createLinearGradient(bx - bw * 0.4, by + bh, bx + bw * 0.55, by);
+        band.addColorStop(0, 'rgba(255,255,255,0)');
+        band.addColorStop(0.44, 'rgba(255,255,255,0.30)');
+        band.addColorStop(0.62, 'rgba(255,255,255,0.10)');
+        band.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = band;
+        g.fillRect(bx - ex, by - ex, bw + ex * 2, bh + ex * 2);
+        trace();
+        g.strokeStyle = 'rgba(255,255,255,0.52)';
+        g.lineWidth = Math.max(1.6, 2.2 * u);
+        g.stroke();
       } else if (buff === 'expand') {
-        // 向外扩张箭头
-        g.strokeStyle = 'rgba(22,20,12,0.62)';
-        g.lineWidth = Math.max(1.8, 2.2 * u);
+        // 向外扩张箭头（丝网印刷感，不喧宾夺主）
+        g.strokeStyle = 'rgba(30,36,10,0.52)';
+        g.lineWidth = Math.max(1.3, 1.7 * u);
         g.lineCap = 'round';
         const cx0 = bx + bw / 2, cy0 = by + bh / 2;
-        const ar = Math.min(bw, bh) * 0.30;
+        const ar = Math.min(bw, bh) * 0.28;
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
           const px0 = cx0 + dx * ar * 0.45, py0 = cy0 + dy * ar * 0.45;
           const px1 = cx0 + dx * ar, py1 = cy0 + dy * ar;
@@ -1694,19 +2013,26 @@ class Renderer {
         }
       }
       g.restore();
-      // Buff 亮边
+      // Buff 亮边：细而柔，不与统一墨线描边打架
       trace();
-      g.strokeStyle = rgba(BUFFS[buff].edge || COLORS[BUFFS[buff].tone] || COLORS.ink, 0.95);
-      g.lineWidth = Math.max(1.2, this.dpr);
+      g.strokeStyle = rgba(BUFFS[buff].edge || COLORS[BUFFS[buff].tone] || COLORS.ink, 0.5);
+      g.lineWidth = Math.max(1, 0.9 * u);
       g.stroke();
     }
 
-    // 4) 顶部锐利高光棱线（只描朝上的边）
+    // 4) 统一粗细的墨线描边：所有边等宽，暖纸油墨的印刷感
+    trace();
+    g.strokeStyle = 'rgba(24,20,17,0.82)';
+    g.lineWidth = Math.max(1.4, 1.35 * u);
+    g.lineJoin = 'round';
+    g.stroke();
+
+    // 5) 顶部柔和高光棱：只描朝上的边，走“柔”不走行
     let cx = 0, cy = 0;
     for (const p of pts) { cx += p.x; cy += p.y; }
     cx /= pts.length; cy /= pts.length;
-    g.lineWidth = Math.max(1, this.dpr * 0.9);
-    g.strokeStyle = 'rgba(255,255,255,0.55)';
+    g.lineWidth = Math.max(0.9, this.dpr * 0.8);
+    g.strokeStyle = 'rgba(255,252,245,0.38)';
     for (let i = 0; i < pts.length; i++) {
       const a = pts[i], b = pts[(i + 1) % pts.length];
       const dx = b.x - a.x, dy = b.y - a.y;
@@ -1718,14 +2044,6 @@ class Renderer {
         g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
       }
     }
-
-    // 5) 极细暗轮廓，避免积木漂浮
-    g.beginPath();
-    pts.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
-    g.closePath();
-    g.strokeStyle = 'rgba(12,10,8,0.28)';
-    g.lineWidth = Math.max(0.7, this.dpr * 0.6);
-    g.stroke();
 
     return { canvas: c, ox, oy, w, h, ppu };
   }
@@ -1766,15 +2084,72 @@ class Renderer {
     const sprite = this.spriteFor(block.shape, block.colorSlot || 0, block.buff);
     if (!sprite) return;
     const ctx = this.ctx;
+    // Squash & Stretch：落地瞬间压缩回弹；铅块下坠时轻微纵向拉伸
+    let sx = 1, sy = 1;
+    if (block.squashAt) {
+      const e = (performance.now() - block.squashAt) / (block.squashDur || 300);
+      if (e >= 1) block.squashAt = 0;
+      else {
+        const s = Math.sin(Math.max(0, e) * Math.PI);
+        sx = 1 + 0.12 * s;
+        sy = 1 - 0.15 * s;
+      }
+    }
+    if (block.buff === 'lead' && !preview && block.age !== undefined && block.age < 0.55) {
+      const k = 1 - block.age / 0.55;
+      sy += 0.08 * k;
+      sx -= 0.05 * k;
+    }
     ctx.save();
     ctx.translate(this.sx(x), this.sy(y));
     ctx.rotate(-a);
+    ctx.scale(sx, sy);
     const scale = this.unit() / sprite.ppu;
     const scaleFactor = block.scale || 1;
     ctx.scale(scale * scaleFactor, scale * scaleFactor);
     ctx.translate(-sprite.ox, -sprite.oy);
     ctx.globalAlpha = preview ? 0.85 : 1;
+    if (!preview && !this.lowGfx) {
+      ctx.shadowColor = 'rgba(0,0,0,0.5)';
+      ctx.shadowBlur = Math.max(4, 6 * this.scale);
+      ctx.shadowOffsetX = 1.4 * this.scale;
+      ctx.shadowOffsetY = 3 * this.scale;
+    }
     ctx.drawImage(sprite.canvas, 0, 0);
+    ctx.restore();
+  }
+
+  // 浮块：微弱上浮光晕 + 上升的光点粒子
+  drawFloatMotes(block) {
+    if (this.lowGfx) return;
+    const now = performance.now();
+    const p = block.body.getPosition();
+    const ctx = this.ctx;
+    const u = this.unit();
+    const sf = block.scale || 1;
+    const hw = (block.shape.halfW || 0.3) * sf;
+    // 上浮光晕
+    const glow = ctx.createRadialGradient(this.sx(p.x), this.sy(p.y), 0, this.sx(p.x), this.sy(p.y), Math.max(10, hw * u * 1.5));
+    glow.addColorStop(0, 'rgba(160,220,240,0.16)');
+    glow.addColorStop(1, 'rgba(160,220,240,0)');
+    ctx.save();
+    ctx.fillStyle = glow;
+    ctx.beginPath();
+    ctx.arc(this.sx(p.x), this.sy(p.y), Math.max(10, hw * u * 1.5), 0, Math.PI * 2);
+    ctx.fill();
+    // 上升光点
+    for (let i = 0; i < 3; i++) {
+      const seed = (block.colorSlot || 0) * 7 + i * 13.7;
+      const phase = ((now / 1700) + seed * 0.37) % 1;
+      const ox = Math.sin(seed * 3.1) * hw * 0.7;
+      const yy = p.y + 0.16 + phase * 0.6;
+      const alpha = Math.sin(phase * Math.PI) * 0.55;
+      if (alpha <= 0.03) continue;
+      ctx.fillStyle = 'rgba(214,244,255,' + alpha.toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(this.sx(p.x + ox), this.sy(yy), Math.max(1, 1.6 * this.scale), 0, Math.PI * 2);
+      ctx.fill();
+    }
     ctx.restore();
   }
 
@@ -1874,7 +2249,9 @@ class Renderer {
       ctx.drawImage(this.shadowSprite, (px1 + px2) / 2 - sw / 2, yPlinth - sh * 0.35, sw, sh);
     }
 
-    // 三角支点
+    // 三角支点（倾斜接近阈值时切黄/红警示）
+    const lvl = this.tiltLevel || 0;
+    const pivotCol = lvl >= 2 ? COLORS.warn : lvl === 1 ? COLORS.warnY : COLORS.amber;
     ctx.fillStyle = '#2A221C';
     ctx.beginPath();
     ctx.moveTo(this.sx(-0.36), yPlinth);
@@ -1882,11 +2259,21 @@ class Renderer {
     ctx.lineTo(this.sx(0), this.sy(PIVOT_Y));
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = 'rgba(232,150,58,0.5)';
-    ctx.lineWidth = 1.1;
+    if (lvl > 0) {
+      const pr = Math.max(12, 0.3 * ppu);
+      const pg = ctx.createRadialGradient(this.sx(0), this.sy(PIVOT_Y), 0, this.sx(0), this.sy(PIVOT_Y), pr);
+      pg.addColorStop(0, rgba(pivotCol, lvl >= 2 ? 0.42 : 0.26));
+      pg.addColorStop(1, rgba(pivotCol, 0));
+      ctx.fillStyle = pg;
+      ctx.beginPath();
+      ctx.arc(this.sx(0), this.sy(PIVOT_Y), pr, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.strokeStyle = rgba(pivotCol, 0.5 + lvl * 0.22);
+    ctx.lineWidth = 1.1 + lvl * 0.5;
     ctx.stroke();
     // 支点轴心
-    ctx.fillStyle = COLORS.amber;
+    ctx.fillStyle = pivotCol;
     ctx.beginPath();
     ctx.arc(this.sx(0), this.sy(PIVOT_Y), Math.max(2, 2.6 * u), 0, Math.PI * 2);
     ctx.fill();
@@ -1915,15 +2302,9 @@ class Renderer {
       ctx.fillStyle = '#171310';
       ctx.fillRect(fx, yPlinth + plinthH * 1.16, footW, footH);
     }
-    // 螺丝 + 铭牌
-    ctx.fillStyle = 'rgba(237,230,218,0.28)';
-    for (const fx of [px1 + 7 * u, px2 - 7 * u]) {
-      ctx.beginPath(); ctx.arc(fx, yPlinth + plinthH * 0.6, Math.max(1.2, 1.8 * u), 0, Math.PI * 2); ctx.fill();
-    }
-    ctx.fillStyle = 'rgba(237,230,218,0.24)';
-    ctx.font = '700 ' + Math.max(6, Math.round(7.2 * u)) + 'px ui-sans-serif, system-ui, sans-serif';
-    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.fillText('BUFFNOOK LAB · SEESAW', (px1 + px2) / 2, yPlinth + plinthH * 0.72);
+    // 台面收边：一道暖色高光（去掉螺丝与铭牌，去工业仪表味）
+    ctx.fillStyle = 'rgba(240,199,94,0.13)';
+    ctx.fillRect(px1 + 3 * u, yPlinth + plinthH * 0.28, Math.max(2, px2 - px1 - 6 * u), Math.max(1, u));
 
     // 横梁（跟随物理角度倾斜）
     const bx = world && world.beam ? world.beam.getPosition().x : 0;
@@ -1970,54 +2351,52 @@ class Renderer {
     ctx.fillRect(0, bottom, this.w, this.h);
   }
 
-  // 天空里程碑线
-  drawMilestones(game) {
+  // 右侧高度参照：暖色胶囊标尺（越过时高亮弹跳）
+  drawMilestoneRuler(game) {
     const got = game.milestones || new Set();
     const ctx = this.ctx;
     const now = performance.now();
+    const lang = game.lang;
     ctx.save();
+    ctx.textBaseline = 'middle';
     for (const m of MILESTONES) {
       const y = this.sy(m.cm / 100);
-      if (y < 20 || y > this.h - 4) continue;
+      if (y < 24 || y > this.h - 8) continue;
       const on = got.has(m.cm);
-      let glow = 0;
-      if (this.flash && this.flash.cm === m.cm) {
-        const t = (now - this.flash.at) / 650;
-        if (t >= 0) glow = Math.max(0, 1 - t);
-      }
-      ctx.setLineDash(on || glow > 0 ? [] : [2, 7]);
-      ctx.strokeStyle = on ? 'rgba(198,224,58,0.52)' : (glow > 0 ? 'rgba(198,224,58,' + (0.45 + glow * 0.5).toFixed(2) + ')' : 'rgba(237,230,218,0.16)');
-      ctx.lineWidth = on || glow > 0 ? 1.6 : 1;
-      ctx.beginPath(); ctx.moveTo(54, y + 0.5); ctx.lineTo(this.w - 12, y + 0.5); ctx.stroke();
-      ctx.setLineDash([]);
-      ctx.fillStyle = on ? COLORS.lime : 'rgba(237,230,218,0.26)';
-      ctx.beginPath(); ctx.arc(54, y, on || glow > 0 ? 3 : 2, 0, Math.PI * 2); ctx.fill();
-      if (glow > 0) {
-        ctx.globalAlpha = glow * 0.5;
-        ctx.fillStyle = COLORS.lime;
-        ctx.fillRect(54, y - 3, this.w - 66, 7);
-        ctx.globalAlpha = 1;
-      }
-    }
-    ctx.restore();
-  }
+      const ft = this.flash && this.flash.cm === m.cm ? (now - this.flash.at) / 700 : -1;
+      const pulse = ft >= 0 && ft < 1 ? Math.sin(ft * Math.PI) : 0;
+      const name = lang === 'zh-CN' ? m.zh : m.en;
+      const text = m.cm + ' cm · ' + name;
+      ctx.font = '700 10px ui-sans-serif, system-ui, sans-serif';
+      const tw = ctx.measureText(text).width;
+      const w = tw + 18, h = 20;
+      const x1 = this.w - 8, x0 = x1 - w;
+      const cy = Math.round(y) + 0.5;
 
-  // 里程碑标签单独一层：永远画在预览块之上，避免被遮挡
-  drawMilestoneLabels(game) {
-    const got = game.milestones || new Set();
-    const ctx = this.ctx;
-    ctx.save();
-    ctx.font = '700 9px ui-monospace, "SF Mono", Consolas, monospace';
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'bottom';
-    for (const m of MILESTONES) {
-      const y = this.sy(m.cm / 100);
-      if (y < 20 || y > this.h - 4) continue;
-      const flashing = this.flash && this.flash.cm === m.cm && performance.now() - this.flash.at < 650;
-      const on = got.has(m.cm) || flashing;
-      ctx.fillStyle = on ? COLORS.lime : 'rgba(179,169,154,0.58)';
-      const name = game.lang === 'zh-CN' ? m.zh : m.en;
-      ctx.fillText(m.cm + ' cm · ' + name, this.w - 12, y - 3);
+      // 锚线：极淡，只把胶囊钉在高度上
+      ctx.strokeStyle = on ? 'rgba(232,150,58,0.20)' : 'rgba(237,230,218,0.06)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(Math.max(0, x0 - 8), cy);
+      ctx.lineTo(x0 + 2, cy);
+      ctx.stroke();
+
+      // 胶囊：暖色，越过后转亮
+      const s = 1 + pulse * 0.09;
+      ctx.save();
+      ctx.translate((x0 + x1) / 2, cy);
+      ctx.scale(s, s);
+      ctx.translate(-(x0 + x1) / 2, -cy);
+      this.roundRect(x0, cy - h / 2, w, h, h / 2);
+      ctx.fillStyle = on ? 'rgba(232,150,58,0.20)' : 'rgba(237,230,218,0.065)';
+      ctx.fill();
+      ctx.strokeStyle = on ? 'rgba(240,199,94,0.55)' : 'rgba(237,230,218,0.13)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = on ? '#F3CE8B' : 'rgba(179,169,154,0.78)';
+      ctx.textAlign = 'center';
+      ctx.fillText(text, (x0 + x1) / 2, cy + 0.5);
+      ctx.restore();
     }
     ctx.restore();
   }
@@ -2032,15 +2411,18 @@ class Renderer {
     ctx.translate(this.sx(w.x), this.sy(w.y));
     ctx.rotate(-block.body.getAngle());
     // 柔和金色光晕，让焊点在混乱堆叠里一眼可见
+    // 落地吸附微光：焊上的瞬间更亮更暖，700ms 内淡出
+    const age = block.weldAt ? performance.now() - block.weldAt : 1e9;
+    const boost = age < 700 ? 1 - age / 700 : 0;
     if (!this.lowGfx) {
-      const glowR = Math.max(14, 0.34 * this.unit());
+      const glowR = Math.max(14, 0.34 * this.unit()) * (1 + boost * 0.7);
       const rg = ctx.createRadialGradient(0, 0, 0, 0, 0, glowR);
-      rg.addColorStop(0, 'rgba(255,214,120,0.42)');
+      rg.addColorStop(0, 'rgba(255,214,120,' + (0.42 + boost * 0.34).toFixed(3) + ')');
       rg.addColorStop(1, 'rgba(255,214,120,0)');
       ctx.fillStyle = rg;
       ctx.beginPath(); ctx.arc(0, 0, glowR, 0, Math.PI * 2); ctx.fill();
       ctx.shadowColor = 'rgba(240,180,70,0.95)';
-      ctx.shadowBlur = 12;
+      ctx.shadowBlur = 12 + boost * 10;
     }
     ctx.lineCap = 'round';
     ctx.strokeStyle = 'rgba(240,186,76,0.98)';
@@ -2103,43 +2485,7 @@ class Renderer {
     }
   }
 
-  // 左侧精密刻度尺
-  drawRuler() {
-    const ctx = this.ctx;
-    const u = Math.max(1, this.scale);
-    const xLine = Math.round(38 + 6 * u);
-    ctx.save();
-    ctx.strokeStyle = 'rgba(237,230,218,0.10)';
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(xLine + 0.5, 0); ctx.lineTo(xLine + 0.5, this.h); ctx.stroke();
-
-    const topM = this.cameraY + (this.groundScreenY / this.unit());
-    const maxCm = Math.min(2400, Math.ceil(topM * 100 / 10) * 10);
-    ctx.font = '600 9px ui-monospace, "SF Mono", Consolas, monospace';
-    ctx.textAlign = 'right';
-    ctx.textBaseline = 'middle';
-    for (let cm = 0; cm <= maxCm; cm += 10) {
-      const y = this.sy(cm / 100);
-      if (y < -6 || y > this.h + 6) continue;
-      const major = cm % 50 === 0;
-      const len = major ? 11 * u : (cm % 20 === 0 ? 6 * u : 3 * u);
-      ctx.strokeStyle = major ? 'rgba(237,230,218,0.34)' : 'rgba(237,230,218,0.15)';
-      ctx.beginPath();
-      ctx.moveTo(xLine - len, Math.round(y) + 0.5);
-      ctx.lineTo(xLine, Math.round(y) + 0.5);
-      ctx.stroke();
-      if (major && y > 76) {
-        ctx.fillStyle = 'rgba(179,169,154,0.62)';
-        ctx.fillText(String(cm), xLine - len - 5, y);
-      }
-    }
-    ctx.fillStyle = 'rgba(179,169,154,0.5)';
-    ctx.font = '600 8px ui-monospace, Consolas, monospace';
-    ctx.fillText('cm', xLine - 2, Math.max(8, this.sy(0) + 16));
-    ctx.restore();
-  }
-
-  // 个人最佳高度虚线
+  // 个人最佳高度虚线（左侧）
   drawBestLine(cm) {
     if (!cm || cm < 1) return;
     const ctx = this.ctx;
@@ -2147,65 +2493,133 @@ class Renderer {
     if (y < 14 || y > this.h - 8) return;
     ctx.save();
     ctx.setLineDash([2, 5]);
-    ctx.strokeStyle = 'rgba(198,224,58,0.34)';
+    ctx.strokeStyle = 'rgba(240,199,94,0.30)';
     ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(52, y + 0.5); ctx.lineTo(this.w - 12, y + 0.5); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(10, y + 0.5); ctx.lineTo(this.w - 12, y + 0.5); ctx.stroke();
     ctx.setLineDash([]);
-    ctx.fillStyle = 'rgba(198,224,58,0.7)';
+    ctx.fillStyle = 'rgba(240,199,94,0.70)';
     ctx.font = '700 9px ui-monospace, Consolas, monospace';
-    ctx.textAlign = 'right'; ctx.textBaseline = 'bottom';
-    ctx.fillText('PB ' + Math.round(cm) + ' cm', this.w - 12, y - 3);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.fillText('PB ' + Math.round(cm) + ' cm', 10, y - 3);
     ctx.restore();
   }
 
-  // 落点瞄准虚线（跟随跷跷板横梁表面）
-  drawGuide(targetX, topY, preview, world) {
-    const ctx = this.ctx;
-    const x = this.sx(targetX);
+  // 支撑面：给定 x，返回支撑面高度、支撑积木与支撑宽度
+  supportAt(world, x) {
     let surfaceY = 0;
+    let support = null;
+    let halfW = BEAM_HALF_W;
+    let center = 0;
+    let angle = 0;
     if (world && world.beam) {
-      const bp = world.beam.getPosition();
-      const ba = world.beam.getAngle();
-      const rel = targetX - bp.x;
+      const bp = world.beam.getPosition(), ba = world.beam.getAngle();
+      const rel = x - bp.x;
       if (Math.abs(rel) <= BEAM_HALF_W) {
-        surfaceY = bp.y + rel * Math.sin(ba) + (BEAM_THICK / 2) * Math.cos(ba);
+        const y = bp.y + rel * Math.sin(ba) + (BEAM_THICK / 2) * Math.cos(ba);
+        if (y >= surfaceY) { surfaceY = y; support = null; center = bp.x; halfW = BEAM_HALF_W; angle = ba; }
       }
     }
-    const bottom = this.sy(surfaceY);
-    if (bottom < 0) return;
-    const start = this.sy(topY + 1.25 + (preview ? preview.screenOffsetY / this.unit() : 0));
-    const y1 = Math.min(this.h, Math.max(0, start));
-    const y2 = Math.min(this.h, bottom);
-    ctx.save();
-    const g = ctx.createLinearGradient(0, y1, 0, y2);
-    g.addColorStop(0, 'rgba(237,230,218,0.16)');
-    g.addColorStop(0.45, 'rgba(237,230,218,0.52)');
-    g.addColorStop(1, 'rgba(232,150,58,0.92)');
-    ctx.strokeStyle = g;
-    ctx.lineWidth = 1.6;
-    ctx.setLineDash([4, 5]);
-    ctx.beginPath(); ctx.moveTo(x, y1); ctx.lineTo(x, y2); ctx.stroke();
-    ctx.setLineDash([]);
-    // 横梁上的落点高亮（随梁面倾斜）
-    if (world && world.beam) {
+    if (world) {
+      for (const b of world.blocks) {
+        const p = b.body.getPosition(), ang = b.body.getAngle();
+        const s = b.scale || 1;
+        const hw = (b.shape.halfW || 0.35) * s, hh = (b.shape.halfH || 0.28) * s;
+        const ca = Math.abs(Math.cos(ang)), sa = Math.abs(Math.sin(ang));
+        const ex = hw * ca + hh * sa, ey = hw * sa + hh * ca;
+        if (x < p.x - ex || x > p.x + ex) continue;
+        const top = p.y + ey;
+        if (top > surfaceY) { surfaceY = top; support = b; center = p.x; halfW = ex; angle = ang; }
+      }
+    }
+    return { surfaceY, support, halfW, center, angle };
+  }
+
+  // 落点瞄准：带当前旋转角的幽灵轮廓投影 + 对齐提示
+  drawGhost(preview, world) {
+    if (!preview || !preview.shape) return;
+    const ctx = this.ctx;
+    const shape = preview.shape;
+    const sup = this.supportAt(world, preview.x);
+    const surfaceY = sup.surfaceY;
+    const hh = (shape.halfH || 0.3);
+    const gy = surfaceY + hh;
+    const a = preview.angle;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const pts = shape.outline.map((v) => {
+      const rx = v[0] * ca - v[1] * sa, ry = v[0] * sa + v[1] * ca;
+      return { x: this.sx(preview.x + rx), y: this.sy(gy + ry) };
+    });
+
+    // 对齐度：幽灵与支撑面的水平重叠
+    const hw = (shape.halfW || 0.35);
+    const overlap = Math.min(preview.x + hw, sup.center + sup.halfW) - Math.max(preview.x - hw, sup.center - sup.halfW);
+    const fit = Math.max(0, Math.min(1, overlap / (hw * 2)));
+    const aligned = !!sup.support && fit > 0.55;
+    const col = aligned ? '198,224,58' : '232,150,58';
+
+    // EXPAND：落点前先画出膨胀范围虚线框
+    if (preview.buff === 'expand') {
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      for (const p of pts) {
+        minX = Math.min(minX, p.x); maxX = Math.max(maxX, p.x);
+        minY = Math.min(minY, p.y); maxY = Math.max(maxY, p.y);
+      }
+      const cx = (minX + maxX) / 2, cy = (minY + maxY) / 2;
+      const rw = (maxX - minX) * 0.71, rh = (maxY - minY) * 0.71;
       ctx.save();
-      ctx.translate(x, y2);
-      ctx.rotate(-world.beam.getAngle());
-      ctx.fillStyle = 'rgba(232,150,58,0.95)';
-      ctx.fillRect(-12, -2.5, 24, 3);
-      ctx.fillStyle = 'rgba(237,230,218,0.9)';
-      ctx.fillRect(-4, -1.5, 8, 2);
+      ctx.setLineDash([6, 5]);
+      ctx.strokeStyle = 'rgba(198,224,58,0.72)';
+      ctx.lineWidth = 1.3;
+      ctx.strokeRect(cx - rw, cy - rh, rw * 2, rh * 2);
+      ctx.setLineDash([]);
       ctx.restore();
     }
-    // 落点标记
-    ctx.strokeStyle = 'rgba(237,230,218,0.6)';
-    ctx.lineWidth = 1.4;
-    const m = Math.max(5, 6 * this.scale);
+
+    // 幽灵轮廓
+    ctx.save();
     ctx.beginPath();
-    ctx.moveTo(x - m, y2 - m); ctx.lineTo(x, y2); ctx.lineTo(x + m, y2 - m);
+    pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(' + col + ',0.10)';
+    ctx.fill();
+    ctx.setLineDash([5, 4]);
+    ctx.strokeStyle = 'rgba(' + col + ',0.85)';
+    ctx.lineWidth = 1.5;
     ctx.stroke();
-    ctx.fillStyle = 'rgba(232,150,58,0.9)';
-    ctx.beginPath(); ctx.arc(x, y2, 2.6, 0, Math.PI * 2); ctx.fill();
+    ctx.setLineDash([]);
+
+    // 落点标记（贴合支撑面角度）
+    const lx = this.sx(preview.x), ly = this.sy(surfaceY);
+    ctx.save();
+    ctx.translate(lx, ly);
+    ctx.rotate(-sup.angle);
+    ctx.strokeStyle = 'rgba(' + col + ',0.95)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-8, 0); ctx.lineTo(8, 0);
+    ctx.stroke();
+    ctx.fillStyle = 'rgba(' + col + ',0.95)';
+    ctx.beginPath();
+    ctx.arc(0, 0, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // 对齐提示：叠在塔顶 / 跷跷板上方
+    if (aligned) {
+      const label = this._lang === 'zh-CN' ? '已对齐' : 'ALIGNED';
+      ctx.font = '800 9px ui-sans-serif, system-ui, sans-serif';
+      const tw = ctx.measureText(label).width;
+      const bx = Math.min(this.w - tw - 20, lx + 12), by = Math.max(14, ly - 26);
+      this.roundRect(bx, by - 8, tw + 13, 16, 8);
+      ctx.fillStyle = 'rgba(198,224,58,0.18)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(198,224,58,0.65)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = '#D9EB93';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, bx + 6.5, by + 0.5);
+    }
     ctx.restore();
   }
 
@@ -2254,47 +2668,117 @@ class Renderer {
     ctx.drawImage(sprite.canvas, (w - dw) / 2, (h - dh) / 2, dw, dh);
   }
 
+  // 碎屑粒子：渲染层自有状态，不进物理世界
+  spawnDebris(x, y, color, n) {
+    if (this.lowGfx) n = Math.min(n, 4);
+    const now = performance.now();
+    for (let i = 0; i < n; i++) {
+      this.particles.push({
+        x: x + (Math.random() - 0.5) * 0.18,
+        y: y + (Math.random() - 0.5) * 0.06,
+        vx: (Math.random() - 0.5) * 2.4,
+        vy: (Math.random() < 0.72 ? 1 : -0.35) * (0.7 + Math.random() * 1.7),
+        at: now,
+        life: 380 + Math.random() * 300,
+        size: 1.2 + Math.random() * 2.2,
+        color: color || 'rgba(237,230,218,0.6)'
+      });
+    }
+    if (this.particles.length > 140) this.particles.splice(0, this.particles.length - 140);
+  }
+
+  drawParticles() {
+    const now = performance.now();
+    const ctx = this.ctx;
+    ctx.save();
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      const age = now - p.at;
+      if (age >= p.life) { this.particles.splice(i, 1); continue; }
+      const t = age / 1000;
+      const px = this.sx(p.x + p.vx * t);
+      const py = this.sy(p.y + p.vy * t - 3.4 * t * t);
+      ctx.globalAlpha = (1 - age / p.life) * 0.85;
+      ctx.fillStyle = p.color;
+      ctx.beginPath();
+      ctx.arc(px, py, Math.max(0.8, p.size * this.scale), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+
+  // 倾斜预警：画布左右边缘染色
+  drawTiltWarning() {
+    const lvl = this.tiltLevel || 0;
+    if (!lvl) return;
+    const ctx = this.ctx;
+    const pulse = 0.5 + 0.5 * Math.sin(performance.now() / (lvl >= 2 ? 110 : 190));
+    const rgb = lvl >= 2 ? '232,116,94' : '232,194,74';
+    const a = (lvl >= 2 ? 0.30 : 0.16) * (0.55 + pulse * 0.45);
+    const g1 = ctx.createLinearGradient(0, 0, 26, 0);
+    g1.addColorStop(0, 'rgba(' + rgb + ',' + a.toFixed(3) + ')');
+    g1.addColorStop(1, 'rgba(' + rgb + ',0)');
+    ctx.fillStyle = g1;
+    ctx.fillRect(0, 0, 26, this.h);
+    const g2 = ctx.createLinearGradient(this.w, 0, this.w - 26, 0);
+    g2.addColorStop(0, 'rgba(' + rgb + ',' + a.toFixed(3) + ')');
+    g2.addColorStop(1, 'rgba(' + rgb + ',0)');
+    ctx.fillStyle = g2;
+    ctx.fillRect(this.w - 26, 0, 26, this.h);
+  }
+
   render(game, alpha) {
     const ctx = this.ctx;
     this._lang = game.lang;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
-    ctx.fillStyle = this.bgPattern || COLORS.bg0;
+    ctx.fillStyle = this.bgPattern || COLORS.canvas0;
     ctx.fillRect(0, 0, this.w, this.h);
 
     // 顶部暖光 + 四周暗角
     const g = ctx.createLinearGradient(0, 0, 0, this.h * 0.5);
-    g.addColorStop(0, 'rgba(232,150,58,0.055)');
+    g.addColorStop(0, 'rgba(232,150,58,0.05)');
     g.addColorStop(1, 'rgba(232,150,58,0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, this.w, this.h * 0.5);
     const vg = ctx.createRadialGradient(this.w / 2, this.h * 0.45, this.h * 0.2, this.w / 2, this.h * 0.5, this.h * 0.95);
     vg.addColorStop(0, 'rgba(0,0,0,0)');
-    vg.addColorStop(1, 'rgba(0,0,0,0.36)');
+    vg.addColorStop(1, 'rgba(0,0,0,0.34)');
     ctx.fillStyle = vg; ctx.fillRect(0, 0, this.w, this.h);
 
-    this.drawMilestones(game);
+    // 倾斜预警：边缘先染色，和支点一起提示
+    this.drawTiltWarning();
+
+    ctx.save();
     if (this.shake > 0) {
       const mag = this.shake * 6;
       ctx.translate((Math.sin(this.shake * 47) * mag), (Math.cos(this.shake * 39) * mag * 0.5));
     }
+    if ((this.tiltLevel || 0) >= 2 && !game.reduced) {
+      // 临界倾斜：轻微震动
+      const n = performance.now() / 22;
+      ctx.translate(Math.sin(n) * 1.6, Math.cos(n * 1.3) * 1.1);
+    }
     this.drawBase(game.world);
-    this.drawRuler();
     this.drawBestLine(game.bestCm ? game.bestCm() : 0);
 
     const world = game.world;
     if (world) {
       for (const b of world.blocks) {
+        if (b.buff === 'float') this.drawFloatMotes(b);
         this.drawBlock(b, alpha, false);
         if (b.weld) this.drawWeld(b);
         // 角标画在积木内部，跟随绘制顺序，不会飘到上一块积木身上
         if (b.buff) this.drawBadgeInside(b);
       }
       if (game.state === 'AIMING' && game.preview) {
-        this.drawGuide(game.preview.x, world.topY(), game.preview, world);
+        this.drawGhost(game.preview, world);
         this.drawPreview(game.preview, world.topY());
       }
-      this.drawMilestoneLabels(game);
     }
+    this.drawParticles();
+    this.drawMilestoneRuler(game);
     this.drawFloaters();
+    ctx.restore();
   }
 }
 </script>
@@ -2456,8 +2940,11 @@ class Synth {
     if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
     switch (kind) {
       case 'place': this.tone(196, 0.06, 'triangle', 0.3, 130); break;
+      case 'land': this.noise(0.07, 0.16, 280); this.tone(150, 0.08, 'sine', 0.2, 92); break;
       case 'lead': this.tone(98, 0.11, 'sine', 0.4, 55); break;
       case 'glue': this.noise(0.08, 0.12, 900); break;
+      case 'warn': this.tone(330, 0.08, 'triangle', 0.16); break;
+      case 'danger': this.tone(220, 0.12, 'sawtooth', 0.12, 180); break;
       case 'lock': this.tone(392, 0.13, 'triangle', 0.28); this.tone(523, 0.16, 'triangle', 0.22); break;
       case 'collapse': this.noise(0.22, 0.28, 120); this.tone(70, 0.24, 'sine', 0.3, 40); break;
       case 'rotate': this.tone(320, 0.03, 'square', 0.08); break;
@@ -2466,22 +2953,26 @@ class Synth {
 }
 
 /* ---------- 分享 ---------- */
+// 复制内容：日期 + 高度 + 状态 + Buff 符号
 function textSummary(g) {
   const lang = g.lang;
   const mode = g.mode === 'daily'
     ? 'Daily ' + g.dayId + ' (r' + RULES_VERSION + ')' + (g.runOfficial ? ' · Official' : ' · Practice')
-    : 'Endless Sandbox';
+    : 'Sandbox';
   const buffCounts = {};
   for (const item of g.usedItems) if (item.buff) buffCounts[item.buff] = (buffCounts[item.buff] || 0) + 1;
-  const parts = Object.keys(buffCounts).map((k) => BUFFS[k].en + (buffCounts[k] > 1 ? ' x' + buffCounts[k] : ''));
+  const parts = Object.keys(buffCounts).map((k) =>
+    BUFFS[k].symbol + ' ' + (lang === 'zh-CN' ? BUFFS[k].wordZh : BUFFS[k].wordEn) + (buffCounts[k] > 1 ? ' ×' + buffCounts[k] : ''));
+  const peak = Math.max(Math.round(g.peakCm || 0), Math.round(g.finalHeightCm));
+  const pct = peak > 0 ? Math.max(0, Math.min(100, Math.round(g.finalHeightCm / peak * 100))) : 0;
+  const status = g.ending === 'collapsed' ? 'COLLAPSED' : g.ending === 'completed' ? 'COMPLETED' : 'BANKED';
   const lines = [
     'BuffNook Tower · ' + mode,
-    'Height ' + Math.round(g.finalHeightCm) + ' cm · ' + g.placed + (g.mode === 'daily' ? '/12' : '') + ' blocks · ' + endingName(g.ending, lang),
-    'Buffs used: ' + (parts.length ? parts.join(', ') : 'None'),
-    'Streak: ' + g.save.data.streak.current + ' days',
-    'buffnook.com/tower'
+    g.dayId + ' · ' + Math.round(g.finalHeightCm) + ' cm · ' + status + ' ' + pct + '% · ' +
+      g.placed + (g.mode === 'daily' ? '/12' : '') + ' blocks',
+    'Peak ' + peak + ' cm · Buffs: ' + (parts.length ? parts.join('  ') : '—'),
+    'Streak ' + g.save.data.streak.current + ' d · buffnook.com'
   ];
-  void lang;
   return lines.join('\n');
 }
 function endingName(ending, lang) {
@@ -2638,7 +3129,6 @@ class Game {
       streak: document.getElementById('hud-streak'),
       nextCanvas: document.getElementById('next-canvas'),
       nextName: document.getElementById('next-name'),
-      nextBuff: document.getElementById('next-buff'),
       nextNext: document.getElementById('next-next-name'),
       overlay: document.getElementById('overlay'),
       panel: document.getElementById('panel'),
@@ -2648,6 +3138,7 @@ class Game {
       lock: document.getElementById('btn-lock'),
       lockTitle: document.getElementById('t-lock'),
       lockSub: document.getElementById('lock-sub'),
+      lockBar: document.getElementById('lock-bar-fill'),
       drop: document.getElementById('btn-drop'),
       sound: document.getElementById('btn-sound'),
       lang: document.getElementById('btn-lang'),
@@ -2700,23 +3191,29 @@ class Game {
     return this.save.data.sandbox.bestHeightCm;
   }
 
+  // 局部更新：值没变就不碰 DOM，避免无谓重排与数字抖动
+  setText(el, text) {
+    if (el && el.textContent !== text) el.textContent = text;
+  }
+
   updateHud() {
     const eff = this.state === 'PAUSED' ? this._prevState : this.state;
     let cm = this.world ? this.world.heightCm() : 0;
     // 下落中不统计刚出生在 +2m 的积木，避免数值瞬间虚高再归零
     if (eff === 'FALLING') cm = this.lastStableCm || 0;
-    this.el.height.textContent = Math.round(cm) + ' cm';
-    this.el.best.textContent = Math.round(this.bestCm()) + ' cm';
-    this.el.count.textContent = this.mode === 'daily' ? this.placed + '/' + DAILY_COUNT : String(this.placed);
-    this.el.streak.textContent = this.save.data.streak.current + ' ' + this.t('days');
+    this.setText(this.el.height, Math.round(cm) + ' cm');
+    this.setText(this.el.best, Math.round(this.bestCm()) + ' cm');
+    this.setText(this.el.count, this.mode === 'daily' ? this.placed + '/' + DAILY_COUNT : String(this.placed));
+    this.setText(this.el.streak, this.save.data.streak.current + ' ' + this.t('days'));
 
+    // 止盈按钮状态机：不可锁 → 弱灰；可锁 → 高亮琥珀 + 预计锁定高度
     const canLock = this.state === 'AIMING' && this.placed >= 3;
+    const locking = this.state === 'LOCK_CONFIRM';
     this.el.lock.disabled = !canLock;
     this.el.lock.classList.toggle('ready', canLock);
-    this.el.lockSub.textContent = canLock
-      ? this.t('guaranteed') + ' ' + Math.round(cm * 0.4) + ' cm'
-      : '';
-    if (this.state !== 'LOCK_CONFIRM') this.el.lockTitle.textContent = this.t('lock');
+    this.el.lock.classList.toggle('locking', locking);
+    this.setText(this.el.lockSub, canLock ? this.t('bankPreview') + ' ' + Math.round(cm) + ' cm' : '');
+    if (!locking) this.setText(this.el.lockTitle, this.t('lock'));
     this.el.drop.disabled = this.state !== 'AIMING';
     this.el.modeDaily.classList.toggle('active', this.mode === 'daily');
     this.el.modeSandbox.classList.toggle('active', this.mode === 'sandbox');
@@ -2725,35 +3222,29 @@ class Game {
   updateNext() {
     const item = this.sequence && this.sequence[this.index];
     if (!item) {
-      this.el.nextName.textContent = '—';
-      this.el.nextBuff.textContent = '';
-      if (this.el.nextNext) this.el.nextNext.textContent = '—';
+      this.setText(this.el.nextName, '—');
+      this.el.nextName.className = 'next-name';
+      if (this.el.nextNext) { this.setText(this.el.nextNext, '—'); this.el.nextNext.className = 'next-next'; }
       const g2 = this.el.nextCanvas.getContext('2d');
       g2.clearRect(0, 0, this.el.nextCanvas.width, this.el.nextCanvas.height);
       return;
     }
     const shape = shapeById(item.shape);
     const slot = this.placed % BLOCK_PALETTE.length;
-    this.el.nextName.textContent = shapeName(item.shape, this.lang);
-    this.el.nextBuff.textContent = item.buff
-      ? buffName(item.buff, this.lang) + '：' + buffHint(item.buff, this.lang)
-      : this.t('plain');
-    // 英文用冒号+空格，中文用全角冒号更紧凑
-    if (item.buff && this.lang !== 'zh-CN') {
-      this.el.nextBuff.textContent = buffName(item.buff, this.lang) + ' · ' + buffHint(item.buff, this.lang);
-    }
-    this.el.nextBuff.classList.toggle('has-buff', !!item.buff);
+    // 图标 + 一个词：不再堆冗余说明行
+    this.setText(this.el.nextName, item.buff ? buffWord(item.buff, this.lang) : this.t('plainWord'));
+    this.el.nextName.className = 'next-name' + (item.buff ? ' buff-' + item.buff : '');
     this.renderer.paintNext(this.el.nextCanvas, shape, slot, item.buff);
 
-    // 下一块预告（不带交互，纯信息）
+    // 下一块预告：同样只给一个短标签
     const nx = this.sequence[this.index + 1];
     if (this.el.nextNext) {
-      if (!nx) this.el.nextNext.textContent = '—';
-      else {
-        const nb = nx.buff ? BUFFS[nx.buff] : null;
-        this.el.nextNext.textContent = shapeName(nx.shape, this.lang)
-          + (nb ? ' · ' + (this.lang === 'zh-CN' ? nb.badgeZh : nb.badgeEn) : '');
-        this.el.nextNext.classList.toggle('has-buff', !!nb);
+      if (!nx) {
+        this.setText(this.el.nextNext, '—');
+        this.el.nextNext.className = 'next-next';
+      } else {
+        this.setText(this.el.nextNext, nx.buff ? buffWord(nx.buff, this.lang) : this.t('plainWord'));
+        this.el.nextNext.className = 'next-next' + (nx.buff ? ' buff-' + nx.buff : '');
       }
     }
   }
@@ -2825,11 +3316,20 @@ class Game {
         const local = new Date(resetAt).toLocaleTimeString(this.lang === 'zh-CN' ? 'zh-CN' : 'en-GB', { hour: '2-digit', minute: '2-digit' });
         const official = rec.officialDone ? Math.round(rec.officialHeightCm) + ' cm' : '—';
         const practice = rec.practiceBestCm ? Math.round(rec.practiceBestCm) + ' cm' : '—';
-        meta.textContent = day + ' · ' + this.t('officialScore') + ' ' + official
-          + ' · ' + this.t('practiceBest') + ' ' + practice
-          + ' · ' + rec.attempts + ' ' + this.t('attempts') + ' · '
-          + this.t('utcReset') + ' ' + pad(hh) + ':' + pad(mm) + ':' + pad(ss)
-          + ' (' + this.t('localTime') + ' ' + local + ')';
+        // 倒计时单独成节点：等宽数字，跳秒不抖
+        const txt = (t) => { const s = document.createElement('span'); s.textContent = t; return s; };
+        const cd = document.createElement('span');
+        cd.className = 'countdown';
+        cd.textContent = pad(hh) + ':' + pad(mm) + ':' + pad(ss);
+        meta.replaceChildren(
+          txt(day + ' · '),
+          txt(this.t('officialScore') + ' ' + official + ' · '),
+          txt(this.t('practiceBest') + ' ' + practice + ' · '),
+          txt(rec.attempts + ' ' + this.t('attempts') + ' · '),
+          txt(this.t('utcReset') + ' '),
+          cd,
+          txt(' (' + this.t('localTime') + ' ' + local + ')')
+        );
       };
       renderMeta();
       this._menuTimer = setInterval(renderMeta, 1000);
@@ -2951,7 +3451,9 @@ class Game {
     this.lockHeightCm = this.world.heightCm();
     this.el.lock.disabled = true;
     this.el.lock.classList.remove('ready');
+    this.el.lock.classList.add('locking');
     this.el.lockTitle.textContent = this.t('locking');
+    if (this.el.lockBar) this.el.lockBar.style.width = '0%';
     this.toast(this.t('lockHint'));
     this.wake();
   }
@@ -2987,13 +3489,16 @@ class Game {
   }
 
   buildResultPanel(p, ending, cm) {
-    // 右上角关闭按钮：embed-mode 下直接回到 AIMING 重开，非 embed 回到菜单
-    const close = document.createElement('button');
-    close.className = 'p-close';
-    close.type = 'button';
-    close.setAttribute('aria-label', 'Close');
-    close.textContent = '×';
-    close.addEventListener('click', () => {
+    const peak = Math.max(Math.round(this.peakCm || 0), Math.round(cm), Math.round(this.finalHeightCm));
+    const locked = Math.round(this.finalHeightCm);
+    const pct = peak > 0 ? Math.max(0, Math.min(100, Math.round(locked / peak * 100))) : 0;
+
+    // 右上角 Go back：独立胶囊按钮，留出安全边距，不再贴边挤压正文
+    const back = document.createElement('button');
+    back.className = 'p-back';
+    back.type = 'button';
+    back.textContent = this.t('goBack');
+    back.addEventListener('click', () => {
       const isEmbed = document.documentElement.classList.contains('embed-mode') ||
                       new URLSearchParams(location.search).get('embed') === '1';
       if (isEmbed) {
@@ -3004,54 +3509,129 @@ class Game {
         this.showMenu();
       }
     });
-    p.appendChild(close);
+    p.appendChild(back);
 
-    const k = document.createElement('div'); k.className = 'p-kicker';
-    k.textContent = this.t(ending) + (this.mode === 'daily' ? ' · ' + this.t(this.runOfficial ? 'official' : 'practice') : '');
-    p.appendChild(k);
-    const big = document.createElement('div'); big.className = 'p-big';
-    big.textContent = Math.round(this.finalHeightCm) + ' cm';
-    p.appendChild(big);
-    const rows = [
-      [this.t('height'), Math.round(cm) + ' cm'],
-      [this.t('blocks'), String(this.placed) + (this.mode === 'daily' ? '/' + DAILY_COUNT : '')]
-    ];
-    if (ending === 'collapsed' && this.lastStableCm > cm) {
-      rows.splice(1, 0, [this.t('peak'), Math.round(this.lastStableCm) + ' cm']);
+    // 状态头：BANKED / COLLAPSED / COMPLETED + 模式
+    const head = document.createElement('div');
+    head.className = 'r-head';
+    const chip = document.createElement('span');
+    chip.className = 'r-chip ' + (ending === 'collapsed' ? 'collapsed' : ending === 'completed' ? 'completed' : 'banked');
+    chip.textContent = this.t(ending);
+    const mode = document.createElement('span');
+    mode.className = 'r-mode';
+    mode.textContent = this.mode === 'daily'
+      ? this.dayId + ' · ' + this.t(this.runOfficial ? 'official' : 'practice')
+      : this.t('sandbox');
+    head.append(chip, mode);
+    p.appendChild(head);
+
+    // 主号：最终得分
+    const score = document.createElement('div');
+    score.className = 'r-score';
+    score.textContent = String(locked);
+    const unit = document.createElement('span');
+    unit.className = 'u';
+    unit.textContent = 'cm';
+    score.appendChild(unit);
+    p.appendChild(score);
+
+    // 损益比例
+    const ratio = document.createElement('div');
+    ratio.className = 'r-ratio';
+    const r0 = document.createElement('span');
+    r0.textContent = this.t('kept') + ' ';
+    const r1 = document.createElement('b');
+    r1.textContent = pct + '%';
+    const r2 = document.createElement('span');
+    r2.textContent = ' · ' + this.t('vsPeak') + ' ' + peak + ' cm';
+    ratio.append(r0, r1, r2);
+    if (ending === 'collapsed' && pct < 100) {
+      const d = document.createElement('span');
+      d.className = 'down';
+      d.textContent = ' (−' + (100 - pct) + '%)';
+      ratio.appendChild(d);
     }
-    rows.push([this.t('best'), Math.round(this.bestCm()) + ' cm']);
-    if (this.mode === 'daily') {
-      const rec = this.save.data.daily[this.dayId];
-      if (rec) {
-        rows.push([this.t('officialScore'), rec.officialDone ? Math.round(rec.officialHeightCm) + ' cm' : '—']);
-        rows.push([this.t('practiceBest'), rec.practiceBestCm ? Math.round(rec.practiceBestCm) + ' cm' : '—']);
-      }
-    }
-    for (const [a, b] of rows) {
-      const row = document.createElement('div'); row.className = 'p-stat';
-      const s1 = document.createElement('span'); s1.textContent = a;
-      const s2 = document.createElement('span'); s2.textContent = b;
-      row.append(s1, s2); p.appendChild(row);
-    }
+    p.appendChild(ratio);
+
+    // 双段对比条：最高摸到高度 vs 实际锁定分数
+    const cmp = document.createElement('div');
+    cmp.className = 'r-compare';
+    const labels = document.createElement('div');
+    labels.className = 'cmp-labels';
+    const la = document.createElement('span');
+    la.textContent = this.t('peakLabel') + ' ';
+    const lab = document.createElement('b');
+    lab.textContent = peak + ' cm';
+    la.appendChild(lab);
+    const lb = document.createElement('span');
+    lb.textContent = this.t('lockedLabel') + ' ';
+    const lbb = document.createElement('b');
+    lbb.textContent = locked + ' cm';
+    lb.appendChild(lbb);
+    labels.append(la, lb);
+    const track = document.createElement('div');
+    track.className = 'cmp-track';
+    const segPeak = document.createElement('i');
+    segPeak.className = 'cmp-peak';
+    segPeak.style.width = '100%';
+    const segLocked = document.createElement('i');
+    segLocked.className = 'cmp-locked';
+    segLocked.style.width = pct + '%';
+    track.append(segPeak, segLocked);
+    const note = document.createElement('div');
+    note.className = 'r-note';
+    note.textContent = ending === 'collapsed'
+      ? (this.lockHeightCm ? this.t('lockFailNote') : this.t('collapseNote'))
+      : this.t('bankedNote');
+    cmp.append(labels, track, note);
+    p.appendChild(cmp);
+
+    // Buff 徽章墙：横向图标徽章，一眼复盘本局配置
     const counts = {};
     for (const it of this.usedItems) if (it.buff) counts[it.buff] = (counts[it.buff] || 0) + 1;
     const ids = Object.keys(counts);
-    const usedRow = document.createElement('div'); usedRow.className = 'p-stat';
-    const u1 = document.createElement('span'); u1.textContent = this.t('buffsUsed');
-    const u2 = document.createElement('span');
-    u2.textContent = ids.length
-      ? ids.map((id) => buffName(id, this.lang) + ' x' + counts[id]).join(', ')
-      : this.t('buffNone');
-    usedRow.append(u1, u2); p.appendChild(usedRow);
-    this.addButton(p, this.t('playAgain'), 'primary', () => this.startRun(this.mode));
-    this.addButton(p, this.t('backMenu'), '', () => this.showMenu());
-    this.addButton(p, this.t('shareText'), '', async () => {
+    const wall = document.createElement('div');
+    wall.className = 'r-badges';
+    for (const id of ids) {
+      const b = BUFFS[id];
+      const chip2 = document.createElement('span');
+      chip2.className = 'badge-chip buff-' + id;
+      chip2.title = buffHint(id, this.lang);
+      const gl = document.createElement('i');
+      gl.textContent = b.glyph;
+      const nm = document.createElement('span');
+      nm.textContent = buffWord(id, this.lang);
+      const ct = document.createElement('b');
+      ct.textContent = '×' + counts[id];
+      chip2.append(gl, nm, ct);
+      wall.appendChild(chip2);
+    }
+    if (!ids.length) {
+      const none = document.createElement('span');
+      none.className = 'r-note';
+      none.textContent = this.t('buffNone');
+      wall.appendChild(none);
+    }
+    p.appendChild(wall);
+
+    // 按钮层级：主按钮固定 Play again，次级为复制 / 保存图 / 分享
+    const actions = document.createElement('div');
+    actions.className = 'r-actions';
+    p.appendChild(actions);
+    this.addButton(actions, this.t('playAgain'), 'primary', () => this.startRun(this.mode));
+    if (this.mode === 'daily') {
+      // 今日首局之后：突出沙盒（不限块数）
+      this.addButton(actions, this.t('sandboxRun'), this.runOfficial ? '' : 'accent', () => this.switchMode('sandbox'));
+    } else {
+      this.addButton(actions, this.t('dailyRun'), 'accent', () => this.switchMode('daily'));
+    }
+    this.addButton(actions, this.t('shareText'), '', async () => {
       const ok = await copyText(textSummary(this));
       this.toast(ok ? this.t('copied') : 'Copy failed');
     });
-    this.addButton(p, this.t('shareImage'), 'lime', () => shareImage(this));
+    this.addButton(actions, this.t('shareImage'), '', () => shareImage(this));
     if (navigator.share) {
-      this.addButton(p, this.t('share'), '', async () => {
+      this.addButton(actions, this.t('share'), 'ghost', async () => {
         try { await navigator.share({ title: 'BuffNook Tower', text: textSummary(this) }); } catch (_) {}
       });
     }
@@ -3117,11 +3697,22 @@ class Game {
     let lost = false;
     for (const e of events) {
       if (e.type === 'buffTriggered') this.synth.play(e.buff === 'glue' ? 'glue' : 'place');
+      if (e.type === 'blockLanded') this.onBlockLanded(e.block);
       if (e.type === 'blockLost') lost = true;
     }
     const stable = w.stableNow();
     this.stableSteps = stable ? this.stableSteps + 1 : 0;
     this.fallTime += STEP;
+
+    // 倾斜预警分级：接近翻车阈值时支点与画布边缘切黄/红
+    const ratio = w.beam ? Math.abs(w.beam.getAngle()) / TILT_LIMIT : 0;
+    const lvl = ratio > 0.86 ? 2 : ratio > 0.62 ? 1 : 0;
+    if (lvl !== this.renderer.tiltLevel) {
+      this.renderer.tiltLevel = lvl;
+      this.renderer.tiltSince = performance.now();
+      if (lvl === 1) this.synth.play('warn');
+      else if (lvl === 2) this.synth.play('danger');
+    }
 
     // 任何已释放积木掉出底座下方（画布可视底部之下）→ 立即坍塌结算，不再继续放下一块
     if (lost) { this.finish('collapsed'); return; }
@@ -3137,9 +3728,24 @@ class Game {
         else { this.state = 'AIMING'; this.nextPreview(); this.updateHud(); }
       }
     } else if (this.state === 'LOCK_CONFIRM') {
+      if (this.el.lockBar) {
+        this.el.lockBar.style.width = Math.min(100, Math.round(this.stableSteps / 180 * 100)) + '%';
+      }
       if (this.stableSteps >= 180) this.finish('locked');
       else if (this.fallTime >= 6) { this.toast(this.t('unstable')); this.cancelLock(); }
     }
+  }
+
+  // 落地反馈：压缩回弹 + 碎屑粒子 + 短促音效
+  onBlockLanded(block) {
+    block.squashAt = performance.now();
+    block.squashDur = 320;
+    const p = block.body.getPosition();
+    const face = block.buff && BUFFS[block.buff]
+      ? BUFFS[block.buff].body
+      : BLOCK_PALETTE[(block.colorSlot || 0) % BLOCK_PALETTE.length];
+    this.renderer.spawnDebris(p.x, p.y - (block.shape.halfH || 0.3), face, 9);
+    this.synth.play('land');
   }
 
   // 积木放稳：飘出 +cm、点亮里程碑
@@ -3163,6 +3769,8 @@ class Game {
     if (this.state === 'FALLING' || this.state === 'LOCK_CONFIRM') return true;
     if (this.renderer.shake > 0) return true;
     if (this.renderer.busy && this.renderer.busy()) return true; // +cm 飘字 / 里程碑闪光
+    // 临界倾斜：短时间持续出帧，让红/黄警示保持脉冲
+    if ((this.renderer.tiltLevel || 0) >= 2 && performance.now() - this.renderer.tiltSince < 2200) return true;
     if (this.state === 'AIMING' && this.world && !this.world.stableNow()) return true; // 瞄准时世界仍在演算
     if (this.state === 'AIMING' && this.world) {
       const t = this.renderer.cameraTarget(this.world.topY());

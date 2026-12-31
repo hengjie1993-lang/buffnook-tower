@@ -1521,3 +1521,35 @@ html body .faq details p{margin:0!important;padding:0 12px 12px 26px!important;f
   html body .title-arrows{width:20px;height:16px;}
   html body .site.home-utility{margin-top:12px;}
 }
+
+/* v79 · 视觉纠错：状态栏不重叠、细线分隔、游戏内可读性 */
+html body .status-bar{display:flex!important;flex-wrap:wrap;align-items:center;justify-content:flex-start!important;gap:5px 8px!important;padding:6px 9px!important;}
+html body .status-stats{display:flex!important;align-items:center;flex:0 0 auto!important;gap:6px!important;min-width:0;font-size:10.5px!important;}
+html body .status-stats .stat-sep{width:1px!important;height:13px!important;background:rgba(26,25,24,.38)!important;}
+html body .buff-strip{display:flex!important;align-items:center;flex:0 0 auto!important;gap:3px!important;}
+html body .buff-strip .status-buffs-label{margin-right:3px;font-size:10.5px;font-weight:800;white-space:nowrap;}
+html body .buff-chip{min-width:23px!important;height:21px!important;padding:0 4px!important;font-size:10px!important;}
+html body .seed-reset{margin-left:auto;height:23px!important;padding:3px 10px!important;font-size:10px!important;}
+html body .cab-titleplate .title-arrows{width:34px;height:24px;}
+html body .cab-titleplate .title-arrows g{stroke-width:2.2;}
+html[data-theme="dark"] .status-stats .stat-sep{background:rgba(240,230,214,.42)!important;}
+@media (max-width:640px){
+  html body .status-bar{gap:5px 6px!important;padding:6px 8px!important;}
+  html body .seed-reset{margin-left:0;}
+  html body .buff-chip{min-width:24px!important;}
+}
+
+/* v80 · 状态栏贴参考图：画布上沿深色窄条、浅字、无竖线 */
+html body .status-bar{display:flex!important;flex-wrap:nowrap;align-items:center;justify-content:flex-start!important;gap:10px!important;padding:0 10px!important;height:34px!important;background:#2B2622!important;border-radius:0!important;border-top:2px solid var(--bn-ink);border-bottom:2px solid var(--bn-ink);margin:0!important;box-shadow:none!important;}
+html body .status-bar .stat,html body .status-bar .status-buffs-label{color:rgba(240,233,222,.92)!important;font-size:10.5px!important;font-weight:800!important;letter-spacing:.3px;white-space:nowrap;}
+html body .status-bar .stat-sep{display:none!important;}
+html body .status-stats{gap:12px!important;}
+html body .buff-strip{gap:4px!important;}
+html body .buff-strip .status-buffs-label{margin-right:2px;}
+html body .buff-chip{height:20px!important;min-width:24px!important;font-size:10px!important;}
+html body .seed-reset{margin-left:auto!important;height:22px!important;padding:3px 10px!important;font-size:10px!important;}
+html[data-theme="dark"] .status-bar{background:#201C19!important;}
+@media (max-width:640px){
+  html body .status-bar{height:auto!important;min-height:34px!important;flex-wrap:wrap!important;gap:6px 8px!important;padding:5px 8px!important;}
+  html body .seed-reset{margin-left:0!important;}
+}

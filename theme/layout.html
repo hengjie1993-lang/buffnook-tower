@@ -282,6 +282,17 @@ document.addEventListener('DOMContentLoaded',function(){
     }).catch(function(){busy=false;location.href=url});
   }
   sync();
+  window.addEventListener('message',function(ev){
+    var m=ev.data;if(!m||m.type!=='bn:hud')return;
+    var pp=location.pathname.replace(/^\/_preview\/[^/]+/,'')||'/';
+    var zh=pp==='/zh'||pp.indexOf('/zh/')===0;
+    var hv=String(m.height||'').replace(/[^\d.]/g,''),cv=String(m.count||'').replace(/[^\d/]/g,'');
+    [].forEach.call(d.querySelectorAll('[data-bn-hud]'),function(el){
+      var k=el.getAttribute('data-bn-hud');
+      if(k==='height')el.textContent=(zh?'高度 ':'HEIGHT: ')+(hv||'—')+(hv?(zh?' 厘米':' cm'):'');
+      if(k==='blocks')el.textContent=(zh?'方块 ':'BLOCKS: ')+(cv||'—/12');
+    });
+  });
   // 参考图装饰：UTC 零点倒计时 + 深浅切换，独立于引擎功能
   (function(){
     function paintTheme(){
@@ -308,6 +319,7 @@ document.addEventListener('DOMContentLoaded',function(){
     }
     tick(); setInterval(tick,1000);
   })();
+  (function(){function zhNow(){var p=location.pathname.replace(/^\/_preview\/[^/]+/,'')||'/';return p==='/zh'||p.indexOf('/zh/')===0}function patchWm(w){try{var C=w.CanvasRenderingContext2D;if(!C||C.prototype.__bnWm)return;C.prototype.__bnWm=true;var orig=C.prototype.fillText;C.prototype.fillText=function(t,x,y,mw){if(t!=='BUFFNOOK LAB · SEESAW')return orig.apply(this,arguments);var fs=this.fillStyle,fo=this.font;this.fillStyle='rgba(240,230,214,0.92)';var m=/(\d+(?:\.\d+)?)px/.exec(this.font);if(m)this.font=this.font.replace(m[1]+'px',Math.max(9,Math.round(parseFloat(m[1])*1.3))+'px');orig.call(this,t,x,y,mw);this.fillStyle=fs;this.font=fo;};}catch(_){}}function paint(){var zh=zhNow(),dd=null,h=null,c=null;var i=d.querySelector('.game-stage iframe')||d.querySelector('[data-gf-frame] iframe');if(i){try{dd=i.contentDocument}catch(_){}if(dd&&dd.head){h=dd.getElementById('hud-height');c=dd.getElementById('hud-count');if(!dd.getElementById('bn-embed-fix')){var s=dd.createElement('style');s.id='bn-embed-fix';s.textContent='.keycap.rot .k-sub{color:#5C554C!important;font-size:9px!important;font-weight:700!important}@media(max-width:420px){.statbar{gap:3px!important;padding:4px 6px!important;margin:5px auto!important}.statbar .s-label{font-size:9px!important}.statbar .s-value{font-size:10px!important}.statbar .s-sep{display:none!important}.controls{gap:4px!important;padding:0 4px!important}}';dd.head.appendChild(s);}try{patchWm(i.contentWindow)}catch(_){}}}if(!dd)return;var hv=h?h.textContent.trim().replace(/[^\d.]/g,''):'',cv=c?c.textContent.trim().replace(/[^\d/]/g,''):'';[].forEach.call(d.querySelectorAll('[data-bn-hud]'),function(e){var k=e.getAttribute('data-bn-hud');if(k==='height')e.textContent=(zh?'高度 ':'HEIGHT: ')+(hv||'—')+(hv?(zh?' 厘米':' cm'):'');if(k==='blocks')e.textContent=(zh?'方块 ':'BLOCKS: ')+(cv||'—/12');});}paint();setInterval(paint,600);})();
   a.addEventListener('click',function(e){
     if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0)return;
     e.preventDefault();
@@ -330,6 +342,12 @@ document.addEventListener('DOMContentLoaded',function(){
     else location.assign(fallback);
   });
 })();
+</script>
+<script>
+(function(){try{var C=window.CanvasRenderingContext2D;if(!C||C.prototype.__bnWm)return;C.prototype.__bnWm=true;var orig=C.prototype.fillText;C.prototype.fillText=function(t,x,y,mw){if(t!=='BUFFNOOK LAB · SEESAW')return orig.apply(this,arguments);var fs=this.fillStyle,fo=this.font;this.fillStyle='rgba(240,230,214,0.92)';var m=/(\d+(?:\.\d+)?)px/.exec(this.font);if(m)this.font=this.font.replace(m[1]+'px',Math.max(9,Math.round(parseFloat(m[1])*1.3))+'px');orig.call(this,t,x,y,mw);this.fillStyle=fs;this.font=fo;};}catch(_){}})();
+</script>
+<script>
+(function(){if(location.pathname.indexOf('/embed/')<0)return;try{if(!document.getElementById('bn-embed-fix')){var s=document.createElement('style');s.id='bn-embed-fix';s.textContent='.keycap.rot .k-sub{color:#5C554C!important;font-size:9px!important;font-weight:700!important}@media(max-width:420px){.statbar{gap:3px!important;padding:4px 6px!important;margin:5px auto!important}.statbar .s-label{font-size:9px!important}.statbar .s-value{font-size:10px!important}.statbar .s-sep{display:none!important}.controls{gap:4px!important;padding:0 4px!important}}';document.head.appendChild(s);}}catch(_){}if(parent===window)return;setInterval(function(){try{var h=document.getElementById('hud-height'),c=document.getElementById('hud-count');parent.postMessage({type:'bn:hud',height:h?h.textContent:'',count:c?c.textContent:''},'*');}catch(_){}},600);})();
 </script>
 {{@body_end}}
 </body>

@@ -32,10 +32,10 @@
       "stealth_since": 1798680522568
     },
     "brief": "目标关键词：buffnook tower / physics stacking game / balance game。\n搜索的人想要：打开浏览器就能玩的物理平衡堆塔游戏，无需注册下载。\n设计方向：暗色暖棕底（#1B1714）+ 琥珀金 / 青柠 / 天蓝点缀，等宽字体与无衬线混排，街机 × 极简质感；游戏在首屏，配点赞、分享、全屏与评论；正文按「是什么 / 怎么玩 / 增益图鉴 / 技巧 / FAQ」展开，FAQ 以 content.faq 提供以便自动生成结构化数据。\n双语：英文为主，中文版放在 /zh/ 路径下，保留原有中文文案。",
-    "published_version": 78,
-    "live_version": 78,
+    "published_version": 79,
+    "live_version": 79,
     "created_at": 1794821228727,
-    "updated_at": 1798698504317,
+    "updated_at": 1798702340709,
     "deleted_at": 0
   },
   "domain": {
@@ -69,13 +69,13 @@
     },
     {
       "path": "home.html",
-      "bytes": 12193,
-      "updated_at": 1798698056692
+      "bytes": 12122,
+      "updated_at": 1798700672535
     },
     {
       "path": "layout.html",
-      "bytes": 17047,
-      "updated_at": 1798698214227
+      "bytes": 20966,
+      "updated_at": 1798701234491
     },
     {
       "path": "page.html",
@@ -159,8 +159,8 @@
     },
     {
       "path": "style.css",
-      "bytes": 82942,
-      "updated_at": 1798698433917
+      "bytes": 85593,
+      "updated_at": 1798700648831
     }
   ],
   "ads_txt": {
@@ -408,5 +408,5 @@
       "template": ""
     }
   ],
-  "draft_revision": 32
+  "draft_revision": 44
 }

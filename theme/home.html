@@ -28,7 +28,7 @@
         <span class="seed-reset"><span data-bn-zh="每日种子重置 " data-bn-en="DAILY SEED RESET: ">DAILY SEED RESET: </span><b data-bn-countdown>--:--:-- UTC</b></span>
       </div>
       <div class="game-stage" data-gf-frame data-gf-src="{{#if content.iframe_url}}{{ content.iframe_url }}{{else}}{{ game.iframe_url }}{{/if}}" data-gf-title="{{ game.title }}">
-        <div class="game-cover" data-gf-cover data-gf-play role="button" tabindex="0" aria-label="{{#if content.ui_play}}{{ content.ui_play }}{{else}}Play{{/if}} {{ game.title }}">
+        <div class="game-cover" data-gf-cover data-gf-fullscreen role="button" tabindex="0" aria-label="{{#if content.ui_play}}{{ content.ui_play }}{{else}}Play{{/if}} {{ game.title }}">
           {{#if content.cover_url}}
           <img class="cover-shot" src="{{ content.cover_url }}" alt="{{#if content.cover_alt}}{{ content.cover_alt }}{{else}}BuffNook Tower gameplay — colorful blocks stacked on a seesaw{{/if}}" width="960" height="540">
           {{else}}
@@ -39,11 +39,12 @@
           {{/if}}
           {{/if}}
           <div class="cover-cta">
-            <button class="btn-play" type="button"><span data-bn-zh="开始玩" data-bn-en="PLAY">PLAY</span></button>
+            <button class="btn-play" type="button" data-gf-play><span data-bn-zh="开始玩" data-bn-en="PLAY">PLAY</span></button>
             <span class="cover-meta" data-bn-zh="12 个方块 · 5 种增益 · 每日 UTC 零点" data-bn-en="12 blocks · 5 physics buffs · Daily 00:00 UTC">12 blocks · 5 physics buffs · Daily 00:00 UTC</span>
           </div>
         </div>
         <div class="game-loader" data-gf-loading role="status"><div class="spinner"></div><span>{{#if content.ui_loading}}{{ content.ui_loading }}{{else}}Loading{{/if}} {{ game.title }}…</span></div>
+        <button class="fs-exit" type="button" data-gf-exit-fullscreen hidden aria-label="Exit fullscreen" title="Exit fullscreen"><span class="fs-exit-x" aria-hidden="true">&#10005;</span><span class="fs-exit-label" data-bn-zh="退出全屏" data-bn-en="EXIT FULLSCREEN">EXIT FULLSCREEN</span></button>
       </div>
       <span class="cab-bottom-rule" aria-hidden="true"></span>
       <div class="cab-toolbar">

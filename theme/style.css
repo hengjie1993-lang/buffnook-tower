@@ -1553,3 +1553,38 @@ html[data-theme="dark"] .status-bar{background:#201C19!important;}
   html body .status-bar{height:auto!important;min-height:34px!important;flex-wrap:wrap!important;gap:6px 8px!important;padding:5px 8px!important;}
   html body .seed-reset{margin-left:0!important;}
 }
+
+/* v80 · 点「开始玩」直接全屏（复用引擎自带全屏能力）+ 全屏时退出按钮
+   封面改走 fullscreen()：同一次点击里先 start() 再 enterFs()，满足浏览器「全屏必须由手势当场触发」；
+   退出按钮接引擎 data-gf-exit-fullscreen：markFs 只在全屏时显示，点一下 exitFs() 并自动解锁横屏。 */
+html body .game-stage:fullscreen,
+html body .game-stage:-webkit-full-screen {
+  width: 100vw !important; height: 100vh !important;
+  max-width: none !important; max-height: none !important;
+  aspect-ratio: auto !important; margin: 0 !important;
+  background: #17130F !important; overflow: hidden !important;
+}
+html body .game-stage:fullscreen > iframe,
+html body .game-stage:-webkit-full-screen > iframe {
+  position: absolute; inset: 0; width: 100%; height: 100%; border: 0;
+}
+/* 退出按钮：只在全屏时出现；右上角、点击区 >=44px，手机横屏也好按 */
+html body .fs-exit {
+  display: none; position: absolute; top: 10px; right: 10px; z-index: 30;
+  align-items: center; justify-content: center;
+  width: 44px; height: 44px; padding: 0;
+  border: 2px solid var(--bn-ink, #1A1918); border-radius: 8px;
+  background: #F4EFE6; color: #1A1918; cursor: pointer;
+  box-shadow: 3px 3px 0 var(--bn-ink, #1A1918);
+  -webkit-tap-highlight-color: transparent;
+}
+html body[data-gf-fs="1"] .fs-exit,
+html body .game-stage:fullscreen .fs-exit,
+html body .game-stage:-webkit-full-screen .fs-exit { display: inline-flex; }
+html body .fs-exit[hidden] { display: none !important; }
+html body .fs-exit .fs-exit-x { font-size: 18px; line-height: 1; font-weight: 800; }
+html body .fs-exit-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+html body .fs-exit:hover { background: #F5A623; }
+@media (max-width: 640px) {
+  html body .fs-exit { top: 8px; right: 8px; width: 42px; height: 42px; }
+}

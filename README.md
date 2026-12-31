@@ -3,8 +3,8 @@
 这是网站引擎后台里 **buffnook.com** 源文件的镜像备份，只用于留底、查阅和换工具接手，
 **不参与上线**。正式站的内容始终以引擎后台为准，改站也走后台。
 
-- 备份时间：2026-12-31 15:37:04 +08:00
-- 对应线上版本：v79
+- 备份时间：2026-12-31 16:17:05 +08:00
+- 对应线上版本：v80
 - 内容：`theme/` 主题文件（layout.html / home.html / page.html / style.css / embed / partials），
   `pages/` 34 个页面的完整字段，`site.json` / `settings.json` / `ads.txt` / `brief.txt`，
   以及游戏、素材、版本记录、跳转、待办清单。
